@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140">
+  <defs>
+    <pattern id="holes" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="3.5" cy="3.5" r="1.7" fill="#0c0e10"/>
+    </pattern>
+    <clipPath id="face"><ellipse cx="0" cy="0" rx="25" ry="29"/></clipPath>
+  </defs>
+  <g transform="translate(58 62) rotate(-32)">
+    <ellipse cx="0" cy="-12" rx="29" ry="33" fill="#2c3136" stroke="#f2f4f5" stroke-width="4.5"/>
+    <g transform="translate(0 -12)" clip-path="url(#face)"><rect x="-30" y="-34" width="60" height="68" fill="url(#holes)"/></g>
+    <path d="M-13 18 L0 36 L13 18" fill="none" stroke="#f2f4f5" stroke-width="4.5" stroke-linejoin="round"/>
+    <rect x="-4.5" y="34" width="9" height="34" rx="3" fill="#f2f4f5"/>
+    <rect x="-5.5" y="50" width="11" height="6" rx="1.5" fill="#d4f53c"/>
+    <rect x="-6" y="64" width="12" height="7" rx="2.5" fill="#d4f53c"/>
+  </g>
+  <circle cx="111" cy="27" r="17" fill="#d4f53c"/>
+  <path d="M97 17 Q109 27 97 38 M125 16 Q113 27 125 39" fill="none" stroke="#f6fbe0" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena – Padel Punto Board</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Draft 1 "Arena": a stadium scoreboard. Two team rows, the points in glowing lime boxes. */
+  body {
+    background:
+      radial-gradient(ellipse 80% 60% at 85% 0%, #1b2a3f 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 0% 100%, #24300f 0%, transparent 65%),
+      var(--ink);
+    display: grid; grid-template-rows: 14vh 1fr 12vh; padding: 3vh 3.5vw;
+  }
+  .lines { position: fixed; inset: 0; pointer-events: none; opacity: .5; }
+
+  header { display: flex; align-items: center; gap: 1.6vw; z-index: 1; }
+  header img { height: 11vh; }
+  header .wordmark { font-size: 6.4vh; }
+  header .meta { margin-left: auto; display: flex; gap: 1.2vw; align-items: center;
+    font: 800 4.4vh Barlow; letter-spacing: .08em; }
+  .chip { background: var(--tile); border-radius: 1.4vh; padding: .6vh 1.4vw; color: var(--muted); }
+  .chip.live { color: var(--ink); background: var(--lime); }
+  .chip.live::before { content: ''; display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: 50%;
+    background: #e5383b; margin-right: .8vw; vertical-align: middle; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  main { display: grid; align-content: center; gap: 2.2vh; z-index: 1; }
+  .heads, .row { display: grid; grid-template-columns: 4.5vw 1.1vw 1fr 10vw 15vw 24vw; align-items: center; column-gap: 1.4vw; }
+  .heads span { font: 600 2.8vh Barlow; letter-spacing: .3em; color: var(--muted); text-align: center; }
+  .heads span:nth-child(3) { text-align: left; }
+  .row { height: 27vh; background: linear-gradient(90deg, rgba(35,39,44,.95), rgba(21,24,27,.9));
+    border-radius: 2.6vh; padding-right: 1.2vw; box-shadow: 0 2vh 5vh rgba(0,0,0,.45); }
+  .serve { justify-self: center; width: 4.4vh; height: 4.4vh; border-radius: 50%; background: var(--lime);
+    box-shadow: 0 0 3vh var(--lime); opacity: 0; transform: scale(.4); transition: .4s; }
+  .row.serving .serve { opacity: 1; transform: scale(1); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 .5vh var(--lime); } }
+  .bar { height: 17vh; border-radius: 1vh; }
+  .name { font: 800 9.4vh/1 Barlow; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
+  .set { font: 800 12vh Barlow; text-align: center; color: var(--muted); }
+  .set.won { color: var(--white); }
+  .games { font: 900 17vh/1 Barlow; text-align: center; background: var(--ink); border-radius: 2vh;
+    padding: 1.4vh 0; border: .3vh solid #2c3136; }
+  .points { height: 22vh; display: grid; place-items: center; background: var(--lime); color: var(--ink);
+    border-radius: 2.2vh; font: 900 20vh/1 Barlow; box-shadow: 0 0 6vh rgba(212,245,60,.35), inset 0 -1.2vh 0 rgba(0,0,0,.12); }
+
+  footer { display: grid; place-items: center; z-index: 1; }
+  .hint { font: 800 6vh Barlow; letter-spacing: .35em; color: var(--lime); text-transform: uppercase;
+    opacity: 0; transform: translateY(2vh); transition: .35s; text-shadow: 0 0 3vh rgba(212,245,60,.5); }
+  .hint.on { opacity: 1; transform: none; }
+
+  .banner { position: fixed; left: 0; right: 0; top: 50%; height: 30vh; margin-top: -15vh; z-index: 5;
+    display: flex; align-items: center; justify-content: center; gap: 3vw; color: var(--ink);
+    font: 900 15vh/1 Barlow; letter-spacing: .06em; transform: translateX(-110%); }
+  .banner small { font: 800 7vh Barlow; letter-spacing: .1em; }
+  .banner.go { animation: sweep 3.6s cubic-bezier(.7,0,.3,1) forwards; }
+  @keyframes sweep { 0% { transform: translateX(-110%) skewX(-12deg); } 18%, 82% { transform: translateX(0) skewX(-12deg); }
+    100% { transform: translateX(110%) skewX(-12deg); } }
+</style>
+</head>
+<body>
+  <svg class="lines" viewBox="0 0 1600 960" preserveAspectRatio="none">
+    <g fill="none" stroke="#d4f53c" stroke-opacity=".18" stroke-width="2">
+      <path d="M980 -20 L1640 520"/><path d="M760 -20 L1640 700"/><path d="M1060 960 L1640 480"/>
+    </g>
+  </svg>
+  <header>
+    <img src="logo.svg" alt="">
+    <div class="wordmark">Padel <b>Punto</b></div>
+    <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set">SATZ 2</span><span class="chip" id="time">52:10</span></div>
+  </header>
+  <main>
+    <div class="heads"><span></span><span></span><span>TEAM</span><span>SATZ 1</span><span>SPIELE</span><span>PUNKTE</span></div>
+    <div class="row" id="r0"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
+    <div class="row" id="r1"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
+  </main>
+  <footer><div class="hint" id="hint"></div></footer>
+  <div class="banner" id="banner"><span>SPIEL</span><small id="bannerName"></small></div>
+  <div class="label">Entwurf 1 · Arena</div>
+<script src="demo.js"></script>
+<script>
+  function renderTime(t) { document.getElementById('time').textContent = t }
+
+  function render(s) {
+    s.teams.forEach((team, i) => {
+      const row = document.getElementById('r' + i)
+      row.classList.toggle('serving', s.serve === i)
+      row.querySelector('.bar').style.background = team.color
+      row.querySelector('.name').textContent = team.name
+      const set = row.querySelector('.set')
+      set.textContent = s.sets[0][i]
+      set.classList.toggle('won', s.sets[0][i] > s.sets[0][1 - i])
+      bump(row.querySelector('.games'), s.games[i])
+      bump(row.querySelector('.points'), s.points[i])
+    })
+    document.getElementById('set').textContent = 'SATZ ' + s.set
+    renderTime(s.time)
+
+    const hint = document.getElementById('hint')
+    if (s.hint) hint.textContent = s.hint[0] + (s.hint[1] >= 0 ? ' · ' + s.teams[s.hint[1]].name : '')
+    hint.classList.toggle('on', !!s.hint)
+
+    if (s.win !== null) {
+      const banner = document.getElementById('banner')
+      banner.style.background = s.teams[s.win].color
+      document.getElementById('bannerName').textContent = s.teams[s.win].name
+      banner.classList.remove('go')
+      void banner.offsetWidth
+      banner.classList.add('go')
+    }
+  }
+</script>
+</body>
+</html>

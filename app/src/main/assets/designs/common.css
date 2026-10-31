@@ -1,0 +1,30 @@
+/* Shared by the design drafts: fonts, brand colors, the number "bump" and the event banner. */
+@font-face { font-family: Bebas; src: url(fonts/BebasNeue-Regular.ttf); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
+@font-face { font-family: Barlow; font-weight: 800; src: url(fonts/BarlowCondensed-ExtraBold.ttf); }
+@font-face { font-family: Barlow; font-weight: 900; src: url(fonts/BarlowCondensed-Black.ttf); }
+@font-face { font-family: Ubuntu; font-weight: 500; src: url(fonts/Ubuntu-Medium.ttf); }
+@font-face { font-family: Ubuntu; font-weight: 700; src: url(fonts/Ubuntu-Bold.ttf); }
+
+:root {
+  --lime: #d4f53c;
+  --ink: #0b0d0f;
+  --card: #15181b;
+  --tile: #23272c;
+  --muted: #8b939b;
+  --white: #f2f4f5;
+  --t0: #5ee08a;
+  --t1: #6aa8ff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--white);
+  -webkit-user-select: none; user-select: none; }
+
+.bump { animation: bump .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes bump { 0% { transform: scale(.82); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+
+.wordmark { font-family: Ubuntu; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.wordmark b { color: var(--lime); font-weight: 700; }
+
+.label { position: fixed; right: 1.4vw; bottom: 1.2vh; font: 600 2.2vh Barlow; letter-spacing: .25em;
+  color: var(--muted); opacity: .55; text-transform: uppercase; }

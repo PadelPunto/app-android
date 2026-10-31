@@ -3,3 +3,5 @@ build/
 local.properties
 *.apk
 .idea/
+# idea and test list, local only
+TODO.md

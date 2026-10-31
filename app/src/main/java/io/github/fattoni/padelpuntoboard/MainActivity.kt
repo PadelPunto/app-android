@@ -47,7 +47,9 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) = startBoard()
         }
-        web.loadUrl("file:///android_asset/index.html")
+        // For the design drafts: adb shell am start -n …/.MainActivity --es page designs/arena.html
+        val page = intent.getStringExtra("page") ?: "index.html"
+        web.loadUrl("file:///android_asset/$page")
         setContentView(web)
         registerReceiver(bluetoothState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
     }

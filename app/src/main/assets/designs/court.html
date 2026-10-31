@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court – Padel Punto Board</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  /* Draft 3 "Court": the court from above, each half in the team color with dark numbers
+     (readable in the sun), the net in the middle carries the games. */
+  body { padding: 3vh 2.5vw; display: grid; }
+  .court { position: relative; display: grid; grid-template-columns: 1fr 20vw 1fr; border-radius: 3vh;
+    overflow: hidden; box-shadow: 0 3vh 8vh rgba(0,0,0,.6); }
+  .side { position: relative; display: grid; grid-template-rows: 18vh 1fr 16vh; justify-items: center;
+    color: var(--ink); transition: filter .4s; }
+  .side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .name { align-self: end; z-index: 1; font: 800 6.4vh Barlow; letter-spacing: .14em; }
+  .points { align-self: center; z-index: 1; font: 900 50vh/0.8 Barlow; letter-spacing: -.02em; padding-top: 3vh; }
+  .serve { align-self: start; z-index: 1; display: flex; align-items: center; gap: 1vw; font: 800 3.6vh Barlow;
+    letter-spacing: .3em; visibility: hidden; }
+  .side.serving .serve { visibility: visible; }
+  .serve i { width: 4.4vh; height: 4.4vh; border-radius: 50%; background: var(--lime);
+    box-shadow: 0 0 0 .5vh var(--ink); animation: hop 1s cubic-bezier(.3,0,.7,1) infinite; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2vh); } }
+  .side.flash { animation: flash 1.2s ease-out 2; }
+  @keyframes flash { 0% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+
+  .net { position: relative; background: var(--ink); display: grid; grid-template-rows: 18vh 1fr 16vh;
+    justify-items: center; }
+  .net::before, .net::after { content: ''; position: absolute; top: 0; bottom: 0; width: .5vw;
+    background: repeating-linear-gradient(var(--white) 0 1.2vh, transparent 1.2vh 2.4vh); opacity: .5; }
+  .net::before { left: 0; } .net::after { right: 0; }
+  .net img { width: 10vw; align-self: end; }
+  .games { align-self: center; text-align: center; }
+  .games .cap { font: 600 2.4vh Barlow; letter-spacing: .35em; color: var(--muted); }
+  .games .now { font: 900 19vh/1 Barlow; }
+  .games .now span { color: var(--lime); }
+  .games .past { font: 800 4vh Barlow; color: var(--muted); letter-spacing: .12em; margin-top: 1vh; }
+  .foot { align-self: start; text-align: center; font: 700 3.4vh Barlow; letter-spacing: .15em; color: var(--muted); }
+
+  .hint { position: absolute; left: 50%; top: 24vh; transform: translate(-50%, 2vh); z-index: 4; opacity: 0;
+    background: var(--lime); color: var(--ink); font: 900 4.6vh Barlow; letter-spacing: .3em; padding: 1.2vh 2.6vw;
+    border-radius: 1.6vh; text-transform: uppercase; white-space: nowrap; transition: .35s;
+    box-shadow: 0 1vh 3vh rgba(0,0,0,.4); }
+  .hint.on { opacity: 1; transform: translate(-50%, 0); }
+
+  .stamp { position: absolute; top: 50%; z-index: 5; width: 36vw; margin-top: -9vh; text-align: center;
+    font: 900 18vh/1 Barlow; letter-spacing: .06em; color: var(--white); -webkit-text-stroke: .6vh var(--ink);
+    transform: scale(2.4) rotate(-8deg); opacity: 0; pointer-events: none; }
+  .stamp.go { animation: stamp 3.6s cubic-bezier(.2,1.4,.4,1) forwards; }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 12%, 80% { opacity: 1; transform: scale(1) rotate(-8deg); }
+    100% { opacity: 0; transform: scale(.9) rotate(-8deg); } }
+</style>
+</head>
+<body>
+  <div class="court">
+    <section class="side" id="s0">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" vector-effect="non-scaling-stroke">
+        <rect x="2" y="3" width="96" height="94"/><path d="M70 3 V97 M70 50 H98"/></g></svg>
+      <div class="name"></div><div class="points"></div><div class="serve"><i></i>AUFSCHLAG</div>
+    </section>
+    <section class="net">
+      <img src="logo.svg" alt="">
+      <div class="games"><div class="cap" id="cap"></div><div class="now"><b id="g0"></b><span>:</span><b id="g1"></b></div><div class="past" id="past"></div></div>
+      <div class="foot"><span class="wordmark">Padel <b>Punto</b></span><br><span id="time"></span></div>
+    </section>
+    <section class="side" id="s1">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" vector-effect="non-scaling-stroke">
+        <rect x="2" y="3" width="96" height="94"/><path d="M30 3 V97 M2 50 H30"/></g></svg>
+      <div class="name"></div><div class="points"></div><div class="serve"><i></i>AUFSCHLAG</div>
+    </section>
+    <div class="hint" id="hint"></div>
+    <div class="stamp" id="stamp">SPIEL!</div>
+  </div>
+  <div class="label">Entwurf 2 · Court</div>
+<script src="demo.js"></script>
+<script>
+  function renderTime(t) { document.getElementById('time').textContent = t }
+
+  function render(s) {
+    s.teams.forEach((team, i) => {
+      const side = document.getElementById('s' + i)
+      side.style.background = team.color
+      side.classList.toggle('serving', s.serve === i)
+      side.querySelector('.name').textContent = team.name
+      bump(side.querySelector('.points'), s.points[i])
+      bump(document.getElementById('g' + i), s.games[i])
+    })
+    document.getElementById('cap').textContent = 'SATZ ' + s.set
+    document.getElementById('past').textContent = 'SATZ 1 · ' + s.sets[0].join(':')
+    renderTime(s.time)
+
+    const hint = document.getElementById('hint')
+    if (s.hint) hint.textContent = s.hint[0]
+    hint.classList.toggle('on', !!s.hint)
+
+    if (s.win !== null) {
+      const side = document.getElementById('s' + s.win)
+      side.classList.remove('flash')
+      void side.offsetWidth
+      side.classList.add('flash')
+      const stamp = document.getElementById('stamp')
+      stamp.style.left = s.win === 0 ? '2vw' : 'auto'
+      stamp.style.right = s.win === 0 ? 'auto' : '2vw'
+      stamp.classList.remove('go')
+      void stamp.offsetWidth
+      stamp.classList.add('go')
+    }
+  }
+</script>
+</body>
+</html>
