@@ -7,25 +7,32 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b0f0c; color: #f2f5f0;
     font-family: system-ui, sans-serif; }
-  body { display: grid; grid-template-rows: auto 1fr auto; padding: 3vh 4vw; box-sizing: border-box; }
+  body { display: grid; grid-template-rows: auto 1fr auto auto; padding: 3vh 4vw; box-sizing: border-box; }
   header { font-size: 3vh; letter-spacing: .3em; opacity: .5; text-align: center; }
-  main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-  .team { text-align: center; }
-  .name { font-size: 6vh; font-weight: 700; letter-spacing: .1em; }
-  .a .name { color: #4fc3f7; } .b .name { color: #ff8a65; }
-  .points { font-size: 32vh; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  .games { font-size: 6vh; opacity: .8; }
-  .colon { font-size: 20vh; opacity: .3; }
-  footer { text-align: center; font-size: 4vh; opacity: .6; }
+  #score { display: flex; align-items: center; justify-content: center; font-size: 30vh;
+    font-weight: 800; font-variant-numeric: tabular-nums; }
+  #log { text-align: center; font-size: 3vh; opacity: .45; min-height: 4vh; }
+  #status { text-align: center; font-size: 4vh; color: #d4f53c; }
 </style>
 </head>
 <body>
-  <header>PADEL PUNTO</header>
-  <main>
-    <div class="team a"><div class="name">WIR</div><div class="points">30</div><div class="games">Spiele 4</div></div>
-    <div class="colon">:</div>
-    <div class="team b"><div class="name">DIE</div><div class="points">15</div><div class="games">Spiele 3</div></div>
-  </main>
-  <footer>Satz 1 · 6:4 &nbsp;|&nbsp; Testanzeige, noch ohne Uhr</footer>
+  <header>PADEL PUNTO · BLUETOOTH-TEST</header>
+  <div id="score">– : –</div>
+  <div id="log"></div>
+  <div id="status">Starte …</div>
+<script>
+  // Called by MainActivity: what the watch sent, and the Bluetooth state.
+  const last = []
+  function setScore(text) {
+    document.getElementById('score').textContent = text
+    const t = new Date().toLocaleTimeString('de-DE')
+    last.unshift(t + '  ' + text)
+    last.length = Math.min(last.length, 5)
+    document.getElementById('log').textContent = last.join('   ·   ')
+  }
+  function setStatus(text) {
+    document.getElementById('status').textContent = text
+  }
+</script>
 </body>
 </html>

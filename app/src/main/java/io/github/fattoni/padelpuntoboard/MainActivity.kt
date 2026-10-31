@@ -1,24 +1,89 @@
 package io.github.fattoni.padelpuntoboard
 
+import android.Manifest
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONObject
 
-// Shows the scoreboard (assets/index.html) full screen and keeps the screen on.
-// Bluetooth comes later.
+// Shows the scoreboard (assets/index.html) full screen with the screen kept on, and passes
+// what the watch sends over Bluetooth (BleBoard) to the page.
 class MainActivity : Activity() {
+
+    private lateinit var web: WebView
+    private lateinit var board: BleBoard
+
+    // Starts Bluetooth when it is switched on while the app is open, and reports when it is off.
+    private val bluetoothState = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
+                BluetoothAdapter.STATE_ON -> startBoard()
+                BluetoothAdapter.STATE_OFF -> {
+                    board.stop()
+                    status("Bluetooth ist aus – bitte einschalten")
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        val web = WebView(this)
+        board = BleBoard(this, ::status) { call("setScore", it) }
+        web = WebView(this)
         web.settings.javaScriptEnabled = true
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) = startBoard()
+        }
         web.loadUrl("file:///android_asset/index.html")
         setContentView(web)
+        registerReceiver(bluetoothState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(bluetoothState)
+        board.stop()
+        super.onDestroy()
+    }
+
+    private fun startBoard() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val needed = arrayOf(
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+                Manifest.permission.BLUETOOTH_CONNECT,
+            )
+            if (needed.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
+                requestPermissions(needed, 1)
+                return
+            }
+        }
+        board.start()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
+        if (results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED }) {
+            board.start()
+        } else {
+            status("Ohne Bluetooth-Erlaubnis geht es nicht")
+        }
+    }
+
+    private fun status(text: String) = call("setStatus", text)
+
+    private fun call(fn: String, arg: String) = runOnUiThread {
+        web.evaluateJavascript("$fn(${JSONObject.quote(arg)})", null)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
