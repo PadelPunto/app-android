@@ -26,7 +26,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/tablet/arena.png" alt="Arena design: TONI · MAX against LEA · SOFIA, second set, 40:40, Golden Point" width="720">
+  <img src="docs/images/tablet/arena.png" alt="Arena design: TONI against LEA, second set, 40:40, Golden Point" width="720">
 </p>
 
 ## 🎾 How it works
@@ -72,6 +72,9 @@ Pick the one you like on the tablet: tap the screen, then “Design”. The tabl
     </td>
   </tr>
 </table>
+
+Team names and colors come from the options of Padel Punto on the watch (names up to 8
+characters); without names the tablet shows TEAM 1 and TEAM 2.
 
 Both show what matters at the moment: <b>game ball</b>, <b>deuce</b>, <b>Golden Point</b>,
 <b>Star Point</b>, <b>tiebreak</b>, <b>change of ends</b>, and the winner when it is over. A
