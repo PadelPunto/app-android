@@ -9,10 +9,31 @@ into one characteristic.
 
 | | |
 |---|---|
-| Device name | `PadelPuntoPanel` (the tablet app sets it) |
+| Device name | `PadelPuntoPanel` now; `PPP-` + code once pairing is built (see below) |
 | Service | `e5f2a000-6b3c-4c2a-9f1e-7061646c7074` |
 | Score characteristic | `e5f2a001-6b3c-4c2a-9f1e-7061646c7074`, write |
 | Message | one JSON object, UTF-8 |
+
+## Pairing (planned, watch side built in the "PP Test" version)
+
+Zepp OS apps can only scan and connect, so the watch always starts the connection. Pairing
+starts on the tablet:
+
+1. The tablet app makes a 4-digit code once and keeps it, e.g. `4711`. It advertises as
+   **`PPP-4711`** (device name in the scan response) and shows the code on screen.
+2. "Uhr koppeln" on the tablet opens a pairing window of 60 seconds: the name becomes
+   **`PPP-4711+`**.
+3. "Koppeln" on the watch scans up to 15 s and takes the first device named `PPP-` + 4 digits +
+   `+`. It connects and writes one pair message into the score characteristic:
+   `{"v":1,"e":"pair","k":"a1b2c3d4","dn":"Amazfit Bip 6"}`. `k` is the watch's key (8 characters
+   0–9, a–z, made once on the watch and kept), `dn` the watch name for the tablet screen.
+4. The watch remembers the code and disconnects. The tablet keeps `k`, closes the pairing window
+   (name back to `PPP-4711`) and shows "Bip 6 gekoppelt".
+
+From then on the watch only connects to `PPP-4711` (with or without `+`), and the tablet only
+takes messages from the paired key: every score message carries `k`.
+
+## Message size
 
 The watch keeps the default MTU, so one packet carries 20 bytes. Longer messages are sent as
 prepared writes and put together by the tablet. Messages up to 300 characters were tested on an
@@ -36,7 +57,7 @@ Example: second set, 4:3 in games, 40:40 with golden point, team 1 serves.
  "n":["TONI · MAX",""],"c":[0,1],
  "p":["40","40"],"g":[4,3],"s":[{"g":[6,4]}],"sv":0,
  "h":{"k":"golden"},"t":3130,
- "r":{"m":"golden","b":3,"gs":6,"d":"set"}}
+ "r":{"m":"golden","b":3,"gs":6,"d":"set"},"k":"a1b2c3d4"}
 ```
 
 Teams are always indexed `0` (team 1) and `1` (team 2).
@@ -56,6 +77,7 @@ Teams are always indexed `0` (team 1) and `1` (team 2).
 | `h` | hint, as a key the panel translates; `null` if none | `{"k":"deuce"}`, `{"k":"deuceN","n":2}` (star point mode), `{"k":"golden"}`, `{"k":"star"}`, `{"k":"tb"}`, `{"k":"mtb"}` |
 | `t` | match duration in seconds; the panel counts on by itself | number |
 | `r` | rules | `m`: `adv`, `golden`, `star`; `b`: best of `1` or `3`; `gs`: games per set `4` or `6`; `d`: deciding set `set`, `noTb`, `mtb7`, `mtb` |
+| `k` | key of the sending watch, as in its pair message; the tablet drops messages from other watches | 8 characters 0–9, a–z |
 
 ## Rules for the panel
 

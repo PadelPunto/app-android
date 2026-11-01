@@ -14,23 +14,135 @@ import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.ParcelUuid
+import org.json.JSONObject
 import java.util.UUID
+import kotlin.random.Random
 
 // The tablet as a Bluetooth LE peripheral: it advertises SERVICE, and the watch connects and
 // writes the score as UTF-8 text into SCORE. Permissions are checked by MainActivity first.
+//
+// Pairing (PROTOCOL.md): the tablet has a 4-digit code and advertises as "PPP-4711". "Uhr koppeln"
+// opens a pairing window: the name becomes "PPP-4711+", and the first watch that writes a pair
+// message in that time is kept (its key and name). The tablet is used only as the scoreboard, so
+// the Bluetooth name of the whole tablet is changed.
 @SuppressLint("MissingPermission")
 class BlePanel(
     private val context: Context,
     private val onStatus: (String) -> Unit,
     private val onScore: (String) -> Unit,
+    // code, seconds left in the pairing window (0 = closed), name of the paired watch ("" = none)
+    private val onPanel: (String, Int, String) -> Unit,
 ) {
     companion object {
         val SERVICE: UUID = UUID.fromString("e5f2a000-6b3c-4c2a-9f1e-7061646c7074")
         val SCORE: UUID = UUID.fromString("e5f2a001-6b3c-4c2a-9f1e-7061646c7074")
-        // The tablet is used only as the scoreboard, so it gets a name the watch can look for.
-        const val NAME = "PadelPuntoPanel"
+        const val PAIR_SECONDS = 60
         private val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+        // Android sets a new adapter name a moment later; advertising restarts after that.
+        private const val NAME_DELAY_MS = 600L
+    }
+
+    private val prefs = context.getSharedPreferences("panel", Context.MODE_PRIVATE)
+    private val main = Handler(Looper.getMainLooper())
+
+    // Made once and kept, so the watch finds the same tablet again.
+    val code: String = prefs.getString("code", null) ?: Random.nextInt(1000, 10000).toString().also {
+        prefs.edit().putString("code", it).apply()
+    }
+    var watchName: String = prefs.getString("watchName", "") ?: ""
+        private set
+    private var watchKey: String = prefs.getString("watchKey", "") ?: ""
+    private var pairLeft = 0
+
+    private fun name() = "PPP-$code" + if (pairLeft > 0) "+" else ""
+    private fun report() = main.post { onPanel(code, pairLeft, watchName) }
+
+    private val tick = object : Runnable {
+        override fun run() {
+            if (pairLeft <= 0) return
+            pairLeft--
+            if (pairLeft == 0) {
+                closePairing()
+            } else {
+                report()
+                main.postDelayed(this, 1000)
+            }
+        }
+    }
+
+    // Opens the pairing window for PAIR_SECONDS (again from the start if it is open).
+    fun startPairing() {
+        if (server == null) return
+        pairLeft = PAIR_SECONDS
+        main.removeCallbacks(tick)
+        main.postDelayed(tick, 1000)
+        rename()
+        onStatus("Koppeln: auf der Uhr den Ball antippen, dann Koppeln")
+        report()
+    }
+
+    private fun closePairing() {
+        pairLeft = 0
+        main.removeCallbacks(tick)
+        rename()
+        report()
+    }
+
+    // Sets the name for the current state and restarts advertising, so the scan response carries it.
+    private fun rename() {
+        val adapter = manager?.adapter ?: return
+        val want = name()
+        if (adapter.name != want) adapter.name = want
+        if (advertising) adapter.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
+        advertising = false
+        main.removeCallbacks(restart)
+        main.postDelayed(restart, NAME_DELAY_MS)
+    }
+
+    private val restart = Runnable { if (server != null) startAdvertising() }
+
+    // A pair message is taken only while the pairing window is open. Returns true if the message
+    // was a pair message (it is not shown as a score then).
+    private fun handlePair(text: String): Boolean {
+        val msg = try {
+            JSONObject(text)
+        } catch (e: Exception) {
+            return false
+        }
+        if (msg.optString("e") != "pair") return false
+        val key = msg.optString("k")
+        if (pairLeft <= 0 || !Regex("[0-9a-z]{8}").matches(key)) {
+            onStatus("Uhr will koppeln: erst am Tablet „Uhr koppeln“ tippen")
+            return true
+        }
+        watchKey = key
+        watchName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { "Uhr" }
+        prefs.edit().putString("watchKey", watchKey).putString("watchName", watchName).apply()
+        main.post { closePairing() }
+        onStatus("$watchName gekoppelt ✓")
+        return true
+    }
+
+    // Score messages are taken only from the paired watch (its key in "k"); test texts that are
+    // not JSON still show.
+    private fun received(text: String) {
+        if (handlePair(text)) return
+        val msg = try {
+            JSONObject(text)
+        } catch (e: Exception) {
+            null
+        }
+        if (msg != null && msg.has("v")) {
+            if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
+                onStatus("Nachricht von einer fremden Uhr verworfen")
+                return
+            }
+            if (msg.optString("e") == "sync") onStatus("$watchName verbunden ✓")
+        }
+        onScore(text)
     }
 
     private val manager = context.getSystemService(BluetoothManager::class.java)
@@ -42,7 +154,7 @@ class BlePanel(
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
             advertising = true
-            onStatus("Wartet auf die Uhr")
+            if (pairLeft == 0) onStatus(if (watchName.isEmpty()) "Noch keine Uhr gekoppelt" else "Wartet auf $watchName")
         }
 
         override fun onStartFailure(errorCode: Int) {
@@ -81,13 +193,13 @@ class BlePanel(
             if (responseNeeded) {
                 server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null)
             }
-            onScore(String(value, Charsets.UTF_8))
+            received(String(value, Charsets.UTF_8))
         }
 
         override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) {
             val joined = pending.remove(device.address)
             server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
-            if (execute && joined != null) onScore(String(joined, Charsets.UTF_8))
+            if (execute && joined != null) received(String(joined, Charsets.UTF_8))
         }
 
         override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
@@ -116,7 +228,8 @@ class BlePanel(
             onStatus("Dieses Tablet kann sich nicht als Bluetooth-Gerät anbieten")
             return
         }
-        if (adapter.name != NAME) adapter.name = NAME
+        if (adapter.name != name()) adapter.name = name()
+        report()
         val score = BluetoothGattCharacteristic(
             SCORE,
             BluetoothGattCharacteristic.PROPERTY_WRITE or
@@ -152,6 +265,9 @@ class BlePanel(
     }
 
     fun stop() {
+        main.removeCallbacks(tick)
+        main.removeCallbacks(restart)
+        pairLeft = 0
         if (advertising) manager?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         advertising = false
         server?.close()

@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
@@ -41,9 +42,17 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        panel = BlePanel(this, ::status) { call("setScore", it) }
+        panel = BlePanel(this, ::status, { call("setScore", it) }) { code, pairLeft, watch ->
+            val state = JSONObject().put("code", code).put("pairLeft", pairLeft).put("watch", watch)
+            runOnUiThread { web.evaluateJavascript("setPanel($state)", null) }
+        }
         web = WebView(this)
         web.settings.javaScriptEnabled = true
+        // "Uhr koppeln" on the page opens the pairing window (BlePanel.startPairing).
+        web.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun startPairing() = runOnUiThread { panel.startPairing() }
+        }, "Panel")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) = startPanel()
         }
