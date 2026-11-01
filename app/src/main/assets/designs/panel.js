@@ -139,6 +139,8 @@ function setPanel(p) {
   panel = p
   const name = 'PPP-' + p.code
   document.getElementById('ppCode').textContent = name
+  // "Entkoppeln" only with a paired watch
+  document.getElementById('ppForget').style.display = p.watch ? '' : 'none'
   document.getElementById('ppWatch').textContent = p.watch
     ? p.watch + (p.connected ? ' verbunden' : ' nicht verbunden')
     : 'Keine Uhr gekoppelt'
@@ -229,6 +231,7 @@ const CSS = `
   #ppBar .info b { color: var(--white); font-weight: 800; margin-right: 1.5vw; }
   #ppBar button, #ppPair button { font: 800 3.6vh Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
     padding: 1.4vh 2.6vw; background: var(--tile); color: var(--white); }
+  #ppBar button.warn { background: #e5484d; color: var(--white); }
   #ppBar button.main, #ppPair button.main { background: var(--lime); color: var(--ink); }
   #ppPair { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
     justify-content: center; gap: 3vh; background: rgba(11, 13, 15, .97); text-align: center; }
@@ -289,6 +292,7 @@ function controls() {
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppDesign">Design: ${next.name}</button>
+      <button id="ppForget">Entkoppeln</button>
       <button class="main" id="ppPairBtn">Uhr koppeln</button>
     </div>
     <div id="ppHome">
@@ -346,6 +350,27 @@ function controls() {
   }
   document.getElementById('ppPairYes').addEventListener('click', answer(true))
   document.getElementById('ppPairNo').addEventListener('click', answer(false))
+  // "Entkoppeln" asks once more: the first tap turns it into "Wirklich?" for a few seconds.
+  const forget = document.getElementById('ppForget')
+  let sure = null
+  forget.addEventListener('click', () => {
+    showBar()
+    if (!sure) {
+      forget.textContent = 'Wirklich entkoppeln?'
+      forget.classList.add('warn')
+      sure = setTimeout(() => {
+        sure = null
+        forget.textContent = 'Entkoppeln'
+        forget.classList.remove('warn')
+      }, 3000)
+      return
+    }
+    clearTimeout(sure)
+    sure = null
+    forget.textContent = 'Entkoppeln'
+    forget.classList.remove('warn')
+    if (window.Panel) Panel.forgetWatch()
+  })
   document.getElementById('ppDesign').addEventListener('click', () => {
     try {
       localStorage.setItem('design', next.file)

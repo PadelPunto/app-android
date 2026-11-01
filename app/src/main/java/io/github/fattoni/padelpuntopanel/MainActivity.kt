@@ -59,6 +59,10 @@ class MainActivity : Activity() {
             @JavascriptInterface
             fun startPairing() = runOnUiThread { panel.startPairing() }
 
+            // "Entkoppeln" in the bar (BlePanel.forgetWatch).
+            @JavascriptInterface
+            fun forgetWatch() = runOnUiThread { panel.forgetWatch() }
+
             // "Passt" (true) or "Nein" for the check number of a watch that wants to pair.
             @JavascriptInterface
             fun confirmPairing(ok: Boolean) = runOnUiThread { panel.confirmPairing(ok) }

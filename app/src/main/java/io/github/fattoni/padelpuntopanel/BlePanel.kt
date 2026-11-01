@@ -178,6 +178,15 @@ class BlePanel(
         report()
     }
 
+    // "Entkoppeln" on the tablet: the watch is forgotten, its messages are dropped from now on.
+    fun forgetWatch() {
+        watchKey = ""
+        watchName = ""
+        prefs.edit().remove("watchKey").remove("watchName").apply()
+        onStatus("Uhr entkoppelt")
+        report()
+    }
+
     // "Passt" (ok) or "Nein" on the tablet for the watch waiting with its check number.
     fun confirmPairing(ok: Boolean) {
         if (check == 0) return
