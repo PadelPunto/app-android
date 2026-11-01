@@ -20,6 +20,9 @@ const WIN_WORD = { game: 'SPIEL', set: 'SATZ', match: 'SIEG' }
 const CONTROLS_MS = 8000
 // After the match the result stays this long, then the start screen comes back.
 const HOME_AFTER_MS = 3 * 60 * 1000
+// The watch reconnects by itself after short drops; only when it stays away this long (app closed
+// on the watch, watch off or out of range) the running match counts as cut off.
+const LOST_MS = 15000
 const DEMO = /[?&]demo/.test(location.search)
 
 let shown = null // last state drawn
@@ -27,6 +30,7 @@ let startedAt = null // match start for the running time (ms), null before a mat
 let endedAt = null
 let matchId = null
 let homeTimer = null
+let lostTimer = null
 let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', connected: false }
 
 function timeText(ms) {
@@ -170,6 +174,8 @@ function setScore(text) {
     sessionStorage.setItem('start', JSON.stringify({ id: m.id, at: startedAt }))
   } catch (e) {}
   endedAt = over ? Date.now() : null
+  clearTimeout(lostTimer)
+  lostTimer = null
   const s = toState(m)
   s.time = nowTime()
   draw(s)
@@ -198,6 +204,11 @@ function setStatus(text) {
 }
 
 function setPanel(p) {
+  if (panel.connected && !p.connected) watchGone()
+  if (p.connected) {
+    clearTimeout(lostTimer)
+    lostTimer = null
+  }
   panel = p
   const name = 'PPP-' + p.code
   document.getElementById('ppCode').textContent = name
@@ -210,6 +221,22 @@ function setPanel(p) {
   renderPair(p)
   document.body.classList.toggle('pp-live', !!p.connected)
   renderHome()
+}
+
+// The watch went away during a running match without its last message (e.g. the app was closed with
+// the back button): after LOST_MS the clock stops at the moment it went away and the hint says so.
+// The next message of the watch (it sends the whole state on reconnect) lets the match go on.
+function watchGone() {
+  if (startedAt === null || endedAt !== null || lostTimer) return
+  const at = Date.now()
+  lostTimer = setTimeout(() => {
+    lostTimer = null
+    if (endedAt !== null || !shown || shown.over) return
+    endedAt = at
+    draw(Object.assign({}, shown, { hint: ['Uhr getrennt', -1], win: null, time: nowTime() }))
+    clearTimeout(homeTimer)
+    homeTimer = setTimeout(goHome, HOME_AFTER_MS)
+  }, LOST_MS)
 }
 
 // The pairing overlay: first a moment of looking for other tablets with the same code, then the
