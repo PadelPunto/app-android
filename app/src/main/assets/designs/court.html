@@ -36,7 +36,7 @@
   .games .now { font: 900 19vh/1 Barlow; }
   .games .now span { color: var(--lime); }
   .games .past { font: 800 4vh Barlow; color: var(--muted); letter-spacing: .12em; margin-top: 1vh; }
-  .foot { align-self: start; text-align: center; font: 700 3.4vh Barlow; letter-spacing: .15em; color: var(--muted); }
+  .foot { align-self: start; text-align: center; font: 700 3.4vh Barlow; font-variant-numeric: tabular-nums; letter-spacing: .15em; color: var(--muted); }
 
   .hint { position: absolute; left: 50%; top: 24vh; transform: translate(-50%, 2vh); z-index: 4; opacity: 0;
     background: var(--lime); color: var(--ink); font: 900 4.6vh Barlow; letter-spacing: .3em; padding: 1.2vh 2.6vw;
@@ -62,7 +62,7 @@
     <section class="net">
       <img src="logo.svg" alt="">
       <div class="games"><div class="cap" id="cap"></div><div class="now"><b id="g0"></b><span>:</span><b id="g1"></b></div><div class="past" id="past"></div></div>
-      <div class="foot"><span class="wordmark">Padel <b>Punto</b></span><br><span id="time"></span></div>
+      <div class="foot"><span class="wordmark">Padel <b>Punto</b> Panel</span><br><span id="time"></span></div>
     </section>
     <section class="side" id="s1">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" vector-effect="non-scaling-stroke">

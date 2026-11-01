@@ -1,7 +1,7 @@
 // Shared by the designs (arena.html, court.html): turns what the watch sends (PROTOCOL.md) into
 // the state the page draws with render(state, prev), keeps the match time running, and adds the
-// controls: the tablet code in a corner, and on a tap a bar with "Uhr koppeln" and the design
-// choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
+// start screen (until the first score arrives) and the controls: the tablet code in a corner, and
+// on a tap a bar with "Uhr koppeln" and the design choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
 // With ?demo in the address (in a browser) the page plays demo.js instead.
 //
 // The state for render():
@@ -127,6 +127,7 @@ function setScore(text) {
   const s = toState(m)
   s.time = nowTime()
   draw(s)
+  document.body.classList.remove('pp-home')
 }
 
 function setStatus(text) {
@@ -146,6 +147,26 @@ function setPanel(p) {
   document.getElementById('ppPairLeft').textContent = 'noch ' + p.pairLeft + ' s'
   document.getElementById('ppPair').classList.toggle('on', p.pairLeft > 0)
   document.body.classList.toggle('pp-live', !!p.connected)
+  renderHome()
+}
+
+// The start screen says what to do next: pair a watch, start a match, or wait a moment.
+function renderHome() {
+  const head = document.getElementById('ppHomeHead')
+  const text = document.getElementById('ppHomeText')
+  const btn = document.getElementById('ppHomePair')
+  document.getElementById('ppHomeCode').textContent = panel.code ? 'PPP-' + panel.code : ''
+  if (!panel.watch) {
+    head.innerHTML = '<i></i>Noch keine Uhr gekoppelt'
+    text.textContent = '„Uhr koppeln“ tippen, dann auf der Uhr in Padel Punto den Ball antippen und „Koppeln“'
+  } else if (!panel.connected) {
+    head.innerHTML = '<i></i>' + panel.watch + ' gekoppelt'
+    text.textContent = 'Auf der Uhr in Padel Punto ein Match starten – der Spielstand erscheint hier'
+  } else {
+    head.innerHTML = '<i class="on"></i>' + panel.watch + ' verbunden'
+    text.textContent = 'Gleich geht’s los …'
+  }
+  btn.style.display = panel.watch ? 'none' : ''
 }
 
 // ---- drawing ----
@@ -200,6 +221,27 @@ const CSS = `
   #ppPairCode { font: 900 24vh/1 Barlow; color: var(--lime); letter-spacing: .04em; }
   #ppPair .how { font: 600 4.4vh Barlow; }
   #ppPairLeft { font: 600 3.6vh Barlow; color: var(--muted); }
+
+  #ppHome { position: fixed; inset: 0; z-index: 7; display: none; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 0 8vw;
+    background:
+      radial-gradient(ellipse 70% 55% at 85% 0%, #1b2a3f 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 0% 100%, #24300f 0%, transparent 65%),
+      var(--ink); }
+  body.pp-home #ppHome { display: flex; }
+  body.pp-home #ppCorner { display: none; }
+  #ppHome img { height: 24vh; margin-bottom: 2vh; animation: ppFloat 4s ease-in-out infinite; }
+  @keyframes ppFloat { 50% { transform: translateY(-1.2vh) rotate(-2deg); } }
+  #ppHome .wordmark { font-size: 10vh; }
+  #ppHome .tag { font: 600 3.8vh Barlow; letter-spacing: .18em; color: var(--muted); text-transform: uppercase;
+    margin: 1vh 0 6vh; }
+  #ppHomeHead { font: 800 5.4vh Barlow; letter-spacing: .04em; display: flex; align-items: center; gap: 1.4vw; }
+  #ppHomeHead i { width: 2vh; height: 2vh; border-radius: 50%; background: var(--muted); }
+  #ppHomeHead i.on { background: var(--lime); box-shadow: 0 0 2vh var(--lime); }
+  #ppHomeText { font: 600 3.8vh Barlow; color: var(--muted); margin-top: 1.4vh; max-width: 70vw; }
+  #ppHomePair { margin-top: 4vh; font: 800 4.4vh Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
+    padding: 1.8vh 4vw; background: var(--lime); color: var(--ink); box-shadow: 0 0 5vh rgba(212,245,60,.35); }
+  #ppHomeCode { position: absolute; bottom: 3vh; font: 700 3.2vh Barlow; letter-spacing: .3em; color: var(--muted); }
 `
 
 function controls() {
@@ -215,6 +257,15 @@ function controls() {
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppDesign">Design: ${next.name}</button>
       <button class="main" id="ppPairBtn">Uhr koppeln</button>
+    </div>
+    <div id="ppHome">
+      <img src="logo.svg" alt="">
+      <div class="wordmark">Padel <b>Punto</b> Panel</div>
+      <div class="tag">Der Spielstand von der Uhr – groß am Platz</div>
+      <div id="ppHomeHead"></div>
+      <div id="ppHomeText"></div>
+      <button id="ppHomePair">Uhr koppeln</button>
+      <div id="ppHomeCode"></div>
     </div>
     <div id="ppPair">
       <div class="label2">UHR KOPPELN</div>
@@ -246,6 +297,7 @@ function controls() {
   }
   document.getElementById('ppPairBtn').addEventListener('click', pair)
   document.getElementById('ppPairAgain').addEventListener('click', pair)
+  document.getElementById('ppHomePair').addEventListener('click', pair)
   document.getElementById('ppDesign').addEventListener('click', () => {
     try {
       localStorage.setItem('design', next.file)
@@ -261,6 +313,8 @@ if (DEMO) {
 } else {
   window.addEventListener('DOMContentLoaded', () => {
     controls()
+    document.body.classList.add('pp-home')
+    renderHome()
     draw(idleState())
   })
 }

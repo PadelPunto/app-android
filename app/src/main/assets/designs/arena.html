@@ -21,7 +21,11 @@
   header .wordmark { font-size: 6.4vh; }
   header .meta { margin-left: auto; display: flex; gap: 1.2vw; align-items: center;
     font: 800 4.4vh Barlow; letter-spacing: .08em; }
-  .chip { background: var(--tile); border-radius: 1.4vh; padding: .6vh 1.4vw; color: var(--muted); }
+  /* Equal-width digits and a fixed width for the time, so the chips don't move when it changes. */
+  .chip { background: var(--tile); border-radius: 1.4vh; padding: .6vh 1.4vw; color: var(--muted);
+    font-variant-numeric: tabular-nums; text-align: center; }
+  #time { min-width: 14vw; }
+  #set { min-width: 12vw; }
   .chip.live { color: var(--ink); background: var(--lime); display: none; }
   body.pp-live .chip.live { display: inline-block; }
   .chip.live::before { content: ''; display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: 50%;
@@ -69,7 +73,7 @@
   </svg>
   <header>
     <img src="logo.svg" alt="">
-    <div class="wordmark">Padel <b>Punto</b></div>
+    <div class="wordmark">Padel <b>Punto</b> Panel</div>
     <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set">SATZ 2</span><span class="chip" id="time">52:10</span></div>
   </header>
   <main>
