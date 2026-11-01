@@ -282,26 +282,26 @@ function replay(el, cls) {
 // ---- controls ----
 
 const CSS = `
-  #ppCorner { position: fixed; left: 1.4vw; bottom: 1.2vh; z-index: 8; display: flex; align-items: center; gap: .8vw;
-    font: 600 2.4vh Barlow; letter-spacing: .2em; color: var(--muted); opacity: .6; }
-  #ppDot { width: 1.2vh; height: 1.2vh; border-radius: 50%; background: var(--muted); }
+  #ppCorner { position: fixed; left: 1.4vw; bottom: calc(1.2 * var(--u)); z-index: 8; display: flex; align-items: center; gap: .8vw;
+    font: 600 calc(2.4 * var(--u)) Barlow; letter-spacing: .2em; color: var(--muted); opacity: .6; }
+  #ppDot { width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: 50%; background: var(--muted); }
   #ppDot.on { background: var(--lime); }
   #ppBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; align-items: center; gap: 2vw;
-    padding: 2vh 2.5vw; background: rgba(11, 13, 15, .94); transform: translateY(110%); transition: transform .3s; }
+    padding: calc(2 * var(--u)) 2.5vw; background: rgba(11, 13, 15, .94); transform: translateY(110%); transition: transform .3s; }
   #ppBar.on { transform: none; }
-  #ppBar .info { flex: 1; font: 600 3vh Barlow; letter-spacing: .08em; color: var(--muted); }
+  #ppBar .info { flex: 1; font: 600 calc(3 * var(--u)) Barlow; letter-spacing: .08em; color: var(--muted); }
   #ppBar .info b { color: var(--white); font-weight: 800; margin-right: 1.5vw; }
-  #ppBar button, #ppPair button { font: 800 3.6vh Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
-    padding: 1.4vh 2.6vw; background: var(--tile); color: var(--white); }
+  #ppBar button, #ppPair button { font: 800 calc(3.6 * var(--u)) Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
+    padding: calc(1.4 * var(--u)) 2.6vw; background: var(--tile); color: var(--white); }
   #ppBar button.warn { background: #e5484d; color: var(--white); }
   #ppBar button.main, #ppPair button.main { background: var(--lime); color: var(--ink); }
   #ppPair { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3vh; background: rgba(11, 13, 15, .97); text-align: center; }
+    justify-content: center; gap: calc(3 * var(--u)); background: rgba(11, 13, 15, .97); text-align: center; }
   #ppPair.on { display: flex; }
-  #ppPair .label2 { font: 600 4vh Barlow; letter-spacing: .3em; color: var(--muted); }
-  #ppPairCode { font: 900 24vh/1 Barlow; color: var(--lime); letter-spacing: .04em; }
-  #ppPair .how { font: 600 4.4vh Barlow; }
-  #ppPairLeft { font: 600 3.6vh Barlow; color: var(--muted); }
+  #ppPair .label2 { font: 600 calc(4 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted); }
+  #ppPairCode { font: 900 calc(24 * var(--u))/1 Barlow; color: var(--lime); letter-spacing: .04em; }
+  #ppPair .how { font: 600 calc(4.4 * var(--u)) Barlow; }
+  #ppPairLeft { font: 600 calc(3.6 * var(--u)) Barlow; color: var(--muted); }
   #ppPair .answer { display: none; gap: 3vw; }
   #ppPair.ask .answer { display: flex; }
   #ppPair .again { display: flex; gap: 3vw; }
@@ -317,30 +317,30 @@ const CSS = `
   body.pp-home #ppHome { display: grid; }
   body.pp-home #ppCorner, body.pp-home #ppHomeBtn { display: none; }
   #ppHome .brand { display: flex; flex-direction: column; align-items: flex-start; }
-  #ppHome .brand img { height: 26vh; margin-bottom: 3vh; animation: ppFloat 4s ease-in-out infinite; }
-  @keyframes ppFloat { 50% { transform: translateY(-1.2vh) rotate(-2deg); } }
-  #ppHome .wordmark { font-size: 9vh; line-height: 1.05; white-space: normal; }
-  #ppHome .tag { font: 600 3.6vh Barlow; letter-spacing: .06em; color: var(--muted); margin-top: 2vh; }
-  #ppHomeCode { margin-top: 5vh; font: 700 3vh Barlow; letter-spacing: .3em; color: var(--muted);
-    background: rgba(255,255,255,.05); border-radius: 99px; padding: 1vh 2vw; }
-  #ppHome .steps { display: flex; flex-direction: column; gap: 2.4vh; }
-  .step { display: grid; grid-template-columns: 9vh 1fr; align-items: center; column-gap: 2vw; padding: 2.6vh 2vw;
-    border-radius: 3vh; background: rgba(255,255,255,.04); border: .25vh solid rgba(255,255,255,.06);
+  #ppHome .brand img { height: calc(26 * var(--u)); margin-bottom: calc(3 * var(--u)); animation: ppFloat 4s ease-in-out infinite; }
+  @keyframes ppFloat { 50% { transform: translateY(calc(-1.2 * var(--u))) rotate(-2deg); } }
+  #ppHome .wordmark { font-size: calc(9 * var(--u)); line-height: 1.05; white-space: normal; }
+  #ppHome .tag { font: 600 calc(3.6 * var(--u)) Barlow; letter-spacing: .06em; color: var(--muted); margin-top: calc(2 * var(--u)); }
+  #ppHomeCode { margin-top: calc(5 * var(--u)); font: 700 calc(3 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted);
+    background: rgba(255,255,255,.05); border-radius: 99px; padding: calc(1 * var(--u)) 2vw; }
+  #ppHome .steps { display: flex; flex-direction: column; gap: calc(2.4 * var(--u)); }
+  .step { display: grid; grid-template-columns: calc(9 * var(--u)) 1fr; align-items: center; column-gap: 2vw; padding: calc(2.6 * var(--u)) 2vw;
+    border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.04); border: calc(.25 * var(--u)) solid rgba(255,255,255,.06);
     opacity: .45; transition: .4s; }
-  .step em { grid-row: span 2; width: 9vh; height: 9vh; border-radius: 50%; display: grid; place-items: center;
-    font: 900 5vh Barlow; font-style: normal; background: var(--tile); color: var(--muted); }
-  .step b { font: 800 4.6vh/1.1 Barlow; letter-spacing: .02em; }
-  .step span { font: 600 3vh/1.25 Barlow; color: var(--muted); }
+  .step em { grid-row: span 2; width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; display: grid; place-items: center;
+    font: 900 calc(5 * var(--u)) Barlow; font-style: normal; background: var(--tile); color: var(--muted); }
+  .step b { font: 800 calc(4.6 * var(--u))/1.1 Barlow; letter-spacing: .02em; }
+  .step span { font: 600 calc(3 * var(--u))/1.25 Barlow; color: var(--muted); }
   .step.done { opacity: .8; }
   .step.done em { background: rgba(212,245,60,.15); color: var(--lime); font-size: 0; }
-  .step.done em::after { content: '✓'; font-size: 5vh; }
+  .step.done em::after { content: '✓'; font-size: calc(5 * var(--u)); }
   .step.now { opacity: 1; background: rgba(212,245,60,.08); border-color: rgba(212,245,60,.55);
-    box-shadow: 0 0 6vh rgba(212,245,60,.12); }
+    box-shadow: 0 0 calc(6 * var(--u)) rgba(212,245,60,.12); }
   .step.now em { background: var(--lime); color: var(--ink); animation: ppPulse 2s ease-in-out infinite; }
-  @keyframes ppPulse { 50% { box-shadow: 0 0 0 1.4vh rgba(212,245,60,.18); } }
-  #ppHomePair { align-self: flex-start; margin: -0.6vh 0 0 11vh; font: 800 4vh Barlow; letter-spacing: .06em;
-    border: 0; border-radius: 99px; padding: 1.6vh 3.4vw; background: var(--lime); color: var(--ink);
-    box-shadow: 0 0 5vh rgba(212,245,60,.35); }
+  @keyframes ppPulse { 50% { box-shadow: 0 0 0 calc(1.4 * var(--u)) rgba(212,245,60,.18); } }
+  #ppHomePair { align-self: flex-start; margin: calc(-0.6 * var(--u)) 0 0 calc(11 * var(--u)); font: 800 calc(4 * var(--u)) Barlow; letter-spacing: .06em;
+    border: 0; border-radius: 99px; padding: calc(1.6 * var(--u)) 3.4vw; background: var(--lime); color: var(--ink);
+    box-shadow: 0 0 calc(5 * var(--u)) rgba(212,245,60,.35); }
 `
 
 function controls() {

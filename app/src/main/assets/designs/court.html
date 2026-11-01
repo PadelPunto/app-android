@@ -8,46 +8,46 @@
 <style>
   /* Design "Court": the court from above, each half in the team color with dark numbers
      (readable in the sun), the net in the middle carries the games. */
-  body { padding: 3vh 2.5vw; display: grid; }
-  .court { position: relative; display: grid; grid-template-columns: 1fr 20vw 1fr; border-radius: 3vh;
-    overflow: hidden; box-shadow: 0 3vh 8vh rgba(0,0,0,.6); }
-  .side { position: relative; display: grid; grid-template-rows: 23vh 1fr 16vh; justify-items: center;
+  body { padding: calc(3 * var(--u)) 2.5vw; display: grid; grid-template-rows: 1fr calc(4 * var(--u)); } /* below the court: room for the code */
+  .court { position: relative; display: grid; grid-template-columns: 1fr 20vw 1fr; border-radius: calc(3 * var(--u));
+    overflow: hidden; box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6); }
+  .side { position: relative; display: grid; grid-template-rows: calc(23 * var(--u)) 1fr calc(16 * var(--u)); justify-items: center;
     color: var(--ink); transition: filter .4s; }
   .side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .name { align-self: end; z-index: 1; font: 800 6.4vh Barlow; letter-spacing: .14em; }
-  .points { align-self: center; z-index: 1; font: 900 50vh/0.8 Barlow; letter-spacing: -.02em; padding-top: 3vh; }
-  .serve { align-self: start; z-index: 1; display: flex; align-items: center; gap: 1vw; font: 800 3.6vh Barlow;
+  .name { align-self: end; z-index: 1; font: 800 calc(6.4 * var(--u)) Barlow; letter-spacing: .14em; }
+  .points { align-self: center; z-index: 1; font: 900 calc(50 * var(--u))/0.8 Barlow; letter-spacing: -.02em; padding-top: calc(3 * var(--u)); }
+  .serve { align-self: start; z-index: 1; display: flex; align-items: center; gap: 1vw; font: 800 calc(3.6 * var(--u)) Barlow;
     letter-spacing: .3em; visibility: hidden; }
   .side.serving .serve { visibility: visible; }
-  .serve i { width: 4.4vh; height: 4.4vh; border-radius: 50%; background: var(--lime);
-    box-shadow: 0 0 0 .5vh var(--ink); animation: hop 1s cubic-bezier(.3,0,.7,1) infinite; }
-  @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-2vh); } }
+  .serve i { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: var(--lime);
+    box-shadow: 0 0 0 calc(.5 * var(--u)) var(--ink); animation: hop 1s cubic-bezier(.3,0,.7,1) infinite; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(calc(-2 * var(--u))); } }
   .side.flash { animation: flash 1.2s ease-out 2; }
   @keyframes flash { 0% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
 
-  .net { position: relative; background: var(--ink); display: grid; grid-template-rows: 18vh 1fr 16vh;
+  .net { position: relative; background: var(--ink); display: grid; grid-template-rows: calc(18 * var(--u)) 1fr calc(16 * var(--u));
     justify-items: center; }
   .net::before, .net::after { content: ''; position: absolute; top: 0; bottom: 0; width: .5vw;
-    background: repeating-linear-gradient(var(--white) 0 1.2vh, transparent 1.2vh 2.4vh); opacity: .5; }
+    background: repeating-linear-gradient(var(--white) 0 calc(1.2 * var(--u)), transparent calc(1.2 * var(--u)) calc(2.4 * var(--u))); opacity: .5; }
   .net::before { left: 0; } .net::after { right: 0; }
   .net .top { align-self: end; text-align: center; }
-  .net img { width: 8.5vw; display: block; margin: 0 auto 1vh; }
-  .net .wordmark { font-size: 2.6vh; color: var(--muted); }
-  .games { align-self: start; margin-top: 11vh; text-align: center; } /* below the hint, also with three sets listed */
-  .games .cap { font: 600 2.4vh Barlow; letter-spacing: .35em; color: var(--muted); }
-  .games .now { font: 900 19vh/1 Barlow; }
+  .net img { width: 8.5vw; display: block; margin: 0 auto calc(1 * var(--u)); }
+  .net .wordmark { font-size: calc(2.6 * var(--u)); color: var(--muted); }
+  .games { align-self: start; margin-top: calc(11 * var(--u)); text-align: center; } /* below the hint, also with three sets listed */
+  .games .cap { font: 600 calc(2.4 * var(--u)) Barlow; letter-spacing: .35em; color: var(--muted); }
+  .games .now { font: 900 calc(19 * var(--u))/1 Barlow; }
   .games .now span { color: var(--lime); }
-  .games .past { font: 800 4vh Barlow; color: var(--muted); letter-spacing: .12em; margin-top: 1vh; }
-  .foot { align-self: start; text-align: center; font: 700 3.4vh Barlow; font-variant-numeric: tabular-nums; letter-spacing: .15em; color: var(--muted); }
+  .games .past { font: 800 calc(4 * var(--u)) Barlow; color: var(--muted); letter-spacing: .12em; margin-top: calc(1 * var(--u)); }
+  .foot { align-self: start; text-align: center; font: 700 calc(3.4 * var(--u)) Barlow; font-variant-numeric: tabular-nums; letter-spacing: .15em; color: var(--muted); }
 
-  .hint { position: absolute; left: 50%; top: 19vh; transform: translate(-50%, 2vh); z-index: 4; opacity: 0;
-    background: var(--lime); color: var(--ink); font: 900 4.6vh Barlow; letter-spacing: .3em; padding: 1.2vh 2.6vw;
-    border-radius: 1.6vh; text-transform: uppercase; white-space: nowrap; transition: .35s;
-    box-shadow: 0 1vh 3vh rgba(0,0,0,.4); }
+  .hint { position: absolute; left: 50%; top: calc(19 * var(--u)); transform: translate(-50%, calc(2 * var(--u))); z-index: 4; opacity: 0;
+    background: var(--lime); color: var(--ink); font: 900 calc(4.6 * var(--u)) Barlow; letter-spacing: .3em; padding: calc(1.2 * var(--u)) 2.6vw;
+    border-radius: calc(1.6 * var(--u)); text-transform: uppercase; white-space: nowrap; transition: .35s;
+    box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.4); }
   .hint.on { opacity: 1; transform: translate(-50%, 0); }
 
-  .stamp { position: absolute; top: 50%; z-index: 5; width: 36vw; margin-top: -9vh; text-align: center;
-    font: 900 18vh/1 Barlow; letter-spacing: .06em; color: var(--white); -webkit-text-stroke: .6vh var(--ink);
+  .stamp { position: absolute; top: 50%; z-index: 5; width: 36vw; margin-top: calc(-9 * var(--u)); text-align: center;
+    font: 900 calc(18 * var(--u))/1 Barlow; letter-spacing: .06em; color: var(--white); -webkit-text-stroke: calc(.6 * var(--u)) var(--ink);
     transform: scale(2.4) rotate(-8deg); opacity: 0; pointer-events: none; }
   .stamp.go { animation: stamp 3.6s cubic-bezier(.2,1.4,.4,1) forwards; }
   @keyframes stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 12%, 80% { opacity: 1; transform: scale(1) rotate(-8deg); }

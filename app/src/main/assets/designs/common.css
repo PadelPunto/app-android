@@ -7,6 +7,9 @@
 @font-face { font-family: Ubuntu; font-weight: 700; src: url(fonts/Ubuntu-Bold.ttf); }
 
 :root {
+  /* 1vh on the 5:3 tablet and wider screens; narrower screens (4:3) scale everything down to fit
+     the width. All sizes are given in this unit. */
+  --u: min(1vh, 0.6vw);
   --lime: #d4f53c;
   --ink: #0b0d0f;
   --card: #15181b;
@@ -26,5 +29,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .wordmark { font-family: Ubuntu; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
 .wordmark b { color: var(--lime); font-weight: 700; }
 
-.label { position: fixed; right: 1.4vw; bottom: 1.2vh; font: 600 2.2vh Barlow; letter-spacing: .25em;
+.label { position: fixed; right: 1.4vw; bottom: calc(1.2 * var(--u)); font: 600 calc(2.2 * var(--u)) Barlow; letter-spacing: .25em;
   color: var(--muted); opacity: .55; text-transform: uppercase; }
