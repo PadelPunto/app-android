@@ -6,6 +6,7 @@
   <img src="https://img.shields.io/badge/Android-8%2B%20tablet-d4f53c?labelColor=23272c&style=for-the-badge" alt="Android 8+ tablet">
   <img src="https://img.shields.io/badge/for-Padel%20Punto-d4f53c?labelColor=23272c&style=for-the-badge" alt="For Padel Punto">
   <img src="https://img.shields.io/badge/Bluetooth-LE-d4f53c?labelColor=23272c&style=for-the-badge" alt="Bluetooth LE">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-d4f53c?labelColor=23272c&style=for-the-badge" alt="GPL-3.0 License"></a>
   <img src="https://img.shields.io/badge/status-testing-23272c?labelColor=23272c&style=for-the-badge" alt="Status: testing">
 </p>
 
@@ -101,7 +102,7 @@ few minutes after the match the start screen comes back by itself.
 ## 🔒 Privacy
 
 The score goes straight from your watch to your tablet over Bluetooth and nowhere else. The app
-has no internet access, no account, no analytics and no ads. It keeps only the pairing and the
+has no internet access, no account, no analytics and no ads. It is free and open source. It keeps only the pairing and the
 chosen design. What the watch sends is written down in [`PROTOCOL.md`](PROTOCOL.md).
 
 ## 📋 What you need
@@ -128,3 +129,7 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 | `app/src/main/assets/designs/` | The designs in HTML/CSS (`panel.js` shared); open with `?demo` in a browser to see them play |
 | [`PROTOCOL.md`](PROTOCOL.md) | What the watch sends, and how pairing works |
 | `tools/readme_art.py` | Draws the pictures of this README from tablet screenshots |
+
+## 📄 License
+
+[GPL-3.0](LICENSE), like Padel Punto. Free to use, change and share – changes stay open source too.

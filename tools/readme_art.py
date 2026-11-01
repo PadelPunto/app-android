@@ -76,7 +76,7 @@ def banner():
     d.text((x, 484), 'Live scoreboard for Padel Punto', font=font(22, 'Regular'), fill=MUTED)
     f = font(19, 'Medium')
     rows = (('Live over Bluetooth', 'No phone, no internet'),
-            ('Two designs', 'Pairs in seconds', 'Readable from afar'))
+            ('Two designs', 'Pairs in seconds', 'Free & open source'))
     for row, ts in enumerate(rows):
         px, py = x, 524 + row * 44
         for t in ts:
