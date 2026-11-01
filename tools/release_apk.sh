@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the release APK for GitHub, signed with the release key. The key stays outside git
+# Builds the release APK, signed with the release key. The key stays outside git
 # (default ~/Dokumente/Coding/Schlüssel/fat-toni.jks, the one key for all my apps, or $PANEL_KEYSTORE); apksigner asks for its password,
 # which is never stored. Every update must be signed with this same key.
 # Usage: bash tools/release_apk.sh   → dist/PadelPuntoPanel-<version>.apk

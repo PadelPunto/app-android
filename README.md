@@ -3,7 +3,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/fat-toni/PadelPuntoPanel/releases/latest"><img src="https://img.shields.io/github/v/release/fat-toni/PadelPuntoPanel?label=download&color=d4f53c&labelColor=23272c&style=for-the-badge" alt="Download the latest version"></a>
   <img src="https://img.shields.io/badge/Android-8%2B%20tablet-d4f53c?labelColor=23272c&style=for-the-badge" alt="Android 8+ tablet">
   <img src="https://img.shields.io/badge/for-Padel%20Punto-d4f53c?labelColor=23272c&style=for-the-badge" alt="For Padel Punto">
   <img src="https://img.shields.io/badge/Bluetooth-LE-d4f53c?labelColor=23272c&style=for-the-badge" alt="Bluetooth LE">
@@ -20,7 +19,7 @@
 </p>
 
 <h3 align="center">
-  You count on your wrist with <a href="https://github.com/fat-toni/PadelPunto">Padel Punto</a>.<br>
+  You count on your wrist with Padel Punto.<br>
   Everyone at the court sees the score – big, live, point by point.
 </h3>
 
@@ -113,15 +112,15 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](PROTOCOL.
 
 - An **Android tablet** (Android 8 or newer) that can act as a Bluetooth LE device. Tested on a
   Samsung Galaxy Tab A7 (SM-T500).
-- An **Amazfit watch with [Padel Punto](https://github.com/fat-toni/PadelPunto) 2.0 or newer**.
+- An **Amazfit watch with Padel Punto 2.0 or newer**.
 
 The tablet's screen texts are in German for now.
 
 ## 📥 Install
 
-1. Download `PadelPuntoPanel-….apk` from the
-   **[Releases](https://github.com/fat-toni/PadelPuntoPanel/releases/latest)** on the tablet.
-2. Open it and allow installing from this source when Android asks.
+1. Build the APK with `bash tools/release_apk.sh` (see Build) and put
+   `dist/PadelPuntoPanel-….apk` on the tablet, or install it over USB with `adb install`.
+2. On the tablet, open it and allow installing from this source when Android asks.
 3. Start Padel Punto Panel, allow Bluetooth (“Nearby devices”) and tap “Uhr koppeln”.
 
 Updates install over the old version and keep the pairing.

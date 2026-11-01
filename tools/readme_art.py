@@ -1,4 +1,4 @@
-# Draws the pictures for the GitHub README: the banner (also the repo's social preview) with the
+# Draws the pictures for the README: the banner with the
 # tablet and the Padel Punto watch in front of it, and each tablet screen in a tablet frame.
 # The bare screens in docs/images/screenshots are real screenshots of the Galaxy Tab A7
 # (adb exec-out screencap -p), 2000×1200. The logo, the court lines, the fonts and the watch
