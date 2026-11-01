@@ -18,12 +18,15 @@ const COLORS = ['#5ee08a', '#6aa8ff', '#ffa24c', '#ff6fae', '#b48cff', '#ff5a5f'
 const HINTS = { deuce: 'Einstand', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match-Tiebreak' }
 const WIN_WORD = { game: 'SPIEL', set: 'SATZ', match: 'SIEG' }
 const CONTROLS_MS = 8000
+// After the match the result stays this long, then the start screen comes back.
+const HOME_AFTER_MS = 3 * 60 * 1000
 const DEMO = /[?&]demo/.test(location.search)
 
 let shown = null // last state drawn
 let startedAt = null // match start for the running time (ms), null before a match
 let endedAt = null
 let matchId = null
+let homeTimer = null
 let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', connected: false }
 
 function timeText(ms) {
@@ -111,6 +114,13 @@ function setScore(text) {
     return
   }
   if (!m || !m.v || !Array.isArray(m.p)) return
+  // A finished match that was put away (goHome) stays away, also when the app sends its last
+  // message again after a design change. Undo on the watch (not over any more) brings it back.
+  const over = m.e === 'match' || m.p[0] === ''
+  try {
+    if (over && m.id && sessionStorage.getItem('closed') === String(m.id)) return
+    sessionStorage.removeItem('closed')
+  } catch (e) {}
   if (m.id !== matchId) {
     matchId = m.id
     shown = null
@@ -123,11 +133,27 @@ function setScore(text) {
     if (kept && kept.id === m.id && kept.at < startedAt) startedAt = kept.at
     sessionStorage.setItem('start', JSON.stringify({ id: m.id, at: startedAt }))
   } catch (e) {}
-  endedAt = m.e === 'match' || m.p[0] === '' ? Date.now() : null
+  endedAt = over ? Date.now() : null
   const s = toState(m)
   s.time = nowTime()
   draw(s)
   document.body.classList.remove('pp-home')
+  clearTimeout(homeTimer)
+  homeTimer = over ? setTimeout(goHome, HOME_AFTER_MS) : null
+}
+
+// Back to the start screen: by itself a while after the match, or with "Startseite" in the bar.
+// A finished match is put away for good; a running one comes back with the next point.
+function goHome() {
+  clearTimeout(homeTimer)
+  homeTimer = null
+  if (endedAt !== null && matchId) {
+    try {
+      sessionStorage.setItem('closed', String(matchId))
+    } catch (e) {}
+  }
+  document.body.classList.add('pp-home')
+  renderHome()
 }
 
 function setStatus(text) {
@@ -252,7 +278,7 @@ const CSS = `
       radial-gradient(ellipse 55% 60% at 0% 100%, #24300f 0%, transparent 65%),
       var(--ink); }
   body.pp-home #ppHome { display: grid; }
-  body.pp-home #ppCorner { display: none; }
+  body.pp-home #ppCorner, body.pp-home #ppHomeBtn { display: none; }
   #ppHome .brand { display: flex; flex-direction: column; align-items: flex-start; }
   #ppHome .brand img { height: 26vh; margin-bottom: 3vh; animation: ppFloat 4s ease-in-out infinite; }
   @keyframes ppFloat { 50% { transform: translateY(-1.2vh) rotate(-2deg); } }
@@ -291,6 +317,7 @@ function controls() {
     <div id="ppCorner"><span id="ppDot"></span><span id="ppCode"></span></div>
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
+      <button id="ppHomeBtn">Startseite</button>
       <button id="ppDesign">Design: ${next.name}</button>
       <button id="ppForget">Entkoppeln</button>
       <button class="main" id="ppPairBtn">Uhr koppeln</button>
@@ -370,6 +397,10 @@ function controls() {
     forget.textContent = 'Entkoppeln'
     forget.classList.remove('warn')
     if (window.Panel) Panel.forgetWatch()
+  })
+  document.getElementById('ppHomeBtn').addEventListener('click', () => {
+    bar.classList.remove('on')
+    goHome()
   })
   document.getElementById('ppDesign').addEventListener('click', () => {
     try {
