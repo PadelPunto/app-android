@@ -2,7 +2,7 @@
 # tablet and the Padel Punto watch in front of it, and each tablet screen in a tablet frame.
 # The bare screens in docs/images/screenshots are real screenshots of the Galaxy Tab A7
 # (adb exec-out screencap -p), 2000×1200. The logo, the court lines, the fonts and the watch
-# picture come from the Padel Punto repository next to this one (../../ZeppOS/PadelPunto), so
+# picture come from the Padel Punto repository next to this one (../Uhr), so
 # both READMEs look alike.
 # Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/tablet/*.png)
 import math
@@ -11,7 +11,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-PP = os.path.normpath(os.path.join(ROOT, '..', '..', 'ZeppOS', 'PadelPunto'))
+PP = os.path.normpath(os.path.join(ROOT, '..', 'Uhr'))
 sys.path.insert(0, os.path.join(PP, 'tools'))
 from logo import logo  # noqa: E402
 from readme_art import font, court, place, BG, MUTED, BALL, WHITE  # noqa: E402
