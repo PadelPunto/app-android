@@ -23,10 +23,17 @@
 <script>
   // Called by MainActivity: what the watch sent, and the Bluetooth state.
   const last = []
+  // A test message from the LANG button looks like "#100:0123…": it should be 100 characters long.
   function setScore(text) {
-    document.getElementById('score').textContent = text
+    let shown = text
+    const test = /^#(\d+):/.exec(text)
+    if (test) {
+      const want = Number(test[1])
+      shown = text.length === want ? want + ' ✓' : text.length + ' / ' + want + ' ✗'
+    }
+    document.getElementById('score').textContent = shown
     const t = new Date().toLocaleTimeString('de-DE')
-    last.unshift(t + '  ' + text)
+    last.unshift(t + '  ' + shown)
     last.length = Math.min(last.length, 5)
     document.getElementById('log').textContent = last.join('   ·   ')
   }

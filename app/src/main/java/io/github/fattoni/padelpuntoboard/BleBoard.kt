@@ -36,6 +36,8 @@ class BleBoard(
     private val manager = context.getSystemService(BluetoothManager::class.java)
     private var server: BluetoothGattServer? = null
     private var advertising = false
+    // Long writes come in pieces (prepared writes) and are put together here until executed.
+    private val pending = mutableMapOf<String, ByteArray>()
 
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
@@ -65,10 +67,32 @@ class BleBoard(
             device: BluetoothDevice, requestId: Int, characteristic: BluetoothGattCharacteristic,
             preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray,
         ) {
+            if (preparedWrite) {
+                val buf = pending[device.address] ?: ByteArray(0)
+                val joined = buf.copyOf(maxOf(buf.size, offset + value.size))
+                value.copyInto(joined, offset)
+                pending[device.address] = joined
+                // a prepared write is confirmed by sending its piece back
+                if (responseNeeded) {
+                    server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
+                }
+                return
+            }
             if (responseNeeded) {
                 server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null)
             }
             onScore(String(value, Charsets.UTF_8))
+        }
+
+        override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) {
+            val joined = pending.remove(device.address)
+            server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
+            if (execute && joined != null) onScore(String(joined, Charsets.UTF_8))
+        }
+
+        override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
+            // the payload of one write is the MTU minus 3 bytes of header
+            onStatus("Verbunden mit ${device.address} · Paket bis ${mtu - 3} Byte")
         }
 
         override fun onDescriptorWriteRequest(
