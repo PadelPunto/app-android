@@ -1,0 +1,4 @@
+<resources>
+    <!-- the dark of the Padel Punto icon, so the round icon blends into the tile -->
+    <color name="ic_launcher_background">#15181B</color>
+</resources>
