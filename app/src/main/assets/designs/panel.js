@@ -68,6 +68,34 @@ function gameBall(p) {
   return -1
 }
 
+// What the next point means for team i: 'Matchball', 'Satzball' or 'Spielball' with the team, or null if it does
+// not win anything yet. Rules as in utils/score.js of Padel Punto: a set needs gs games and a lead
+// of two, a tiebreak 7 points (a match tiebreak 10, or 7 with 'mtb7') and a lead of two.
+function ballWord(m) {
+  const r = m.r || {}
+  const k = m.h && m.h.k
+  let team = -1
+  let set = false
+  if (k === 'tb' || k === 'mtb') {
+    const to = k === 'mtb' && r.d !== 'mtb7' ? 10 : 7
+    for (const i of [0, 1]) {
+      const a = Number(m.p[i]) + 1
+      if (a >= to && a - Number(m.p[1 - i]) >= 2) team = i
+    }
+    set = team >= 0
+  } else {
+    team = gameBall(m.p)
+    if (team < 0) return null
+    const g = m.g[team] + 1
+    set = !!r.gs && g >= r.gs && g - m.g[1 - team] >= 2
+  }
+  if (team < 0) return null
+  if (!set) return ['Spielball', team]
+  const sets = (m.s || []).filter((x) => (x.m ? x.t : x.g)[team] > (x.m ? x.t : x.g)[1 - team])
+  const need = r.b === 1 ? 1 : 2
+  return [sets.length + 1 >= need ? 'Matchball' : 'Satzball', team]
+}
+
 function toState(m) {
   const teams = [0, 1].map((i) => ({
     name: (m.n && m.n[i]) || 'TEAM ' + (i + 1),
@@ -77,10 +105,8 @@ function toState(m) {
   const sets = (m.s || []).map((s) => (s.m ? s.t : s.g))
   let hint = null
   if (m.h) hint = [m.h.k === 'deuceN' ? 'Einstand ' + m.h.n + '/3' : HINTS[m.h.k] || '', -1]
-  else if (!over) {
-    const t = gameBall(m.p)
-    if (t >= 0) hint = ['Spielball', t]
-  }
+  // game, set or match ball; in a tiebreak it replaces "Tiebreak" when it comes
+  if (!over && (!m.h || m.h.k === 'tb' || m.h.k === 'mtb')) hint = ballWord(m) || hint
   // the change of ends also comes with a won game or set (sw), whose event comes first
   if (m.e === 'switch' || m.sw) hint = ['Seitenwechsel', -1]
   if (m.e === 'end' && !over) hint = ['Match beendet', -1]

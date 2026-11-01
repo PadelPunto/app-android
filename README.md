@@ -76,7 +76,7 @@ Pick the one you like on the tablet: tap the screen, then “Design”. The tabl
 Team names and colors come from the options of Padel Punto on the watch (names up to 8
 characters); without names the tablet shows TEAM 1 and TEAM 2.
 
-Both show what matters at the moment: <b>game ball</b>, <b>deuce</b>, <b>Golden Point</b>,
+Both show what matters at the moment: <b>game, set and match ball</b>, <b>deuce</b>, <b>Golden Point</b>,
 <b>Star Point</b>, <b>tiebreak</b>, <b>change of ends</b>, and the winner when it is over. A
 few minutes after the match the start screen comes back by itself.
 
