@@ -1,4 +1,4 @@
-# Padel Punto Board
+# Padel Punto Panel
 
 Scoreboard app for an Android tablet. It shows the live score of
 [Padel Punto](https://github.com/fat-toni/PadelPunto) (Zepp OS watch app) in big numbers next to

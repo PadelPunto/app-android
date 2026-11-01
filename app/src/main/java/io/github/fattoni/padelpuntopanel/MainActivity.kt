@@ -1,4 +1,4 @@
-package io.github.fattoni.padelpuntoboard
+package io.github.fattoni.padelpuntopanel
 
 import android.Manifest
 import android.app.Activity
@@ -18,19 +18,19 @@ import android.webkit.WebViewClient
 import org.json.JSONObject
 
 // Shows the scoreboard (assets/index.html) full screen with the screen kept on, and passes
-// what the watch sends over Bluetooth (BleBoard) to the page.
+// what the watch sends over Bluetooth (BlePanel) to the page.
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
-    private lateinit var board: BleBoard
+    private lateinit var panel: BlePanel
 
     // Starts Bluetooth when it is switched on while the app is open, and reports when it is off.
     private val bluetoothState = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
-                BluetoothAdapter.STATE_ON -> startBoard()
+                BluetoothAdapter.STATE_ON -> startPanel()
                 BluetoothAdapter.STATE_OFF -> {
-                    board.stop()
+                    panel.stop()
                     status("Bluetooth ist aus – bitte einschalten")
                 }
             }
@@ -41,11 +41,11 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        board = BleBoard(this, ::status) { call("setScore", it) }
+        panel = BlePanel(this, ::status) { call("setScore", it) }
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) = startBoard()
+            override fun onPageFinished(view: WebView, url: String) = startPanel()
         }
         // For the design drafts: adb shell am start -n …/.MainActivity --es page designs/arena.html
         val page = intent.getStringExtra("page") ?: "index.html"
@@ -56,11 +56,11 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         unregisterReceiver(bluetoothState)
-        board.stop()
+        panel.stop()
         super.onDestroy()
     }
 
-    private fun startBoard() {
+    private fun startPanel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val needed = arrayOf(
                 Manifest.permission.BLUETOOTH_ADVERTISE,
@@ -71,12 +71,12 @@ class MainActivity : Activity() {
                 return
             }
         }
-        board.start()
+        panel.start()
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
         if (results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED }) {
-            board.start()
+            panel.start()
         } else {
             status("Ohne Bluetooth-Erlaubnis geht es nicht")
         }

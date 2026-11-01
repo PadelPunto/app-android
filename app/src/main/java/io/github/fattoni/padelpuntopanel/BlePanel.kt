@@ -1,4 +1,4 @@
-package io.github.fattoni.padelpuntoboard
+package io.github.fattoni.padelpuntopanel
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -20,7 +20,7 @@ import java.util.UUID
 // The tablet as a Bluetooth LE peripheral: it advertises SERVICE, and the watch connects and
 // writes the score as UTF-8 text into SCORE. Permissions are checked by MainActivity first.
 @SuppressLint("MissingPermission")
-class BleBoard(
+class BlePanel(
     private val context: Context,
     private val onStatus: (String) -> Unit,
     private val onScore: (String) -> Unit,
@@ -29,7 +29,7 @@ class BleBoard(
         val SERVICE: UUID = UUID.fromString("e5f2a000-6b3c-4c2a-9f1e-7061646c7074")
         val SCORE: UUID = UUID.fromString("e5f2a001-6b3c-4c2a-9f1e-7061646c7074")
         // The tablet is used only as the scoreboard, so it gets a name the watch can look for.
-        const val NAME = "PadelPuntoBoard"
+        const val NAME = "PadelPuntoPanel"
         private val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
     }
 

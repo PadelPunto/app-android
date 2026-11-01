@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "io.github.fattoni.padelpuntoboard"
+    namespace = "io.github.fattoni.padelpuntopanel"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "io.github.fattoni.padelpuntoboard"
+        applicationId = "io.github.fattoni.padelpuntopanel"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
