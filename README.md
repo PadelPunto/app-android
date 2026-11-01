@@ -1,12 +1,119 @@
-# Padel Punto Panel
+<p align="center">
+  <img src="docs/images/banner.png" alt="Padel Punto Panel – Your watch keeps the score, the tablet shows it big. Live scoreboard for Padel Punto">
+</p>
 
-Scoreboard app for an Android tablet. It shows the live score of
-[Padel Punto](https://github.com/fat-toni/PadelPunto) (Zepp OS watch app) in big numbers next to
-the court. The watch sends the score directly over Bluetooth LE, no phone needed.
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-8%2B%20tablet-d4f53c?labelColor=23272c&style=for-the-badge" alt="Android 8+ tablet">
+  <img src="https://img.shields.io/badge/for-Padel%20Punto-d4f53c?labelColor=23272c&style=for-the-badge" alt="For Padel Punto">
+  <img src="https://img.shields.io/badge/Bluetooth-LE-d4f53c?labelColor=23272c&style=for-the-badge" alt="Bluetooth LE">
+  <img src="https://img.shields.io/badge/status-testing-23272c?labelColor=23272c&style=for-the-badge" alt="Status: testing">
+</p>
 
-Status: early test. The app shows a sample scoreboard; Bluetooth is not built yet.
+<p align="center">
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-two-designs">Designs</a> ·
+  <a href="#-pairing">Pairing</a> ·
+  <a href="#-privacy">Privacy</a> ·
+  <a href="#-build">Build</a>
+</p>
 
-## Build
+<h3 align="center">
+  You count on your wrist with <a href="https://github.com/fat-toni/PadelPunto">Padel Punto</a>.<br>
+  Everyone at the court sees the score – big, live, point by point.
+</h3>
+
+<br>
+
+<p align="center">
+  <img src="docs/images/tablet/arena.png" alt="Arena design: TONI · MAX against LEA · SOFIA, second set, 40:40, Golden Point" width="720">
+</p>
+
+## 🎾 How it works
+
+<table>
+  <tr>
+    <td width="33%" valign="top" align="center">
+      <h3>⌚</h3>
+      <h4>Count on the watch</h4>
+      <p>Tap your side after every point in Padel Punto, just like always.</p>
+    </td>
+    <td width="33%" valign="top" align="center">
+      <h3>📡</h3>
+      <h4>Sent straight away</h4>
+      <p>The watch sends the whole score to the tablet over Bluetooth LE. No phone, no Wi‑Fi, no cloud.</p>
+    </td>
+    <td width="33%" valign="top" align="center">
+      <h3>📺</h3>
+      <h4>Shown big</h4>
+      <p>The tablet on the fence shows points, games, sets, serve and the running time for everyone.</p>
+    </td>
+  </tr>
+</table>
+
+The watch stays in charge: if the tablet runs out of battery or loses the connection, Padel Punto
+simply keeps counting and catches the tablet up as soon as it is back.
+
+## ✨ Two designs
+
+Pick the one you like on the tablet: tap the screen, then “Design”. The tablet remembers it.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/arena.png" alt="Arena design">
+      <h4>Arena</h4>
+      <p>A TV-style scoreboard: sets, games and points in rows, live chip, set and time at the top.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/court.png" alt="Court design: 40:15, game ball, 4:3 in games">
+      <h4>Court</h4>
+      <p>Two halves of a court in the team colors, huge points, the games in the middle.</p>
+    </td>
+  </tr>
+</table>
+
+Both show what matters at the moment: <b>game ball</b>, <b>deuce</b>, <b>Golden Point</b>,
+<b>Star Point</b>, <b>tiebreak</b>, <b>change of ends</b>, and the winner when it is over. A
+few minutes after the match the start screen comes back by itself.
+
+## 🔗 Pairing
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/home.png" alt="Start screen: three steps – pair the watch, start a match, play">
+      <h4>Three steps, once</h4>
+      <p>The start screen tells you what to do next: pair the watch, start a match, play.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/check.png" alt="Pairing: the tablet asks whether the watch shows 27">
+      <h4>Same number? Paired.</h4>
+      <p>Tap “Uhr koppeln” on the tablet, then the ball in the Padel Punto logo on the watch. Both show the same number – tap “Passt” and you're done.</p>
+    </td>
+  </tr>
+</table>
+
+- The tablet only takes the score from the watch it is paired with, and the watch only connects to
+  its own tablet (`PPP-` and a 4-digit code). Several courts side by side don't get in each other's
+  way.
+- Unpair any time in the bar at the bottom of the tablet.
+
+## 🔒 Privacy
+
+The score goes straight from your watch to your tablet over Bluetooth and nowhere else. The app
+has no internet access, no account, no analytics and no ads. It keeps only the pairing and the
+chosen design. What the watch sends is written down in [`PROTOCOL.md`](PROTOCOL.md).
+
+## 📋 What you need
+
+- An **Android tablet** (Android 8 or newer) that can act as a Bluetooth LE device. Tested on a
+  Samsung Galaxy Tab A7 (SM-T500).
+- An **Amazfit watch with [Padel Punto](https://github.com/fat-toni/PadelPunto)**. Tablet support
+  comes with a coming version of Padel Punto; it is being tested now.
+
+The tablet's screen texts are in German for now.
+
+## 🛠 Build
 
 Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 
@@ -14,4 +121,10 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 ./gradlew installDebug   # build and install on the connected tablet
 ```
 
-The scoreboard itself is plain HTML/CSS in `app/src/main/assets/index.html`.
+| Where | What |
+|---|---|
+| `app/src/main/java/…/BlePanel.kt` | Bluetooth LE: advertising, pairing, receiving the score |
+| `app/src/main/java/…/MainActivity.kt` | Full-screen WebView, passes messages to the page |
+| `app/src/main/assets/designs/` | The designs in HTML/CSS (`panel.js` shared); open with `?demo` in a browser to see them play |
+| [`PROTOCOL.md`](PROTOCOL.md) | What the watch sends, and how pairing works |
+| `tools/readme_art.py` | Draws the pictures of this README from tablet screenshots |
