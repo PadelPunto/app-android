@@ -9,26 +9,31 @@ into one characteristic.
 
 | | |
 |---|---|
-| Device name | `PadelPuntoPanel` now; `PPP-` + code once pairing is built (see below) |
+| Device name | `PPP-` + code (see below) |
 | Service | `e5f2a000-6b3c-4c2a-9f1e-7061646c7074` |
 | Score characteristic | `e5f2a001-6b3c-4c2a-9f1e-7061646c7074`, write |
 | Message | one JSON object, UTF-8 |
 
-## Pairing (planned, watch side built in the "PP Test" version)
+## Pairing
 
 Zepp OS apps can only scan and connect, so the watch always starts the connection. Pairing
 starts on the tablet:
 
 1. The tablet app makes a 4-digit code once and keeps it, e.g. `4711`. It advertises as
    **`PPP-4711`** (device name in the scan response) and shows the code on screen.
-2. "Uhr koppeln" on the tablet opens a pairing window of 60 seconds: the name becomes
-   **`PPP-4711+`**.
-3. "Koppeln" on the watch scans up to 15 s and takes the first device named `PPP-` + 4 digits +
+2. "Uhr koppeln" on the tablet first scans 2.5 s for other tablets (`PPP-` + 4 digits, with the
+   service UUID). If one already has this code, the tablet takes a new one that nobody nearby
+   has. The new code is kept only once a watch is paired; otherwise the old one comes back.
+3. Then the pairing window opens for 60 seconds: the name becomes **`PPP-4711+`**.
+4. "Koppeln" on the watch scans up to 15 s and takes the first device named `PPP-` + 4 digits +
    `+`. It connects and writes one pair message into the score characteristic:
-   `{"v":1,"e":"pair","k":"a1b2c3d4","dn":"Amazfit Bip 6"}`. `k` is the watch's key (8 characters
-   0–9, a–z, made once on the watch and kept), `dn` the watch name for the tablet screen.
-4. The watch remembers the code and disconnects. The tablet keeps `k`, closes the pairing window
-   (name back to `PPP-4711`) and shows "Bip 6 gekoppelt".
+   `{"v":1,"e":"pair","k":"a1b2c3d4","dn":"Amazfit Bip 6","n":27}`. `k` is the watch's key
+   (8 characters 0–9, a–z, made once on the watch and kept), `dn` the watch name for the tablet
+   screen, `n` a check number 10–99, new for each pairing. A pair message without `n` is refused.
+5. The watch remembers the code, disconnects and shows `n` big. The tablet drops the `+` from its
+   name and shows `n` with "Passt" and "Nein". "Passt" keeps `k` (and the code) and shows
+   "Bip 6 gekoppelt". "Nein" drops the message and opens the window again. Without an answer
+   the window closes when its 60 seconds are over.
 
 From then on the watch only connects to `PPP-4711` (with or without `+`), and the tablet only
 takes messages from the paired key: every score message carries `k`.

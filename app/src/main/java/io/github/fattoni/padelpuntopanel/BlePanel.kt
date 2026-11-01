@@ -1,5 +1,6 @@
 package io.github.fattoni.padelpuntopanel
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
@@ -13,7 +14,13 @@ import android.bluetooth.BluetoothProfile
 import android.bluetooth.le.AdvertiseCallback
 import android.bluetooth.le.AdvertiseData
 import android.bluetooth.le.AdvertiseSettings
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
@@ -25,17 +32,17 @@ import kotlin.random.Random
 // writes the score as UTF-8 text into SCORE. Permissions are checked by MainActivity first.
 //
 // Pairing (PROTOCOL.md): the tablet has a 4-digit code and advertises as "PPP-4711". "Uhr koppeln"
-// opens a pairing window: the name becomes "PPP-4711+", and the first watch that writes a pair
-// message in that time is kept (its key and name). The tablet is used only as the scoreboard, so
-// the Bluetooth name of the whole tablet is changed.
+// first looks a moment for other tablets nearby: if one already has this code, this tablet takes a
+// new one (kept only once a watch is paired). Then it opens a pairing window: the name becomes
+// "PPP-4711+". The watch writes a pair message with its key, name and a check number; the tablet
+// shows the number, and only "Passt" on the tablet keeps the watch ("Nein" opens the window again).
+// The tablet is used only as the scoreboard, so the Bluetooth name of the whole tablet is changed.
 @SuppressLint("MissingPermission")
 class BlePanel(
     private val context: Context,
     private val onStatus: (String) -> Unit,
     private val onScore: (String) -> Unit,
-    // code, seconds left in the pairing window (0 = closed), name of the paired watch ("" = none),
-    // whether a watch is connected
-    private val onPanel: (String, Int, String, Boolean) -> Unit,
+    private val onPanel: (PanelState) -> Unit,
 ) {
     companion object {
         val SERVICE: UUID = UUID.fromString("e5f2a000-6b3c-4c2a-9f1e-7061646c7074")
@@ -44,23 +51,46 @@ class BlePanel(
         private val CCCD: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
         // Android sets a new adapter name a moment later; advertising restarts after that.
         private const val NAME_DELAY_MS = 600L
+        // How long "Uhr koppeln" first looks for other tablets with the same code.
+        private const val DUPLICATE_SCAN_MS = 2500L
+        private val TABLET = Regex("PPP-(\\d{4})\\+?")
     }
 
     private val prefs = context.getSharedPreferences("panel", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
-    // Made once and kept, so the watch finds the same tablet again.
-    val code: String = prefs.getString("code", null) ?: Random.nextInt(1000, 10000).toString().also {
+    // Made once and kept, so the watch finds the same tablet again. Taken anew only when another
+    // tablet nearby has it (see startPairing); the new one is kept once a watch is paired.
+    private var savedCode: String = prefs.getString("code", null) ?: newCode(emptySet()).also {
         prefs.edit().putString("code", it).apply()
     }
+    var code: String = savedCode
+        private set
     var watchName: String = prefs.getString("watchName", "") ?: ""
         private set
     private var watchKey: String = prefs.getString("watchKey", "") ?: ""
     private var pairLeft = 0
+    private var checking = false
+    // A watch that asked to pair and waits for "Passt" on the tablet (check = its number, 0 = none).
+    private var check = 0
+    private var pendingKey = ""
+    private var pendingName = ""
     private val connected = mutableSetOf<String>()
 
-    private fun name() = "PPP-$code" + if (pairLeft > 0) "+" else ""
-    private fun report() = main.post { onPanel(code, pairLeft, watchName, connected.isNotEmpty()) }
+    private fun newCode(taken: Set<String>): String {
+        while (true) {
+            val c = Random.nextInt(1000, 10000).toString()
+            if (c !in taken) return c
+        }
+    }
+
+    // The "+" only while new watches may pair: not while looking for other tablets or waiting for
+    // "Passt".
+    private fun name() = "PPP-$code" + if (pairLeft > 0 && !checking && check == 0) "+" else ""
+    private fun report() {
+        val state = PanelState(code, pairLeft, checking, check, watchName, connected.isNotEmpty())
+        main.post { onPanel(state) }
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -75,9 +105,55 @@ class BlePanel(
         }
     }
 
-    // Opens the pairing window for PAIR_SECONDS (again from the start if it is open).
+    // Looks for other tablets with the same code first, then opens the pairing window for
+    // PAIR_SECONDS (again from the start if it is open).
     fun startPairing() {
-        if (server == null) return
+        if (server == null || checking) return
+        dropPending()
+        val scanner = manager?.adapter?.bluetoothLeScanner
+        if (scanner == null || !canScan()) {
+            openWindow()
+            return
+        }
+        checking = true
+        pairLeft = PAIR_SECONDS
+        main.removeCallbacks(tick)
+        report()
+        val seen = mutableSetOf<String>()
+        val callback = object : ScanCallback() {
+            override fun onScanResult(callbackType: Int, result: ScanResult) {
+                val name = result.scanRecord?.deviceName ?: result.device.name ?: return
+                TABLET.matchEntire(name)?.let { seen.add(it.groupValues[1]) }
+            }
+        }
+        val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid(SERVICE)).build()
+        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        try {
+            scanner.startScan(listOf(filter), settings, callback)
+        } catch (e: Exception) {
+            checking = false
+            openWindow()
+            return
+        }
+        main.postDelayed({
+            try {
+                scanner.stopScan(callback)
+            } catch (e: Exception) {
+                // Bluetooth went off meanwhile
+            }
+            checking = false
+            if (code in seen) {
+                code = newCode(seen + code)
+                onStatus("Code war schon vergeben, neuer Code: $code")
+            }
+            if (server != null) openWindow()
+        }, DUPLICATE_SCAN_MS)
+    }
+
+    private fun canScan() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        context.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
+
+    private fun openWindow() {
         pairLeft = PAIR_SECONDS
         main.removeCallbacks(tick)
         main.postDelayed(tick, 1000)
@@ -86,11 +162,38 @@ class BlePanel(
         report()
     }
 
+    private fun dropPending() {
+        check = 0
+        pendingKey = ""
+        pendingName = ""
+    }
+
+    // Closes the window; without a newly paired watch the old code comes back.
     private fun closePairing() {
         pairLeft = 0
+        dropPending()
         main.removeCallbacks(tick)
+        if (code != savedCode) code = savedCode
         rename()
         report()
+    }
+
+    // "Passt" (ok) or "Nein" on the tablet for the watch waiting with its check number.
+    fun confirmPairing(ok: Boolean) {
+        if (check == 0) return
+        if (!ok) {
+            dropPending()
+            onStatus("Nicht gekoppelt – auf der Uhr noch einmal koppeln")
+            openWindow()
+            return
+        }
+        watchKey = pendingKey
+        watchName = pendingName
+        savedCode = code
+        prefs.edit().putString("watchKey", watchKey).putString("watchName", watchName)
+            .putString("code", code).apply()
+        closePairing()
+        onStatus("$watchName gekoppelt ✓")
     }
 
     // Sets the name for the current state and restarts advertising, so the scan response carries it.
@@ -120,11 +223,20 @@ class BlePanel(
             onStatus("Uhr will koppeln: erst am Tablet „Uhr koppeln“ tippen")
             return true
         }
-        watchKey = key
-        watchName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { "Uhr" }
-        prefs.edit().putString("watchKey", watchKey).putString("watchName", watchName).apply()
-        main.post { closePairing() }
-        onStatus("$watchName gekoppelt ✓")
+        val n = msg.optInt("n", 0)
+        if (n !in 10..99) {
+            onStatus("Diese Uhr kann noch nicht koppeln: Padel Punto bitte aktualisieren")
+            return true
+        }
+        main.post {
+            if (pairLeft <= 0 || checking || check != 0) return@post
+            pendingKey = key
+            pendingName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { "Uhr" }
+            check = n
+            rename()
+            onStatus("Zeigt $pendingName die Zahl $n? Dann „Passt“ tippen")
+            report()
+        }
         return true
     }
 
@@ -278,6 +390,8 @@ class BlePanel(
         main.removeCallbacks(tick)
         main.removeCallbacks(restart)
         pairLeft = 0
+        checking = false
+        dropPending()
         connected.clear()
         if (advertising) manager?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         advertising = false
@@ -285,3 +399,15 @@ class BlePanel(
         server = null
     }
 }
+
+// What the page shows: code, seconds left in the pairing window (0 = closed), whether the tablet
+// first looks for other tablets with its code, the check number of a watch waiting for "Passt"
+// (0 = none), name of the paired watch ("" = none), whether a watch is connected.
+data class PanelState(
+    val code: String,
+    val pairLeft: Int,
+    val checking: Boolean,
+    val check: Int,
+    val watch: String,
+    val connected: Boolean,
+)

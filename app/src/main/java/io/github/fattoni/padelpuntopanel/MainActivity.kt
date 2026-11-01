@@ -44,9 +44,10 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        panel = BlePanel(this, ::status, { call("setScore", it) }) { code, pairLeft, watch, connected ->
-            val state = JSONObject().put("code", code).put("pairLeft", pairLeft).put("watch", watch)
-                .put("connected", connected)
+        panel = BlePanel(this, ::status, { call("setScore", it) }) { s ->
+            val state = JSONObject().put("code", s.code).put("pairLeft", s.pairLeft)
+                .put("checking", s.checking).put("check", s.check).put("watch", s.watch)
+                .put("connected", s.connected)
             run("setPanel", state.toString())
         }
         web = WebView(this)
@@ -57,6 +58,10 @@ class MainActivity : Activity() {
         web.addJavascriptInterface(object {
             @JavascriptInterface
             fun startPairing() = runOnUiThread { panel.startPairing() }
+
+            // "Passt" (true) or "Nein" for the check number of a watch that wants to pair.
+            @JavascriptInterface
+            fun confirmPairing(ok: Boolean) = runOnUiThread { panel.confirmPairing(ok) }
         }, "Panel")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
@@ -82,17 +87,24 @@ class MainActivity : Activity() {
             val needed = arrayOf(
                 Manifest.permission.BLUETOOTH_ADVERTISE,
                 Manifest.permission.BLUETOOTH_CONNECT,
+                // only to find other tablets with the same code (BlePanel.startPairing)
+                Manifest.permission.BLUETOOTH_SCAN,
             )
             if (needed.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
                 requestPermissions(needed, 1)
-                return
+                // without scanning it still runs (no check for other tablets with the same code)
+                if (needed.take(2).any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) return
             }
         }
         panel.start()
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
-        if (results.isNotEmpty() && results.all { it == PackageManager.PERMISSION_GRANTED }) {
+        // Scanning is optional; advertising and connecting are needed.
+        val must = setOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+        val granted = perms.indices.filter { results.getOrNull(it) == PackageManager.PERMISSION_GRANTED }
+            .map { perms[it] }
+        if (results.isNotEmpty() && granted.containsAll(must)) {
             panel.start()
         } else {
             status("Ohne Bluetooth-Erlaubnis geht es nicht")

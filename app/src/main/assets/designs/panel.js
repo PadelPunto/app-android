@@ -24,7 +24,7 @@ let shown = null // last state drawn
 let startedAt = null // match start for the running time (ms), null before a match
 let endedAt = null
 let matchId = null
-let panel = { code: '', pairLeft: 0, watch: '', connected: false }
+let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', connected: false }
 
 function timeText(ms) {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -139,15 +139,31 @@ function setPanel(p) {
   panel = p
   const name = 'PPP-' + p.code
   document.getElementById('ppCode').textContent = name
-  document.getElementById('ppPairCode').textContent = name
   document.getElementById('ppWatch').textContent = p.watch
     ? p.watch + (p.connected ? ' verbunden' : ' nicht verbunden')
     : 'Keine Uhr gekoppelt'
   document.getElementById('ppDot').className = p.connected ? 'on' : ''
-  document.getElementById('ppPairLeft').textContent = 'noch ' + p.pairLeft + ' s'
-  document.getElementById('ppPair').classList.toggle('on', p.pairLeft > 0)
+  renderPair(p)
   document.body.classList.toggle('pp-live', !!p.connected)
   renderHome()
+}
+
+// The pairing overlay: first a moment of looking for other tablets with the same code, then the
+// code with the countdown, then the check number of the watch that wants to pair ("Passt"/"Nein").
+function renderPair(p) {
+  const el = document.getElementById('ppPair')
+  const asking = p.check > 0
+  el.classList.toggle('on', p.pairLeft > 0 || p.checking || asking)
+  el.classList.toggle('ask', asking)
+  el.classList.toggle('wait', !!p.checking)
+  document.getElementById('ppPairLabel').textContent = asking ? 'ZEIGT DIE UHR DIESE ZAHL?' : 'UHR KOPPELN'
+  document.getElementById('ppPairCode').textContent = asking ? String(p.check) : 'PPP-' + p.code
+  document.getElementById('ppPairHow').textContent = asking
+    ? 'Gleiche Zahl auf der Uhr? Dann „Passt“ – sonst „Nein“'
+    : p.checking
+      ? 'Einen Moment …'
+      : 'Auf der Uhr in Padel Punto den Ball antippen, dann „Koppeln“'
+  document.getElementById('ppPairLeft').textContent = p.checking || asking ? '' : 'noch ' + p.pairLeft + ' s'
 }
 
 // The start screen: three steps (pair, start a match, play); the current one is lit, the ones
@@ -213,7 +229,7 @@ const CSS = `
   #ppBar .info b { color: var(--white); font-weight: 800; margin-right: 1.5vw; }
   #ppBar button, #ppPair button { font: 800 3.6vh Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
     padding: 1.4vh 2.6vw; background: var(--tile); color: var(--white); }
-  #ppBar button.main { background: var(--lime); color: var(--ink); }
+  #ppBar button.main, #ppPair button.main { background: var(--lime); color: var(--ink); }
   #ppPair { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
     justify-content: center; gap: 3vh; background: rgba(11, 13, 15, .97); text-align: center; }
   #ppPair.on { display: flex; }
@@ -221,6 +237,10 @@ const CSS = `
   #ppPairCode { font: 900 24vh/1 Barlow; color: var(--lime); letter-spacing: .04em; }
   #ppPair .how { font: 600 4.4vh Barlow; }
   #ppPairLeft { font: 600 3.6vh Barlow; color: var(--muted); }
+  #ppPair .answer { display: none; gap: 3vw; }
+  #ppPair.ask .answer { display: flex; }
+  #ppPair.ask #ppPairAgain, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
+  #ppPair .answer button { min-width: 22vw; }
 
   #ppHome { position: fixed; inset: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
     align-items: center; gap: 5vw; padding: 0 6vw;
@@ -286,11 +306,15 @@ function controls() {
       </div>
     </div>
     <div id="ppPair">
-      <div class="label2">UHR KOPPELN</div>
+      <div class="label2" id="ppPairLabel">UHR KOPPELN</div>
       <div id="ppPairCode"></div>
-      <div class="how">Auf der Uhr in Padel Punto den Ball antippen, dann „Koppeln“</div>
+      <div class="how" id="ppPairHow"></div>
       <div id="ppPairLeft"></div>
       <button id="ppPairAgain">Neu starten</button>
+      <div class="answer">
+        <button class="main" id="ppPairYes">Passt</button>
+        <button id="ppPairNo">Nein</button>
+      </div>
     </div>`
   document.body.appendChild(wrap)
 
@@ -316,6 +340,12 @@ function controls() {
   document.getElementById('ppPairBtn').addEventListener('click', pair)
   document.getElementById('ppPairAgain').addEventListener('click', pair)
   document.getElementById('ppHomePair').addEventListener('click', pair)
+  const answer = (ok) => (e) => {
+    e.stopPropagation()
+    if (window.Panel) Panel.confirmPairing(ok)
+  }
+  document.getElementById('ppPairYes').addEventListener('click', answer(true))
+  document.getElementById('ppPairNo').addEventListener('click', answer(false))
   document.getElementById('ppDesign').addEventListener('click', () => {
     try {
       localStorage.setItem('design', next.file)
