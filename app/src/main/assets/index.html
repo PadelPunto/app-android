@@ -4,96 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Padel Punto Panel</title>
-<style>
-  html, body { margin: 0; height: 100%; background: #0b0f0c; color: #f2f5f0;
-    font-family: system-ui, sans-serif; }
-  body { display: grid; grid-template-rows: auto 1fr auto auto auto; padding: 3vh 4vw; box-sizing: border-box; }
-  header { font-size: 3vh; letter-spacing: .3em; opacity: .5; text-align: center; }
-  #score { display: flex; align-items: center; justify-content: center; font-size: 30vh;
-    font-weight: 800; font-variant-numeric: tabular-nums; }
-  #log { text-align: center; font-size: 3vh; opacity: .45; min-height: 4vh; }
-  #status { text-align: center; font-size: 4vh; color: #d4f53c; }
-  /* bottom bar: the tablet's code, the paired watch and "Uhr koppeln" */
-  footer { display: flex; align-items: center; justify-content: space-between; gap: 3vw; margin-top: 2vh; }
-  #code { font-size: 4vh; font-weight: 700; letter-spacing: .08em; opacity: .7; }
-  #watch { flex: 1; font-size: 3.2vh; opacity: .6; }
-  button { font: inherit; font-size: 3.6vh; font-weight: 700; color: #000; background: #d4f53c;
-    border: 0; border-radius: 99px; padding: 1.6vh 3.5vw; }
-  button:active { background: #a9c42e; }
-  /* the pairing window: code big in the middle with the seconds left */
-  #pair { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center;
-    justify-content: center; gap: 3vh; background: rgba(11, 15, 12, .96); text-align: center; }
-  #pair.on { display: flex; }
-  #pair .label { font-size: 4vh; opacity: .7; }
-  #pairCode { font-size: 22vh; font-weight: 800; color: #d4f53c; letter-spacing: .04em; }
-  #pair .how { font-size: 4vh; }
-  #pairLeft { font-size: 3.5vh; opacity: .6; font-variant-numeric: tabular-nums; }
-  #pair button { background: #23272c; color: #f2f5f0; }
-</style>
-</head>
-<body>
-  <header>PADEL PUNTO · BLUETOOTH-TEST</header>
-  <div id="score">– : –</div>
-  <div id="log"></div>
-  <div id="status">Starte …</div>
-  <footer>
-    <div id="code"></div>
-    <div id="watch"></div>
-    <button id="pairBtn" onclick="pair()">Uhr koppeln</button>
-  </footer>
-  <div id="pair">
-    <div class="label">Uhr koppeln</div>
-    <div id="pairCode"></div>
-    <div class="how">Auf der Uhr in Padel Punto den Ball antippen, dann „Koppeln“</div>
-    <div id="pairLeft"></div>
-    <button onclick="pair()">Neu starten</button>
-  </div>
+<style>html, body { margin: 0; height: 100%; background: #0b0d0f; }</style>
 <script>
-  // Called by MainActivity: what the watch sent, the Bluetooth state and the pairing state.
-  const last = []
-  // A test message from the LANG button looks like "#100:0123…": it should be 100 characters long.
-  // A score message (PROTOCOL.md) shows the points big and the rest in the line below.
-  function setScore(text) {
-    let m = null
-    try { m = JSON.parse(text) } catch (e) {}
-    if (m && m.v) {
-      const names = m.n.map((n, i) => n || 'TEAM ' + (i + 1))
-      const pts = m.p[0] === '' ? 'Ende' : m.p[0] + ' : ' + m.p[1]
-      document.getElementById('score').textContent = pts
-      const sets = m.s.map((s) => s.m ? '[' + s.t.join(':') + ']' : s.g.join(':')).join('  ')
-      const hint = m.h ? ' · ' + m.h.k : ''
-      document.getElementById('log').textContent =
-        names.join(' – ') + ' · Spiele ' + m.g.join(':') + (sets ? ' · Sätze ' + sets : '') +
-        ' · Aufschlag ' + names[m.sv] + hint + ' · ' + m.e
-      return
-    }
-    let shown = text
-    const test = /^#(\d+):/.exec(text)
-    if (test) {
-      const want = Number(test[1])
-      shown = text.length === want ? want + ' ✓' : text.length + ' / ' + want + ' ✗'
-    }
-    document.getElementById('score').textContent = shown
-    const t = new Date().toLocaleTimeString('de-DE')
-    last.unshift(t + '  ' + shown)
-    last.length = Math.min(last.length, 5)
-    document.getElementById('log').textContent = last.join('   ·   ')
-  }
-  function setStatus(text) {
-    document.getElementById('status').textContent = text
-  }
-  // { code: "4711", pairLeft: seconds of the pairing window (0 = closed), watch: "Bip 6" or "" }
-  function setPanel(p) {
-    const name = 'PPP-' + p.code
-    document.getElementById('code').textContent = name
-    document.getElementById('pairCode').textContent = name
-    document.getElementById('watch').textContent = p.watch ? 'Gekoppelt: ' + p.watch : 'Keine Uhr gekoppelt'
-    document.getElementById('pairLeft').textContent = 'noch ' + p.pairLeft + ' s'
-    document.getElementById('pair').classList.toggle('on', p.pairLeft > 0)
-  }
-  function pair() {
-    if (window.Panel) Panel.startPairing()
-  }
+  // Opens the design chosen last on this tablet (designs/panel.js remembers it), Arena at first.
+  let design = 'arena.html'
+  try {
+    const saved = localStorage.getItem('design')
+    if (saved === 'arena.html' || saved === 'court.html') design = saved
+  } catch (e) {}
+  location.replace('designs/' + design)
 </script>
-</body>
+</head>
+<body></body>
 </html>

@@ -6,7 +6,7 @@
 <title>Court – Padel Punto Panel</title>
 <link rel="stylesheet" href="common.css">
 <style>
-  /* Draft 3 "Court": the court from above, each half in the team color with dark numbers
+  /* Design "Court": the court from above, each half in the team color with dark numbers
      (readable in the sun), the net in the middle carries the games. */
   body { padding: 3vh 2.5vw; display: grid; }
   .court { position: relative; display: grid; grid-template-columns: 1fr 20vw 1fr; border-radius: 3vh;
@@ -72,39 +72,41 @@
     <div class="hint" id="hint"></div>
     <div class="stamp" id="stamp">SPIEL!</div>
   </div>
-  <div class="label">Entwurf 2 · Court</div>
-<script src="demo.js"></script>
+<script src="panel.js"></script>
 <script>
   function renderTime(t) { document.getElementById('time').textContent = t }
 
-  function render(s) {
+  function render(s, prev) {
     s.teams.forEach((team, i) => {
       const side = document.getElementById('s' + i)
       side.style.background = team.color
-      side.classList.toggle('serving', s.serve === i)
+      side.classList.toggle('serving', s.serve === i && !s.over)
       side.querySelector('.name').textContent = team.name
       bump(side.querySelector('.points'), s.points[i])
       bump(document.getElementById('g' + i), s.games[i])
     })
-    document.getElementById('cap').textContent = 'SATZ ' + s.set
-    document.getElementById('past').textContent = 'SATZ 1 · ' + s.sets[0].join(':')
+    document.getElementById('cap').textContent = s.over ? 'ENDE' : 'SATZ ' + s.set
+    document.getElementById('past').innerHTML = s.sets
+      .map((g, n) => 'SATZ ' + (n + 1) + ' · ' + g.join(':'))
+      .join('<br>')
     renderTime(s.time)
 
     const hint = document.getElementById('hint')
-    if (s.hint) hint.textContent = s.hint[0]
+    if (s.hint) hint.textContent = s.hint[0] + (s.hint[1] >= 0 && s.over ? ' · ' + s.teams[s.hint[1]].name : '')
     hint.classList.toggle('on', !!s.hint)
 
     if (s.win !== null) {
-      const side = document.getElementById('s' + s.win)
-      side.classList.remove('flash')
-      void side.offsetWidth
-      side.classList.add('flash')
       const stamp = document.getElementById('stamp')
-      stamp.style.left = s.win === 0 ? '2vw' : 'auto'
-      stamp.style.right = s.win === 0 ? 'auto' : '2vw'
-      stamp.classList.remove('go')
-      void stamp.offsetWidth
-      stamp.classList.add('go')
+      stamp.textContent = s.winWord + '!'
+      if (s.win >= 0) {
+        replay(document.getElementById('s' + s.win), 'flash')
+        stamp.style.left = s.win === 0 ? '2vw' : 'auto'
+        stamp.style.right = s.win === 0 ? 'auto' : '2vw'
+      } else {
+        stamp.style.left = '32vw'
+        stamp.style.right = 'auto'
+      }
+      replay(stamp, 'go')
     }
   }
 </script>

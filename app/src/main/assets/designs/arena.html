@@ -6,7 +6,7 @@
 <title>Arena – Padel Punto Panel</title>
 <link rel="stylesheet" href="common.css">
 <style>
-  /* Draft 1 "Arena": a stadium scoreboard. Two team rows, the points in glowing lime boxes. */
+  /* Design "Arena": a stadium scoreboard. Two team rows, the points in glowing lime boxes. */
   body {
     background:
       radial-gradient(ellipse 80% 60% at 85% 0%, #1b2a3f 0%, transparent 60%),
@@ -22,7 +22,8 @@
   header .meta { margin-left: auto; display: flex; gap: 1.2vw; align-items: center;
     font: 800 4.4vh Barlow; letter-spacing: .08em; }
   .chip { background: var(--tile); border-radius: 1.4vh; padding: .6vh 1.4vw; color: var(--muted); }
-  .chip.live { color: var(--ink); background: var(--lime); }
+  .chip.live { color: var(--ink); background: var(--lime); display: none; }
+  body.pp-live .chip.live { display: inline-block; }
   .chip.live::before { content: ''; display: inline-block; width: 1.4vh; height: 1.4vh; border-radius: 50%;
     background: #e5383b; margin-right: .8vw; vertical-align: middle; animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
@@ -39,8 +40,8 @@
   @keyframes pulse { 50% { box-shadow: 0 0 .5vh var(--lime); } }
   .bar { height: 17vh; border-radius: 1vh; }
   .name { font: 800 9.4vh/1 Barlow; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
-  .set { font: 800 12vh Barlow; text-align: center; color: var(--muted); }
-  .set.won { color: var(--white); }
+  .set { font: 800 12vh Barlow; text-align: center; color: var(--muted); display: flex; justify-content: center; gap: 1.2vw; }
+  .set .won { color: var(--white); }
   .games { font: 900 17vh/1 Barlow; text-align: center; background: var(--ink); border-radius: 2vh;
     padding: 1.4vh 0; border: .3vh solid #2c3136; }
   .points { height: 22vh; display: grid; place-items: center; background: var(--lime); color: var(--ink);
@@ -72,30 +73,31 @@
     <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set">SATZ 2</span><span class="chip" id="time">52:10</span></div>
   </header>
   <main>
-    <div class="heads"><span></span><span></span><span>TEAM</span><span>SATZ 1</span><span>SPIELE</span><span>PUNKTE</span></div>
+    <div class="heads"><span></span><span></span><span>TEAM</span><span id="setsHead">SÄTZE</span><span>SPIELE</span><span>PUNKTE</span></div>
     <div class="row" id="r0"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
     <div class="row" id="r1"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
   </main>
   <footer><div class="hint" id="hint"></div></footer>
-  <div class="banner" id="banner"><span>SPIEL</span><small id="bannerName"></small></div>
-  <div class="label">Entwurf 1 · Arena</div>
-<script src="demo.js"></script>
+  <div class="banner" id="banner"><span id="bannerWord">SPIEL</span><small id="bannerName"></small></div>
+<script src="panel.js"></script>
 <script>
   function renderTime(t) { document.getElementById('time').textContent = t }
 
-  function render(s) {
+  function render(s, prev) {
     s.teams.forEach((team, i) => {
       const row = document.getElementById('r' + i)
-      row.classList.toggle('serving', s.serve === i)
+      row.classList.toggle('serving', s.serve === i && !s.over)
       row.querySelector('.bar').style.background = team.color
       row.querySelector('.name').textContent = team.name
-      const set = row.querySelector('.set')
-      set.textContent = s.sets[0][i]
-      set.classList.toggle('won', s.sets[0][i] > s.sets[0][1 - i])
+      // finished sets: this team's games, white where it won the set
+      row.querySelector('.set').innerHTML = s.sets
+        .map((g) => '<span class="' + (g[i] > g[1 - i] ? 'won' : '') + '">' + g[i] + '</span>')
+        .join('')
       bump(row.querySelector('.games'), s.games[i])
       bump(row.querySelector('.points'), s.points[i])
     })
-    document.getElementById('set').textContent = 'SATZ ' + s.set
+    document.getElementById('setsHead').style.visibility = s.sets.length ? 'visible' : 'hidden'
+    document.getElementById('set').textContent = s.over ? 'ENDE' : 'SATZ ' + s.set
     renderTime(s.time)
 
     const hint = document.getElementById('hint')
@@ -104,11 +106,10 @@
 
     if (s.win !== null) {
       const banner = document.getElementById('banner')
-      banner.style.background = s.teams[s.win].color
-      document.getElementById('bannerName').textContent = s.teams[s.win].name
-      banner.classList.remove('go')
-      void banner.offsetWidth
-      banner.classList.add('go')
+      banner.style.background = s.win >= 0 ? s.teams[s.win].color : 'var(--lime)'
+      document.getElementById('bannerWord').textContent = s.winWord
+      document.getElementById('bannerName').textContent = s.win >= 0 ? s.teams[s.win].name : ''
+      replay(banner, 'go')
     }
   }
 </script>

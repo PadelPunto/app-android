@@ -33,8 +33,9 @@ class BlePanel(
     private val context: Context,
     private val onStatus: (String) -> Unit,
     private val onScore: (String) -> Unit,
-    // code, seconds left in the pairing window (0 = closed), name of the paired watch ("" = none)
-    private val onPanel: (String, Int, String) -> Unit,
+    // code, seconds left in the pairing window (0 = closed), name of the paired watch ("" = none),
+    // whether a watch is connected
+    private val onPanel: (String, Int, String, Boolean) -> Unit,
 ) {
     companion object {
         val SERVICE: UUID = UUID.fromString("e5f2a000-6b3c-4c2a-9f1e-7061646c7074")
@@ -56,9 +57,10 @@ class BlePanel(
         private set
     private var watchKey: String = prefs.getString("watchKey", "") ?: ""
     private var pairLeft = 0
+    private val connected = mutableSetOf<String>()
 
     private fun name() = "PPP-$code" + if (pairLeft > 0) "+" else ""
-    private fun report() = main.post { onPanel(code, pairLeft, watchName) }
+    private fun report() = main.post { onPanel(code, pairLeft, watchName, connected.isNotEmpty()) }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -170,9 +172,17 @@ class BlePanel(
 
         override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
             when (newState) {
-                BluetoothProfile.STATE_CONNECTED -> onStatus("Verbunden mit ${device.address}")
-                BluetoothProfile.STATE_DISCONNECTED -> onStatus("Getrennt, wartet auf die Uhr")
+                BluetoothProfile.STATE_CONNECTED -> {
+                    connected.add(device.address)
+                    onStatus("Uhr verbindet …")
+                }
+                BluetoothProfile.STATE_DISCONNECTED -> {
+                    connected.remove(device.address)
+                    pending.remove(device.address)
+                    onStatus("Getrennt, wartet auf die Uhr")
+                }
             }
+            report()
         }
 
         override fun onCharacteristicWriteRequest(
@@ -268,6 +278,7 @@ class BlePanel(
         main.removeCallbacks(tick)
         main.removeCallbacks(restart)
         pairLeft = 0
+        connected.clear()
         if (advertising) manager?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         advertising = false
         server?.close()

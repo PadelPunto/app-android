@@ -1,6 +1,7 @@
-// Demo for the design drafts: plays a short game in a loop and calls render(state, prev) of the
-// page. A tap anywhere opens the next draft.
-const DESIGNS = ['arena.html', 'court.html']
+// Demo for the designs (open a design with ?demo, panel.js then loads this): plays a short game
+// in a loop and calls render(state, prev) of the page. A tap anywhere opens the next design.
+// bump() comes from panel.js.
+const DEMO_DESIGNS = ['arena.html', 'court.html']
 const TEAMS = [
   { name: 'TONI · MAX', color: '#5ee08a' },
   { name: 'LEA · SOFIA', color: '#6aa8ff' },
@@ -34,17 +35,8 @@ function matchTime() {
 function state(i) {
   const st = STEPS[i]
   return { teams: TEAMS, sets: SETS, set: SETS.length + 1, points: st.p, games: st.g, serve: st.s,
-    hint: st.hint || null, win: st.win === undefined ? null : st.win, time: matchTime() }
-}
-
-// Sets the text of el and plays the bump animation when it changed.
-function bump(el, text) {
-  text = String(text)
-  if (el.textContent === text) return
-  el.textContent = text
-  el.classList.remove('bump')
-  void el.offsetWidth
-  el.classList.add('bump')
+    hint: st.hint || null, win: st.win === undefined ? null : st.win, winWord: 'SPIEL', over: false,
+    time: matchTime() }
 }
 
 let step = 0
@@ -60,6 +52,7 @@ setInterval(() => window.renderTime && renderTime(matchTime()), 1000)
 
 document.addEventListener('click', () => {
   const here = location.pathname.split('/').pop()
-  location.href = DESIGNS[(DESIGNS.indexOf(here) + 1) % DESIGNS.length]
+  location.href = DEMO_DESIGNS[(DEMO_DESIGNS.indexOf(here) + 1) % DEMO_DESIGNS.length] + '?demo'
 })
-window.addEventListener('load', tick)
+if (document.readyState === 'complete') tick()
+else window.addEventListener('load', tick)

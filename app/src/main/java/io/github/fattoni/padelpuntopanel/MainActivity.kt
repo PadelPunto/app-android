@@ -24,6 +24,8 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private lateinit var panel: BlePanel
+    // The last of each call to the page, sent again when a page loads (e.g. after a design change).
+    private val last = linkedMapOf<String, String>()
 
     // Starts Bluetooth when it is switched on while the app is open, and reports when it is off.
     private val bluetoothState = object : BroadcastReceiver() {
@@ -42,19 +44,25 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        panel = BlePanel(this, ::status, { call("setScore", it) }) { code, pairLeft, watch ->
+        panel = BlePanel(this, ::status, { call("setScore", it) }) { code, pairLeft, watch, connected ->
             val state = JSONObject().put("code", code).put("pairLeft", pairLeft).put("watch", watch)
-            runOnUiThread { web.evaluateJavascript("setPanel($state)", null) }
+                .put("connected", connected)
+            run("setPanel", state.toString())
         }
         web = WebView(this)
         web.settings.javaScriptEnabled = true
+        // the chosen design is kept in localStorage (designs/panel.js)
+        web.settings.domStorageEnabled = true
         // "Uhr koppeln" on the page opens the pairing window (BlePanel.startPairing).
         web.addJavascriptInterface(object {
             @JavascriptInterface
             fun startPairing() = runOnUiThread { panel.startPairing() }
         }, "Panel")
         web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) = startPanel()
+            override fun onPageFinished(view: WebView, url: String) {
+                for ((fn, arg) in last) view.evaluateJavascript("window.$fn && $fn($arg)", null)
+                startPanel()
+            }
         }
         // For the design drafts: adb shell am start -n …/.MainActivity --es page designs/arena.html
         val page = intent.getStringExtra("page") ?: "index.html"
@@ -93,8 +101,12 @@ class MainActivity : Activity() {
 
     private fun status(text: String) = call("setStatus", text)
 
-    private fun call(fn: String, arg: String) = runOnUiThread {
-        web.evaluateJavascript("$fn(${JSONObject.quote(arg)})", null)
+    private fun call(fn: String, arg: String) = run(fn, JSONObject.quote(arg))
+
+    // Calls fn(arg) on the page, arg already as JavaScript; a page without fn ignores it.
+    private fun run(fn: String, arg: String) = runOnUiThread {
+        last[fn] = arg
+        web.evaluateJavascript("window.$fn && $fn($arg)", null)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
