@@ -71,7 +71,7 @@ Teams are always indexed `0` (team 1) and `1` (team 2).
 |---|---|---|
 | `v` | format version | `1` |
 | `id` | match id (start time in seconds); a new id means a new match | number |
-| `e` | what just happened | `start`, `point`, `game`, `set`, `match`, `switch` (change of ends), `undo`, `sync` |
+| `e` | what just happened | `start`, `point`, `game`, `set`, `match`, `switch` (change of ends), `undo`, `sync`, `end` (ended on the watch: the clock stops), `leave` (left for later with "Verlassen": the clock stops until the next message) |
 | `w` | winner of the game, set or match in `e` | `0`, `1`, `-1` (draw), `null` |
 | `n` | team names; an empty name means the default, the panel shows "TEAM 1" / "TEAM 2" | `[string, string]` |
 | `c` | team colors, index as in Padel Punto | `0` green, `1` blue, `2` orange, `3` pink, `4` purple, `5` red, `6` cyan, `7` white |

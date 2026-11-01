@@ -82,6 +82,8 @@ function toState(m) {
     if (t >= 0) hint = ['Spielball', t]
   }
   if (m.e === 'switch') hint = ['Seitenwechsel', -1]
+  if (m.e === 'end' && !over) hint = ['Match beendet', -1]
+  if (m.e === 'leave') hint = ['Unterbrochen', -1]
   // After the match the winner stays as the hint (also after a later sync, which has no w).
   if (over) {
     const won = [0, 0]
@@ -116,7 +118,8 @@ function setScore(text) {
   if (!m || !m.v || !Array.isArray(m.p)) return
   // A finished match that was put away (goHome) stays away, also when the app sends its last
   // message again after a design change. Undo on the watch (not over any more) brings it back.
-  const over = m.e === 'match' || m.p[0] === ''
+  // stopped: the clock stands (won, ended on the watch, or left there for later)
+  const over = m.e === 'match' || m.e === 'end' || m.e === 'leave' || m.p[0] === ''
   try {
     if (over && m.id && sessionStorage.getItem('closed') === String(m.id)) return
     sessionStorage.removeItem('closed')
