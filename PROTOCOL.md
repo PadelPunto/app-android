@@ -59,7 +59,7 @@ Example: second set, 4:3 in games, 40:40 with golden point, team 1 serves.
 
 ```json
 {"v":1,"id":1761951130,"e":"point","w":null,
- "n":["TONI",""],"c":[0,1],
+ "n":["SMASHERS",""],"c":[0,1],
  "p":["40","40"],"g":[4,3],"s":[{"g":[6,4]}],"sv":0,
  "h":{"k":"golden"},"t":3130,
  "r":{"m":"golden","b":3,"gs":6,"d":"set"},"k":"a1b2c3d4"}

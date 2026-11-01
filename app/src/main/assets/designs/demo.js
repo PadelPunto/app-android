@@ -3,8 +3,8 @@
 // bump() comes from panel.js.
 const DEMO_DESIGNS = ['arena.html', 'court.html']
 const TEAMS = [
-  { name: 'TONI', color: '#5ee08a' },
-  { name: 'LEA', color: '#6aa8ff' },
+  { name: 'SMASHERS', color: '#5ee08a' },
+  { name: 'VIBORAS', color: '#6aa8ff' },
 ]
 const SETS = [[6, 4]]
 // p = points, g = games in the current set, s = serving team, hint = [text, team], win = team that won the game

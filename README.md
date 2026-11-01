@@ -26,7 +26,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/tablet/arena.png" alt="Arena design: TONI against LEA, second set, 40:40, Golden Point" width="720">
+  <img src="docs/images/tablet/arena.png" alt="Arena design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
 </p>
 
 ## 🎾 How it works
