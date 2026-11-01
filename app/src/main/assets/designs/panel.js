@@ -150,23 +150,23 @@ function setPanel(p) {
   renderHome()
 }
 
-// The start screen says what to do next: pair a watch, start a match, or wait a moment.
+// The start screen: three steps (pair, start a match, play); the current one is lit, the ones
+// done get a tick. Step 1 has the pair button while no watch is paired.
 function renderHome() {
-  const head = document.getElementById('ppHomeHead')
-  const text = document.getElementById('ppHomeText')
-  const btn = document.getElementById('ppHomePair')
-  document.getElementById('ppHomeCode').textContent = panel.code ? 'PPP-' + panel.code : ''
-  if (!panel.watch) {
-    head.innerHTML = '<i></i>Noch keine Uhr gekoppelt'
-    text.textContent = '„Uhr koppeln“ tippen, dann auf der Uhr in Padel Punto den Ball antippen und „Koppeln“'
-  } else if (!panel.connected) {
-    head.innerHTML = '<i></i>' + panel.watch + ' gekoppelt'
-    text.textContent = 'Auf der Uhr in Padel Punto ein Match starten – der Spielstand erscheint hier'
-  } else {
-    head.innerHTML = '<i class="on"></i>' + panel.watch + ' verbunden'
-    text.textContent = 'Gleich geht’s los …'
+  const step = !panel.watch ? 1 : !panel.connected ? 2 : 3
+  const texts = {
+    1: ['Uhr koppeln', !panel.watch ? 'Einmalig: Knopf tippen, dann auf der Uhr den Ball im Logo und „Koppeln“' : panel.watch + ' ist gekoppelt'],
+    2: ['Match starten', 'Auf der Uhr in Padel Punto ein neues Match beginnen'],
+    3: ['Spielen', step === 3 ? panel.watch + ' ist verbunden – gleich geht’s los' : 'Der Spielstand erscheint hier groß, Punkt für Punkt'],
   }
-  btn.style.display = panel.watch ? 'none' : ''
+  for (const n of [1, 2, 3]) {
+    const el = document.getElementById('ppStep' + n)
+    el.className = 'step' + (n < step ? ' done' : n === step ? ' now' : '')
+    el.querySelector('b').textContent = texts[n][0]
+    el.querySelector('span').textContent = texts[n][1]
+  }
+  document.getElementById('ppHomePair').style.display = panel.watch ? 'none' : ''
+  document.getElementById('ppHomeCode').textContent = panel.code ? 'PPP-' + panel.code : ''
 }
 
 // ---- drawing ----
@@ -222,26 +222,39 @@ const CSS = `
   #ppPair .how { font: 600 4.4vh Barlow; }
   #ppPairLeft { font: 600 3.6vh Barlow; color: var(--muted); }
 
-  #ppHome { position: fixed; inset: 0; z-index: 7; display: none; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; padding: 0 8vw;
+  #ppHome { position: fixed; inset: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
+    align-items: center; gap: 5vw; padding: 0 6vw;
     background:
-      radial-gradient(ellipse 70% 55% at 85% 0%, #1b2a3f 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 0% 100%, #24300f 0%, transparent 65%),
+      radial-gradient(ellipse 60% 70% at 100% 0%, #1b2a3f 0%, transparent 60%),
+      radial-gradient(ellipse 55% 60% at 0% 100%, #24300f 0%, transparent 65%),
       var(--ink); }
-  body.pp-home #ppHome { display: flex; }
+  body.pp-home #ppHome { display: grid; }
   body.pp-home #ppCorner { display: none; }
-  #ppHome img { height: 24vh; margin-bottom: 2vh; animation: ppFloat 4s ease-in-out infinite; }
+  #ppHome .brand { display: flex; flex-direction: column; align-items: flex-start; }
+  #ppHome .brand img { height: 26vh; margin-bottom: 3vh; animation: ppFloat 4s ease-in-out infinite; }
   @keyframes ppFloat { 50% { transform: translateY(-1.2vh) rotate(-2deg); } }
-  #ppHome .wordmark { font-size: 10vh; }
-  #ppHome .tag { font: 600 3.8vh Barlow; letter-spacing: .18em; color: var(--muted); text-transform: uppercase;
-    margin: 1vh 0 6vh; }
-  #ppHomeHead { font: 800 5.4vh Barlow; letter-spacing: .04em; display: flex; align-items: center; gap: 1.4vw; }
-  #ppHomeHead i { width: 2vh; height: 2vh; border-radius: 50%; background: var(--muted); }
-  #ppHomeHead i.on { background: var(--lime); box-shadow: 0 0 2vh var(--lime); }
-  #ppHomeText { font: 600 3.8vh Barlow; color: var(--muted); margin-top: 1.4vh; max-width: 70vw; }
-  #ppHomePair { margin-top: 4vh; font: 800 4.4vh Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
-    padding: 1.8vh 4vw; background: var(--lime); color: var(--ink); box-shadow: 0 0 5vh rgba(212,245,60,.35); }
-  #ppHomeCode { position: absolute; bottom: 3vh; font: 700 3.2vh Barlow; letter-spacing: .3em; color: var(--muted); }
+  #ppHome .wordmark { font-size: 9vh; line-height: 1.05; white-space: normal; }
+  #ppHome .tag { font: 600 3.6vh Barlow; letter-spacing: .06em; color: var(--muted); margin-top: 2vh; }
+  #ppHomeCode { margin-top: 5vh; font: 700 3vh Barlow; letter-spacing: .3em; color: var(--muted);
+    background: rgba(255,255,255,.05); border-radius: 99px; padding: 1vh 2vw; }
+  #ppHome .steps { display: flex; flex-direction: column; gap: 2.4vh; }
+  .step { display: grid; grid-template-columns: 9vh 1fr; align-items: center; column-gap: 2vw; padding: 2.6vh 2vw;
+    border-radius: 3vh; background: rgba(255,255,255,.04); border: .25vh solid rgba(255,255,255,.06);
+    opacity: .45; transition: .4s; }
+  .step em { grid-row: span 2; width: 9vh; height: 9vh; border-radius: 50%; display: grid; place-items: center;
+    font: 900 5vh Barlow; font-style: normal; background: var(--tile); color: var(--muted); }
+  .step b { font: 800 4.6vh/1.1 Barlow; letter-spacing: .02em; }
+  .step span { font: 600 3vh/1.25 Barlow; color: var(--muted); }
+  .step.done { opacity: .8; }
+  .step.done em { background: rgba(212,245,60,.15); color: var(--lime); font-size: 0; }
+  .step.done em::after { content: '✓'; font-size: 5vh; }
+  .step.now { opacity: 1; background: rgba(212,245,60,.08); border-color: rgba(212,245,60,.55);
+    box-shadow: 0 0 6vh rgba(212,245,60,.12); }
+  .step.now em { background: var(--lime); color: var(--ink); animation: ppPulse 2s ease-in-out infinite; }
+  @keyframes ppPulse { 50% { box-shadow: 0 0 0 1.4vh rgba(212,245,60,.18); } }
+  #ppHomePair { align-self: flex-start; margin: -0.6vh 0 0 11vh; font: 800 4vh Barlow; letter-spacing: .06em;
+    border: 0; border-radius: 99px; padding: 1.6vh 3.4vw; background: var(--lime); color: var(--ink);
+    box-shadow: 0 0 5vh rgba(212,245,60,.35); }
 `
 
 function controls() {
@@ -259,13 +272,18 @@ function controls() {
       <button class="main" id="ppPairBtn">Uhr koppeln</button>
     </div>
     <div id="ppHome">
-      <img src="logo.svg" alt="">
-      <div class="wordmark">Padel <b>Punto</b> Panel</div>
-      <div class="tag">Der Spielstand von der Uhr – groß am Platz</div>
-      <div id="ppHomeHead"></div>
-      <div id="ppHomeText"></div>
-      <button id="ppHomePair">Uhr koppeln</button>
-      <div id="ppHomeCode"></div>
+      <div class="brand">
+        <img src="logo.svg" alt="">
+        <div class="wordmark">Padel <b>Punto</b><br>Panel</div>
+        <div class="tag">Der Spielstand von der Uhr – groß am Platz</div>
+        <div id="ppHomeCode"></div>
+      </div>
+      <div class="steps">
+        <div class="step" id="ppStep1"><em>1</em><b></b><span></span></div>
+        <button id="ppHomePair">Uhr koppeln</button>
+        <div class="step" id="ppStep2"><em>2</em><b></b><span></span></div>
+        <div class="step" id="ppStep3"><em>3</em><b></b><span></span></div>
+      </div>
     </div>
     <div id="ppPair">
       <div class="label2">UHR KOPPELN</div>
