@@ -81,7 +81,8 @@ function toState(m) {
     const t = gameBall(m.p)
     if (t >= 0) hint = ['Spielball', t]
   }
-  if (m.e === 'switch') hint = ['Seitenwechsel', -1]
+  // the change of ends also comes with a won game or set (sw), whose event comes first
+  if (m.e === 'switch' || m.sw) hint = ['Seitenwechsel', -1]
   if (m.e === 'end' && !over) hint = ['Match beendet', -1]
   if (m.e === 'leave') hint = ['Unterbrochen', -1]
   // After the match the winner stays as the hint (also after a later sync, which has no w).
@@ -91,17 +92,20 @@ function toState(m) {
     hint = won[0] === won[1] ? ['Unentschieden', -1] : ['Sieg', won[0] > won[1] ? 0 : 1]
   }
   const win = WIN_WORD[m.e] && m.w !== null && m.w !== undefined ? m.w : null
+  // ended on the watch before anyone won: no serve, "ENDE", the points stay
+  const finished = over || m.e === 'end'
   return {
     teams,
     points: over ? ['', ''] : m.p,
     games: m.g,
     sets,
-    set: over ? sets.length : sets.length + 1,
+    set: finished ? sets.length : sets.length + 1,
     serve: m.sv,
     hint,
     win,
     winWord: m.w === -1 ? 'UNENTSCHIEDEN' : WIN_WORD[m.e] || '',
-    over,
+    over: finished,
+    won: over, // someone won (not just ended on the watch)
     time: '',
   }
 }
@@ -115,7 +119,10 @@ function setScore(text) {
   } catch (e) {
     return
   }
-  if (!m || !m.v || !Array.isArray(m.p)) return
+  // Only a whole message is shown; one with a broken field is dropped (the next one comes soon).
+  const pair = (a) => Array.isArray(a) && a.length === 2
+  if (!m || !m.v || !pair(m.p) || !pair(m.g) || !Array.isArray(m.s)) return
+  if (!m.s.every((x) => x && (pair(x.g) || pair(x.t)))) return
   // A finished match that was put away (goHome) stays away, also when the app sends its last
   // message again after a design change. Undo on the watch (not over any more) brings it back.
   // stopped: the clock stands (won, ended on the watch, or left there for later)
@@ -271,7 +278,8 @@ const CSS = `
   #ppPairLeft { font: 600 3.6vh Barlow; color: var(--muted); }
   #ppPair .answer { display: none; gap: 3vw; }
   #ppPair.ask .answer { display: flex; }
-  #ppPair.ask #ppPairAgain, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
+  #ppPair .again { display: flex; gap: 3vw; }
+  #ppPair.ask .again, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
   #ppPair .answer button { min-width: 22vw; }
 
   #ppHome { position: fixed; inset: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
@@ -344,7 +352,10 @@ function controls() {
       <div id="ppPairCode"></div>
       <div class="how" id="ppPairHow"></div>
       <div id="ppPairLeft"></div>
-      <button id="ppPairAgain">Neu starten</button>
+      <div class="again">
+        <button id="ppPairAgain">Neu starten</button>
+        <button id="ppPairCancel">Abbrechen</button>
+      </div>
       <div class="answer">
         <button class="main" id="ppPairYes">Passt</button>
         <button id="ppPairNo">Nein</button>
@@ -373,6 +384,10 @@ function controls() {
   }
   document.getElementById('ppPairBtn').addEventListener('click', pair)
   document.getElementById('ppPairAgain').addEventListener('click', pair)
+  document.getElementById('ppPairCancel').addEventListener('click', (e) => {
+    e.stopPropagation()
+    if (window.Panel) Panel.cancelPairing()
+  })
   document.getElementById('ppHomePair').addEventListener('click', pair)
   const answer = (ok) => (e) => {
     e.stopPropagation()

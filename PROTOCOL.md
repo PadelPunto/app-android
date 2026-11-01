@@ -72,10 +72,11 @@ Teams are always indexed `0` (team 1) and `1` (team 2).
 | `v` | format version | `1` |
 | `id` | match id (start time in seconds); a new id means a new match | number |
 | `e` | what just happened | `start`, `point`, `game`, `set`, `match`, `switch` (change of ends), `undo`, `sync`, `end` (ended on the watch: the clock stops), `leave` (left for later with "Verlassen": the clock stops until the next message) |
+| `sw` | `1` when the players change ends now, also if `e` is `game` or `set`; left out otherwise | `1` |
 | `w` | winner of the game, set or match in `e` | `0`, `1`, `-1` (draw), `null` |
 | `n` | team names; an empty name means the default, the panel shows "TEAM 1" / "TEAM 2" | `[string, string]` |
 | `c` | team colors, index as in Padel Punto | `0` green, `1` blue, `2` orange, `3` pink, `4` purple, `5` red, `6` cyan, `7` white |
-| `p` | points as shown on the watch | `0`, `15`, `30`, `40`, `AD`; numbers in a tiebreak |
+| `p` | points as shown on the watch; messages without a valid `p`, `g` or `s` are dropped | `0`, `15`, `30`, `40`, `AD`; numbers in a tiebreak |
 | `g` | games in the running set | `[number, number]` |
 | `s` | finished sets, in order | `{"g":[6,4]}`; with tiebreak `{"g":[7,6],"t":[7,4]}`; match tiebreak `{"t":[10,8],"m":1}` |
 | `sv` | serving team | `0`, `1` |

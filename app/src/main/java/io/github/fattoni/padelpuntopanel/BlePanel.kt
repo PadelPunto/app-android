@@ -119,6 +119,7 @@ class BlePanel(
         pairLeft = PAIR_SECONDS
         main.removeCallbacks(tick)
         report()
+        val run = ++scanRun
         val seen = mutableSetOf<String>()
         val callback = object : ScanCallback() {
             override fun onScanResult(callbackType: Int, result: ScanResult) {
@@ -141,6 +142,7 @@ class BlePanel(
             } catch (e: Exception) {
                 // Bluetooth went off meanwhile
             }
+            if (run != scanRun || !checking) return@postDelayed // cancelled meanwhile
             checking = false
             if (code in seen) {
                 code = newCode(seen + code)
@@ -148,6 +150,18 @@ class BlePanel(
             }
             if (server != null) openWindow()
         }, DUPLICATE_SCAN_MS)
+    }
+
+    // Each look for other tablets has a number, so a cancelled one does not open the window later.
+    private var scanRun = 0
+
+    // "Abbrechen" on the tablet: closes the window (or the look for other tablets) at once.
+    fun cancelPairing() {
+        if (!checking && pairLeft <= 0 && check == 0) return
+        checking = false
+        scanRun++
+        closePairing()
+        onStatus(if (watchName.isEmpty()) "Noch keine Uhr gekoppelt" else "Wartet auf $watchName")
     }
 
     private fun canScan() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -216,7 +230,24 @@ class BlePanel(
         main.postDelayed(restart, NAME_DELAY_MS)
     }
 
-    private val restart = Runnable { if (server != null) startAdvertising() }
+    // Advertising starts only once the adapter carries the name: right after Bluetooth is switched
+    // on, Android (Samsung) puts the device name back ("Galaxy Tab A7") and may ignore a new one, so
+    // it is set again until it holds (a few tries).
+    private var nameTries = 0
+    private val restart = object : Runnable {
+        override fun run() {
+            if (server == null) return
+            val adapter = manager?.adapter ?: return
+            if (adapter.name != name() && nameTries < 10) {
+                nameTries++
+                adapter.name = name()
+                main.postDelayed(this, NAME_DELAY_MS)
+                return
+            }
+            nameTries = 0
+            startAdvertising()
+        }
+    }
 
     // A pair message is taken only while the pairing window is open. Returns true if the message
     // was a pair message (it is not shown as a score then).
@@ -287,7 +318,7 @@ class BlePanel(
 
     private val gattCallback = object : BluetoothGattServerCallback() {
         override fun onServiceAdded(status: Int, service: BluetoothGattService) {
-            if (status == BluetoothGatt.GATT_SUCCESS) startAdvertising()
+            if (status == BluetoothGatt.GATT_SUCCESS) main.post { rename() }
             else onStatus("Dienst nicht angelegt (Fehler $status)")
         }
 
