@@ -1,3 +1,4 @@
+// Protocol: PROTOCOL.md in github.com/PadelPunto/protocol.
 // Shared by the designs (arena.html, court.html): turns what the watch sends (PROTOCOL.md) into
 // the state the page draws with render(state, prev), keeps the match time running, and adds the
 // start screen (until the first score arrives) and the controls: the tablet code in a corner, and
