@@ -1,0 +1,24 @@
+<resources>
+    <string name="code_taken">Code war schon vergeben, neuer Code: %1$s</string>
+    <string name="no_watch">Noch keine Uhr gekoppelt</string>
+    <string name="waiting_for">Wartet auf %1$s</string>
+    <string name="pairing_how">Koppeln: auf der Uhr den Ball antippen, dann Koppeln</string>
+    <string name="not_paired">Nicht gekoppelt – auf der Uhr noch einmal koppeln</string>
+    <string name="paired">%1$s gekoppelt ✓</string>
+    <string name="pair_first">Uhr will koppeln: erst am Tablet „Uhr koppeln“ tippen</string>
+    <string name="watch_outdated">Diese Uhr kann noch nicht koppeln: Padel Punto bitte aktualisieren</string>
+    <string name="confirm_number">Zeigt %1$s die Zahl %2$d? Dann „Passt“ tippen</string>
+    <string name="foreign_watch">Nachricht von einer fremden Uhr verworfen</string>
+    <string name="connected">%1$s verbunden ✓</string>
+    <string name="advertise_failed">Anbieten fehlgeschlagen (Fehler %1$d)</string>
+    <string name="service_failed">Dienst nicht angelegt (Fehler %1$d)</string>
+    <string name="connecting">Uhr verbindet …</string>
+    <string name="disconnected">Getrennt, wartet auf die Uhr</string>
+    <string name="mtu">Verbunden mit %1$s · Paket bis %2$d Byte</string>
+    <string name="bluetooth_off">Bluetooth ist aus – bitte einschalten</string>
+    <string name="no_advertise">Dieses Tablet kann sich nicht als Bluetooth-Gerät anbieten</string>
+    <string name="starting">Starte …</string>
+    <string name="unpaired">Uhr entkoppelt</string>
+    <string name="watch_default">Uhr</string>
+    <string name="no_permission">Ohne Bluetooth-Erlaubnis geht es nicht</string>
+</resources>

@@ -59,7 +59,7 @@
     <section class="side" id="s0">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" vector-effect="non-scaling-stroke">
         <rect x="2" y="3" width="96" height="94"/><path d="M70 3 V97 M70 50 H98"/></g></svg>
-      <div class="name"></div><div class="points"></div><div class="serve"><i></i>AUFSCHLAG</div>
+      <div class="name"></div><div class="points"></div><div class="serve"><i></i><span data-t="serve">AUFSCHLAG</span></div>
     </section>
     <section class="net">
       <div class="top"><img src="logo.svg" alt=""><span class="wordmark">Padel <b>Punto</b> Panel</span></div>
@@ -69,7 +69,7 @@
     <section class="side" id="s1">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" vector-effect="non-scaling-stroke">
         <rect x="2" y="3" width="96" height="94"/><path d="M30 3 V97 M2 50 H30"/></g></svg>
-      <div class="name"></div><div class="points"></div><div class="serve"><i></i>AUFSCHLAG</div>
+      <div class="name"></div><div class="points"></div><div class="serve"><i></i><span data-t="serve">AUFSCHLAG</span></div>
     </section>
     <div class="hint" id="hint"></div>
     <div class="stamp" id="stamp">SPIEL!</div>
@@ -88,9 +88,9 @@
       // after the match the middle shows the sets won (the last set's games are in the list below)
       bump(document.getElementById('g' + i), s.won ? s.sets.filter((g) => g[i] > g[1 - i]).length : s.games[i])
     })
-    document.getElementById('cap').textContent = s.won ? 'SÄTZE · ENDE' : s.over ? 'ENDE' : 'SATZ ' + s.set
+    document.getElementById('cap').textContent = s.won ? t('setsEnd') : s.over ? t('end') : t('set', { n: s.set })
     document.getElementById('past').innerHTML = s.sets
-      .map((g, n) => 'SATZ ' + (n + 1) + ' · ' + g.join(':'))
+      .map((g, n) => t('set', { n: n + 1 }) + ' · ' + g.join(':'))
       .join('<br>')
     renderTime(s.time)
 

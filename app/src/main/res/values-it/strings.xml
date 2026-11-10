@@ -1,0 +1,24 @@
+<resources>
+    <string name="code_taken">Codice già in uso, nuovo codice: %1$s</string>
+    <string name="no_watch">Nessun orologio associato</string>
+    <string name="waiting_for">In attesa di %1$s</string>
+    <string name="pairing_how">Associazione: tocca la palla sull’orologio, poi Associa</string>
+    <string name="not_paired">Non associato – associa di nuovo sull’orologio</string>
+    <string name="paired">%1$s associato ✓</string>
+    <string name="pair_first">Un orologio vuole associarsi: tocca prima «Associa orologio» sul tablet</string>
+    <string name="watch_outdated">Questo orologio non può ancora associarsi: aggiorna Padel Punto</string>
+    <string name="confirm_number">%1$s mostra il numero %2$d? Allora tocca «Sì»</string>
+    <string name="foreign_watch">Messaggio di un altro orologio scartato</string>
+    <string name="connected">%1$s collegato ✓</string>
+    <string name="advertise_failed">Annuncio non riuscito (errore %1$d)</string>
+    <string name="service_failed">Servizio non creato (errore %1$d)</string>
+    <string name="connecting">L’orologio si sta collegando …</string>
+    <string name="disconnected">Scollegato, in attesa dell’orologio</string>
+    <string name="mtu">Collegato a %1$s · pacchetti fino a %2$d byte</string>
+    <string name="bluetooth_off">Il Bluetooth è spento – accendilo</string>
+    <string name="no_advertise">Questo dispositivo non può offrirsi come dispositivo Bluetooth</string>
+    <string name="starting">Avvio …</string>
+    <string name="unpaired">Orologio dissociato</string>
+    <string name="watch_default">Orologio</string>
+    <string name="no_permission">Non funziona senza l’autorizzazione Bluetooth</string>
+</resources>

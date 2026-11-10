@@ -1,0 +1,24 @@
+<resources>
+    <string name="code_taken">Code déjà pris, nouveau code : %1$s</string>
+    <string name="no_watch">Aucune montre associée pour l’instant</string>
+    <string name="waiting_for">En attente de %1$s</string>
+    <string name="pairing_how">Association : touchez la balle sur la montre, puis Associer</string>
+    <string name="not_paired">Non associée – associez à nouveau sur la montre</string>
+    <string name="paired">%1$s associée ✓</string>
+    <string name="pair_first">Une montre veut s’associer : touchez d’abord « Associer la montre » sur la tablette</string>
+    <string name="watch_outdated">Cette montre ne peut pas encore s’associer : mettez Padel Punto à jour</string>
+    <string name="confirm_number">%1$s affiche le nombre %2$d ? Alors touchez « Oui »</string>
+    <string name="foreign_watch">Message d’une autre montre ignoré</string>
+    <string name="connected">%1$s connectée ✓</string>
+    <string name="advertise_failed">Échec de l’annonce (erreur %1$d)</string>
+    <string name="service_failed">Service non créé (erreur %1$d)</string>
+    <string name="connecting">La montre se connecte …</string>
+    <string name="disconnected">Déconnectée, en attente de la montre</string>
+    <string name="mtu">Connecté à %1$s · paquets jusqu’à %2$d octets</string>
+    <string name="bluetooth_off">Le Bluetooth est désactivé – activez-le</string>
+    <string name="no_advertise">Cet appareil ne peut pas se proposer comme appareil Bluetooth</string>
+    <string name="starting">Démarrage …</string>
+    <string name="unpaired">Montre dissociée</string>
+    <string name="watch_default">Montre</string>
+    <string name="no_permission">Impossible sans l’autorisation Bluetooth</string>
+</resources>

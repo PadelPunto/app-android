@@ -57,6 +57,10 @@ class BlePanel(
         private val TABLET = Regex("PPP-(\\d{4})\\+?")
     }
 
+    // The status texts, in the language of the device (res/values*/strings.xml).
+    private fun s(id: Int, vararg args: Any) = context.getString(id, *args)
+    private fun waiting() = if (watchName.isEmpty()) s(R.string.no_watch) else s(R.string.waiting_for, watchName)
+
     private val prefs = context.getSharedPreferences("panel", Context.MODE_PRIVATE)
     private val main = Handler(Looper.getMainLooper())
 
@@ -147,7 +151,7 @@ class BlePanel(
             checking = false
             if (code in seen) {
                 code = newCode(seen + code)
-                onStatus("Code war schon vergeben, neuer Code: $code")
+                onStatus(s(R.string.code_taken, code))
             }
             if (server != null) openWindow()
         }, DUPLICATE_SCAN_MS)
@@ -162,7 +166,7 @@ class BlePanel(
         checking = false
         scanRun++
         closePairing()
-        onStatus(if (watchName.isEmpty()) "Noch keine Uhr gekoppelt" else "Wartet auf $watchName")
+        onStatus(waiting())
     }
 
     private fun canScan() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -173,7 +177,7 @@ class BlePanel(
         main.removeCallbacks(tick)
         main.postDelayed(tick, 1000)
         rename()
-        onStatus("Koppeln: auf der Uhr den Ball antippen, dann Koppeln")
+        onStatus(s(R.string.pairing_how))
         report()
     }
 
@@ -198,7 +202,7 @@ class BlePanel(
         watchKey = ""
         watchName = ""
         prefs.edit().remove("watchKey").remove("watchName").apply()
-        onStatus("Uhr entkoppelt")
+        onStatus(s(R.string.unpaired))
         report()
     }
 
@@ -207,7 +211,7 @@ class BlePanel(
         if (check == 0) return
         if (!ok) {
             dropPending()
-            onStatus("Nicht gekoppelt – auf der Uhr noch einmal koppeln")
+            onStatus(s(R.string.not_paired))
             openWindow()
             return
         }
@@ -217,7 +221,7 @@ class BlePanel(
         prefs.edit().putString("watchKey", watchKey).putString("watchName", watchName)
             .putString("code", code).apply()
         closePairing()
-        onStatus("$watchName gekoppelt ✓")
+        onStatus(s(R.string.paired, watchName))
     }
 
     // Sets the name for the current state and restarts advertising, so the scan response carries it.
@@ -261,21 +265,21 @@ class BlePanel(
         if (msg.optString("e") != "pair") return false
         val key = msg.optString("k")
         if (pairLeft <= 0 || !Regex("[0-9a-z]{8}").matches(key)) {
-            onStatus("Uhr will koppeln: erst am Tablet „Uhr koppeln“ tippen")
+            onStatus(s(R.string.pair_first))
             return true
         }
         val n = msg.optInt("n", 0)
         if (n !in 10..99) {
-            onStatus("Diese Uhr kann noch nicht koppeln: Padel Punto bitte aktualisieren")
+            onStatus(s(R.string.watch_outdated))
             return true
         }
         main.post {
             if (pairLeft <= 0 || checking || check != 0) return@post
             pendingKey = key
-            pendingName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { "Uhr" }
+            pendingName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { s(R.string.watch_default) }
             check = n
             rename()
-            onStatus("Zeigt $pendingName die Zahl $n? Dann „Passt“ tippen")
+            onStatus(s(R.string.confirm_number, pendingName, n))
             report()
         }
         return true
@@ -292,10 +296,10 @@ class BlePanel(
         }
         if (msg != null && msg.has("v")) {
             if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
-                onStatus("Nachricht von einer fremden Uhr verworfen")
+                onStatus(s(R.string.foreign_watch))
                 return
             }
-            if (msg.optString("e") == "sync") onStatus("$watchName verbunden ✓")
+            if (msg.optString("e") == "sync") onStatus(s(R.string.connected, watchName))
         }
         onScore(text)
     }
@@ -309,30 +313,30 @@ class BlePanel(
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
             advertising = true
-            if (pairLeft == 0) onStatus(if (watchName.isEmpty()) "Noch keine Uhr gekoppelt" else "Wartet auf $watchName")
+            if (pairLeft == 0) onStatus(waiting())
         }
 
         override fun onStartFailure(errorCode: Int) {
-            onStatus("Anbieten fehlgeschlagen (Fehler $errorCode)")
+            onStatus(s(R.string.advertise_failed, errorCode))
         }
     }
 
     private val gattCallback = object : BluetoothGattServerCallback() {
         override fun onServiceAdded(status: Int, service: BluetoothGattService) {
             if (status == BluetoothGatt.GATT_SUCCESS) main.post { rename() }
-            else onStatus("Dienst nicht angelegt (Fehler $status)")
+            else onStatus(s(R.string.service_failed, status))
         }
 
         override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
             when (newState) {
                 BluetoothProfile.STATE_CONNECTED -> {
                     connected.add(device.address)
-                    onStatus("Uhr verbindet …")
+                    onStatus(s(R.string.connecting))
                 }
                 BluetoothProfile.STATE_DISCONNECTED -> {
                     connected.remove(device.address)
                     pending.remove(device.address)
-                    onStatus("Getrennt, wartet auf die Uhr")
+                    onStatus(s(R.string.disconnected))
                 }
             }
             report()
@@ -367,7 +371,7 @@ class BlePanel(
 
         override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
             // the payload of one write is the MTU minus 3 bytes of header
-            onStatus("Verbunden mit ${device.address} · Paket bis ${mtu - 3} Byte")
+            onStatus(s(R.string.mtu, device.address, mtu - 3))
         }
 
         override fun onDescriptorWriteRequest(
@@ -384,11 +388,11 @@ class BlePanel(
         if (server != null) return
         val adapter = manager?.adapter
         if (adapter == null || !adapter.isEnabled) {
-            onStatus("Bluetooth ist aus – bitte einschalten")
+            onStatus(s(R.string.bluetooth_off))
             return
         }
         if (!adapter.isMultipleAdvertisementSupported) {
-            onStatus("Dieses Tablet kann sich nicht als Bluetooth-Gerät anbieten")
+            onStatus(s(R.string.no_advertise))
             return
         }
         // The name the device had before is kept, so stop() can give it back.
@@ -412,7 +416,7 @@ class BlePanel(
         service.addCharacteristic(score)
 
         server = manager.openGattServer(context, gattCallback)
-        onStatus("Starte …")
+        onStatus(s(R.string.starting))
         server?.addService(service)
     }
 

@@ -93,7 +93,7 @@ few minutes after the match the start screen comes back by itself.
     <td width="50%" valign="top">
       <img src="docs/images/tablet/check.png" alt="Pairing: the tablet asks whether the watch shows 27">
       <h4>Same number? Paired.</h4>
-      <p>Tap “Uhr koppeln” on the tablet, then the ball in the Padel Punto logo on the watch. Both show the same number – tap “Passt” and you're done.</p>
+      <p>Tap “Pair watch” on the tablet, then the ball in the Padel Punto logo on the watch. Both show the same number – tap “Yes” and you're done.</p>
     </td>
   </tr>
 </table>
@@ -115,14 +115,15 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](https://g
   Samsung Galaxy Tab A7 (SM-T500).
 - An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer**.
 
-The tablet's screen texts are in German for now.
+The tablet's texts follow its language: English, German, Spanish, Italian or French, like Padel Punto
+(English for any other language). The pictures here show German.
 
 ## 📥 Install
 
 1. Download `PadelPuntoPanel-….apk` from the
    **[Releases](https://github.com/PadelPunto/app-android/releases/latest)** on the tablet.
 2. Open it and allow installing from this source when Android asks.
-3. Start Padel Punto Panel, allow Bluetooth (“Nearby devices”) and tap “Uhr koppeln”.
+3. Start Padel Punto Panel, allow Bluetooth (“Nearby devices”) and tap “Pair watch”.
 
 Updates install over the old version and keep the pairing.
 
@@ -133,7 +134,12 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 ```bash
 ./gradlew installDebug   # build and install on the connected tablet
 bash tools/release_apk.sh   # signed release APK in dist/ (asks for the key's password)
+node --test test/           # tests of the scoreboard page (languages, hints), needs only Node
 ```
+
+With Padel Punto next to this repository (`../Uhr`), its tests also play whole matches on the
+simulated watch and compare what this page shows with the watch's scoring
+(`test/app/tablet.test.mjs` there).
 
 | Where | What |
 |---|---|
@@ -141,6 +147,8 @@ bash tools/release_apk.sh   # signed release APK in dist/ (asks for the key's pa
 | `app/src/main/java/…/MainActivity.kt` | Full-screen WebView, passes messages to the page |
 | `app/src/main/assets/designs/` | The designs in HTML/CSS (`panel.js` shared); open with `?demo` in a browser to see them play |
 | [`PROTOCOL.md`](https://github.com/PadelPunto/protocol/blob/main/PROTOCOL.md) | What the watch sends, and how pairing works |
+| `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `panel.js`) |
+| `test/` | Tests of `panel.js` |
 | `tools/readme_art.py` | Draws the pictures of this README from tablet screenshots |
 
 ## 📄 License

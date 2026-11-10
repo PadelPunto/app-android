@@ -35,7 +35,7 @@ class MainActivity : Activity() {
                 BluetoothAdapter.STATE_ON -> startPanel()
                 BluetoothAdapter.STATE_OFF -> {
                     panel.stop()
-                    status("Bluetooth ist aus – bitte einschalten")
+                    status(getString(R.string.bluetooth_off))
                 }
             }
         }
@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         if (results.isNotEmpty() && granted.containsAll(must)) {
             panel.start()
         } else {
-            status("Ohne Bluetooth-Erlaubnis geht es nicht")
+            status(getString(R.string.no_permission))
         }
     }
 

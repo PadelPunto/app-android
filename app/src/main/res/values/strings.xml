@@ -1,3 +1,27 @@
 <resources>
-    <string name="app_name">Padel Punto Panel</string>
+    <string name="app_name" translatable="false">Padel Punto Panel</string>
+    <!-- The status line in the bar (BlePanel, MainActivity). The words on the scoreboard are in
+         assets/designs/panel.js (TEXTS); both follow the language of the device. -->
+    <string name="code_taken">Code was already taken, new code: %1$s</string>
+    <string name="no_watch">No watch paired yet</string>
+    <string name="waiting_for">Waiting for %1$s</string>
+    <string name="pairing_how">Pairing: tap the ball on the watch, then Pair</string>
+    <string name="not_paired">Not paired – pair again on the watch</string>
+    <string name="paired">%1$s paired ✓</string>
+    <string name="pair_first">A watch wants to pair: tap “Pair watch” on the tablet first</string>
+    <string name="watch_outdated">This watch cannot pair yet: please update Padel Punto</string>
+    <string name="confirm_number">Does %1$s show the number %2$d? Then tap “Yes”</string>
+    <string name="foreign_watch">Message from another watch dropped</string>
+    <string name="connected">%1$s connected ✓</string>
+    <string name="advertise_failed">Advertising failed (error %1$d)</string>
+    <string name="service_failed">Service not created (error %1$d)</string>
+    <string name="connecting">Watch is connecting …</string>
+    <string name="disconnected">Disconnected, waiting for the watch</string>
+    <string name="mtu">Connected to %1$s · packets up to %2$d bytes</string>
+    <string name="bluetooth_off">Bluetooth is off – please switch it on</string>
+    <string name="no_advertise">This device cannot offer itself as a Bluetooth device</string>
+    <string name="starting">Starting …</string>
+    <string name="unpaired">Watch unpaired</string>
+    <string name="watch_default">Watch</string>
+    <string name="no_permission">It does not work without the Bluetooth permission</string>
 </resources>

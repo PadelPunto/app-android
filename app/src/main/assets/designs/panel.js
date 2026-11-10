@@ -9,15 +9,113 @@
 //   teams: [{ name, color }], points: ['15', '0'], games: [4, 3], sets: [[6, 4], ...] (finished,
 //   a match tiebreak as its points), set: number of the running set, serve: 0 | 1,
 //   hint: [text, team (-1 = none)] or null, win: team that just won a game, set or match
-//   (-1 draw) or null, winWord: 'SPIEL' | 'SATZ' | 'SIEG', over: the match is over, time: '52:10'
+//   (-1 draw) or null, winWord: 'SPIEL' | 'SATZ' | 'SIEG' (in the tablet's language), over: the match is over, time: '52:10'
 const DESIGNS = [
   { file: 'arena.html', name: 'Arena' },
   { file: 'court.html', name: 'Court' },
 ]
 // Team colors in the order of Padel Punto (field c): green, blue, orange, pink, purple, red, cyan, white
 const COLORS = ['#5ee08a', '#6aa8ff', '#ffa24c', '#ff6fae', '#b48cff', '#ff5a5f', '#4fd8e0', '#e8ecef']
-const HINTS = { deuce: 'Einstand', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match-Tiebreak' }
-const WIN_WORD = { game: 'SPIEL', set: 'SATZ', match: 'SIEG' }
+// The texts in the languages of Padel Punto; the padel words are those of the watch (locales/ in
+// watch-zepp). {n}, {w} and {name} are filled in by t(). "yes" is the word the watch names in its
+// own text ("Dort 'Passt' tippen"), "pair" the button it names ("Am Tablet 'Uhr koppeln' tippen").
+const TEXTS = {
+  de: {
+    deuce: 'Einstand', deuceN: 'Einstand {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match-Tiebreak',
+    gameBall: 'Spielball', setBall: 'Satzball', matchBall: 'Matchball',
+    switch: 'Seitenwechsel', ended: 'Match beendet', paused: 'Unterbrochen', drawn: 'Unentschieden', won: 'Sieg', lost: 'Uhr getrennt',
+    winGame: 'SPIEL', winSet: 'SATZ', winMatch: 'SIEG', winDraw: 'UNENTSCHIEDEN',
+    set: 'SATZ {n}', end: 'ENDE', setsEnd: 'SÄTZE · ENDE', sets: 'SÄTZE', games: 'SPIELE', points: 'PUNKTE', serve: 'AUFSCHLAG',
+    watchOn: '{w} verbunden', watchOff: '{w} nicht verbunden', noWatch: 'Keine Uhr gekoppelt',
+    pairAsk: 'ZEIGT DIE UHR DIESE ZAHL?', pairTitle: 'UHR KOPPELN', pairAskHow: 'Gleiche Zahl auf der Uhr? Dann „Passt“ – sonst „Nein“',
+    pairWait: 'Einen Moment …', pairHow: 'Auf der Uhr in Padel Punto den Ball antippen, dann „Koppeln“', pairLeft: 'noch {n} s',
+    step1: 'Uhr koppeln', step1How: 'Einmalig: Knopf tippen, dann auf der Uhr den Ball im Logo und „Koppeln“', step1Done: '{w} ist gekoppelt',
+    step2: 'Match starten', step2How: 'Auf der Uhr in Padel Punto ein neues Match beginnen',
+    step3: 'Spielen', step3On: '{w} ist verbunden – gleich geht’s los', step3How: 'Der Spielstand erscheint hier groß, Punkt für Punkt',
+    home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
+    again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein', tag: 'Der Spielstand von der Uhr – groß am Platz',
+  },
+  en: {
+    deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
+    gameBall: 'Game point', setBall: 'Set point', matchBall: 'Match point',
+    switch: 'Change ends', ended: 'Match ended', paused: 'Paused', drawn: 'Draw', won: 'Win', lost: 'Watch disconnected',
+    winGame: 'GAME', winSet: 'SET', winMatch: 'WIN', winDraw: 'DRAW',
+    set: 'SET {n}', end: 'END', setsEnd: 'SETS · END', sets: 'SETS', games: 'GAMES', points: 'POINTS', serve: 'SERVE',
+    watchOn: '{w} connected', watchOff: '{w} not connected', noWatch: 'No watch paired',
+    pairAsk: 'DOES THE WATCH SHOW THIS NUMBER?', pairTitle: 'PAIR WATCH', pairAskHow: 'Same number on the watch? Then “Yes” – otherwise “No”',
+    pairWait: 'One moment …', pairHow: 'On the watch, tap the ball in Padel Punto, then “Pair”', pairLeft: '{n} s left',
+    step1: 'Pair watch', step1How: 'Once: tap the button, then on the watch the ball in the logo and “Pair”', step1Done: '{w} is paired',
+    step2: 'Start a match', step2How: 'Start a new match in Padel Punto on the watch',
+    step3: 'Play', step3On: '{w} is connected – here we go', step3How: 'The score appears here in big, point by point',
+    home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
+    again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No', tag: 'The score from your watch – big at the court',
+  },
+  es: {
+    deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
+    gameBall: 'Bola de juego', setBall: 'Bola de set', matchBall: 'Bola de partido',
+    switch: 'Cambio de lado', ended: 'Partido terminado', paused: 'En pausa', drawn: 'Empate', won: 'Gana', lost: 'Reloj desconectado',
+    winGame: 'JUEGO', winSet: 'SET', winMatch: 'GANA', winDraw: 'EMPATE',
+    set: 'SET {n}', end: 'FIN', setsEnd: 'SETS · FIN', sets: 'SETS', games: 'JUEGOS', points: 'PUNTOS', serve: 'SAQUE',
+    watchOn: '{w} conectado', watchOff: '{w} no conectado', noWatch: 'Ningún reloj vinculado',
+    pairAsk: '¿MUESTRA EL RELOJ ESTE NÚMERO?', pairTitle: 'VINCULAR RELOJ', pairAskHow: '¿El mismo número en el reloj? Entonces «Sí», si no «No»',
+    pairWait: 'Un momento …', pairHow: 'En el reloj, toca la pelota en Padel Punto y luego «Vincular»', pairLeft: 'quedan {n} s',
+    step1: 'Vincular reloj', step1How: 'Una sola vez: toca el botón y, en el reloj, la pelota del logo y «Vincular»', step1Done: '{w} está vinculado',
+    step2: 'Empezar partido', step2How: 'Empieza un partido nuevo en Padel Punto en el reloj',
+    step3: 'Jugar', step3On: '{w} está conectado – ¡a jugar!', step3How: 'El marcador aparece aquí en grande, punto a punto',
+    home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
+    again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No', tag: 'El marcador de tu reloj – en grande en la pista',
+  },
+  it: {
+    deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
+    gameBall: 'Game point', setBall: 'Set point', matchBall: 'Match point',
+    switch: 'Cambio campo', ended: 'Partita terminata', paused: 'In pausa', drawn: 'Pareggio', won: 'Vince', lost: 'Orologio scollegato',
+    winGame: 'GAME', winSet: 'SET', winMatch: 'VINCE', winDraw: 'PAREGGIO',
+    set: 'SET {n}', end: 'FINE', setsEnd: 'SET · FINE', sets: 'SET', games: 'GAME', points: 'PUNTI', serve: 'SERVIZIO',
+    watchOn: '{w} collegato', watchOff: '{w} non collegato', noWatch: 'Nessun orologio associato',
+    pairAsk: 'L’OROLOGIO MOSTRA QUESTO NUMERO?', pairTitle: 'ASSOCIA OROLOGIO', pairAskHow: 'Stesso numero sull’orologio? Allora «Sì», altrimenti «No»',
+    pairWait: 'Un momento …', pairHow: 'Sull’orologio tocca la palla in Padel Punto, poi «Associa»', pairLeft: 'ancora {n} s',
+    step1: 'Associa orologio', step1How: 'Una volta sola: tocca il pulsante, poi sull’orologio la palla nel logo e «Associa»', step1Done: '{w} è associato',
+    step2: 'Inizia la partita', step2How: 'Inizia una nuova partita in Padel Punto sull’orologio',
+    step3: 'Gioca', step3On: '{w} è collegato – si parte', step3How: 'Il punteggio appare qui in grande, punto dopo punto',
+    home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
+    again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No', tag: 'Il punteggio dal tuo orologio – in grande a bordo campo',
+  },
+  fr: {
+    deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
+    gameBall: 'Balle de jeu', setBall: 'Balle de set', matchBall: 'Balle de match',
+    switch: 'Changement de côté', ended: 'Match terminé', paused: 'En pause', drawn: 'Égalité', won: 'Gagne', lost: 'Montre déconnectée',
+    winGame: 'JEU', winSet: 'SET', winMatch: 'GAGNE', winDraw: 'ÉGALITÉ',
+    set: 'SET {n}', end: 'FIN', setsEnd: 'SETS · FIN', sets: 'SETS', games: 'JEUX', points: 'POINTS', serve: 'SERVICE',
+    watchOn: '{w} connectée', watchOff: '{w} non connectée', noWatch: 'Aucune montre associée',
+    pairAsk: 'LA MONTRE AFFICHE-T-ELLE CE NOMBRE ?', pairTitle: 'ASSOCIER LA MONTRE', pairAskHow: 'Même nombre sur la montre ? Alors « Oui », sinon « Non »',
+    pairWait: 'Un instant …', pairHow: 'Sur la montre, touchez la balle dans Padel Punto, puis « Associer »', pairLeft: 'encore {n} s',
+    step1: 'Associer la montre', step1How: 'Une seule fois : touchez le bouton, puis sur la montre la balle du logo et « Associer »', step1Done: '{w} est associée',
+    step2: 'Lancer un match', step2How: 'Lancez un nouveau match dans Padel Punto sur la montre',
+    step3: 'Jouer', step3On: '{w} est connectée – c’est parti', step3How: 'Le score s’affiche ici en grand, point après point',
+    home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
+    again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non', tag: 'Le score de votre montre – en grand au bord du terrain',
+  },
+}
+// The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
+// any other language.
+function pickLang() {
+  const asked = /[?&]lang=([a-z]{2})/.exec(location.search)
+  const lang = asked ? asked[1] : String((typeof navigator !== 'undefined' && navigator.language) || '').slice(0, 2).toLowerCase()
+  return TEXTS[lang] ? lang : 'en'
+}
+const LANG = pickLang()
+function t(key, vars) {
+  let text = TEXTS[LANG][key]
+  for (const k in vars || {}) text = text.replace('{' + k + '}', vars[k])
+  return text
+}
+// Fills every element that names its text in data-t (the fixed words of a design).
+function translate(root) {
+  root.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)))
+}
+// The hints the watch sends as keys (field h), and the word for what was just won (field e).
+const HINTS = ['deuce', 'deuceN', 'golden', 'star', 'tb', 'mtb']
+const WIN_WORD = { game: 'winGame', set: 'winSet', match: 'winMatch' }
 const CONTROLS_MS = 8000
 // After the match the result stays this long, then the start screen comes back.
 const HOME_AFTER_MS = 3 * 60 * 1000
@@ -73,7 +171,7 @@ function gameBall(p) {
   return -1
 }
 
-// What the next point means for team i: 'Matchball', 'Satzball' or 'Spielball' with the team, or null if it does
+// What the next point means: [text, team] for a match, set or game ball (t('matchBall') …), or null if it does
 // not win anything yet. Rules as in utils/score.js of Padel Punto: a set needs gs games and a lead
 // of two, a tiebreak 7 points (a match tiebreak 10, or 7 with 'mtb7') and a lead of two.
 function ballWord(m) {
@@ -95,10 +193,10 @@ function ballWord(m) {
     set = !!r.gs && g >= r.gs && g - m.g[1 - team] >= 2
   }
   if (team < 0) return null
-  if (!set) return ['Spielball', team]
+  if (!set) return [t('gameBall'), team]
   const sets = (m.s || []).filter((x) => (x.m ? x.t : x.g)[team] > (x.m ? x.t : x.g)[1 - team])
   const need = r.b === 1 ? 1 : 2
-  return [sets.length + 1 >= need ? 'Matchball' : 'Satzball', team]
+  return [t(sets.length + 1 >= need ? 'matchBall' : 'setBall'), team]
 }
 
 function toState(m) {
@@ -109,18 +207,18 @@ function toState(m) {
   const over = m.p[0] === ''
   const sets = (m.s || []).map((s) => (s.m ? s.t : s.g))
   let hint = null
-  if (m.h) hint = [m.h.k === 'deuceN' ? 'Einstand ' + m.h.n + '/3' : HINTS[m.h.k] || '', -1]
+  if (m.h) hint = [HINTS.includes(m.h.k) ? t(m.h.k, { n: m.h.n }) : '', -1]
   // game, set or match ball; in a tiebreak it replaces "Tiebreak" when it comes
   if (!over && (!m.h || m.h.k === 'tb' || m.h.k === 'mtb')) hint = ballWord(m) || hint
   // the change of ends also comes with a won game or set (sw), whose event comes first
-  if (m.e === 'switch' || m.sw) hint = ['Seitenwechsel', -1]
-  if (m.e === 'end' && !over) hint = ['Match beendet', -1]
-  if (m.e === 'leave') hint = ['Unterbrochen', -1]
+  if (m.e === 'switch' || m.sw) hint = [t('switch'), -1]
+  if (m.e === 'end' && !over) hint = [t('ended'), -1]
+  if (m.e === 'leave') hint = [t('paused'), -1]
   // After the match the winner stays as the hint (also after a later sync, which has no w).
   if (over) {
     const won = [0, 0]
     sets.forEach((g) => won[g[0] > g[1] ? 0 : 1]++)
-    hint = won[0] === won[1] ? ['Unentschieden', -1] : ['Sieg', won[0] > won[1] ? 0 : 1]
+    hint = won[0] === won[1] ? [t('drawn'), -1] : [t('won'), won[0] > won[1] ? 0 : 1]
   }
   const win = WIN_WORD[m.e] && m.w !== null && m.w !== undefined ? m.w : null
   // ended on the watch before anyone won: no serve, "ENDE", the points stay
@@ -134,7 +232,7 @@ function toState(m) {
     serve: m.sv,
     hint,
     win,
-    winWord: m.w === -1 ? 'UNENTSCHIEDEN' : WIN_WORD[m.e] || '',
+    winWord: m.w === -1 ? t('winDraw') : WIN_WORD[m.e] ? t(WIN_WORD[m.e]) : '',
     over: finished,
     won: over, // someone won (not just ended on the watch)
     time: '',
@@ -216,8 +314,8 @@ function setPanel(p) {
   // "Entkoppeln" only with a paired watch
   document.getElementById('ppForget').style.display = p.watch ? '' : 'none'
   document.getElementById('ppWatch').textContent = p.watch
-    ? p.watch + (p.connected ? ' verbunden' : ' nicht verbunden')
-    : 'Keine Uhr gekoppelt'
+    ? t(p.connected ? 'watchOn' : 'watchOff', { w: p.watch })
+    : t('noWatch')
   document.getElementById('ppDot').className = p.connected ? 'on' : ''
   renderPair(p)
   document.body.classList.toggle('pp-live', !!p.connected)
@@ -234,7 +332,7 @@ function watchGone() {
     lostTimer = null
     if (endedAt !== null || !shown || shown.over) return
     endedAt = at
-    draw(Object.assign({}, shown, { hint: ['Uhr getrennt', -1], win: null, time: nowTime() }))
+    draw(Object.assign({}, shown, { hint: [t('lost'), -1], win: null, time: nowTime() }))
     clearTimeout(homeTimer)
     homeTimer = setTimeout(goHome, HOME_AFTER_MS)
   }, LOST_MS)
@@ -248,14 +346,10 @@ function renderPair(p) {
   el.classList.toggle('on', p.pairLeft > 0 || p.checking || asking)
   el.classList.toggle('ask', asking)
   el.classList.toggle('wait', !!p.checking)
-  document.getElementById('ppPairLabel').textContent = asking ? 'ZEIGT DIE UHR DIESE ZAHL?' : 'UHR KOPPELN'
+  document.getElementById('ppPairLabel').textContent = t(asking ? 'pairAsk' : 'pairTitle')
   document.getElementById('ppPairCode').textContent = asking ? String(p.check) : 'PPP-' + p.code
-  document.getElementById('ppPairHow').textContent = asking
-    ? 'Gleiche Zahl auf der Uhr? Dann „Passt“ – sonst „Nein“'
-    : p.checking
-      ? 'Einen Moment …'
-      : 'Auf der Uhr in Padel Punto den Ball antippen, dann „Koppeln“'
-  document.getElementById('ppPairLeft').textContent = p.checking || asking ? '' : 'noch ' + p.pairLeft + ' s'
+  document.getElementById('ppPairHow').textContent = t(asking ? 'pairAskHow' : p.checking ? 'pairWait' : 'pairHow')
+  document.getElementById('ppPairLeft').textContent = p.checking || asking ? '' : t('pairLeft', { n: p.pairLeft })
 }
 
 // The start screen: three steps (pair, start a match, play); the current one is lit, the ones
@@ -263,9 +357,9 @@ function renderPair(p) {
 function renderHome() {
   const step = !panel.watch ? 1 : !panel.connected ? 2 : 3
   const texts = {
-    1: ['Uhr koppeln', !panel.watch ? 'Einmalig: Knopf tippen, dann auf der Uhr den Ball im Logo und „Koppeln“' : panel.watch + ' ist gekoppelt'],
-    2: ['Match starten', 'Auf der Uhr in Padel Punto ein neues Match beginnen'],
-    3: ['Spielen', step === 3 ? panel.watch + ' ist verbunden – gleich geht’s los' : 'Der Spielstand erscheint hier groß, Punkt für Punkt'],
+    1: [t('step1'), !panel.watch ? t('step1How') : t('step1Done', { w: panel.watch })],
+    2: [t('step2'), t('step2How')],
+    3: [t('step3'), step === 3 ? t('step3On', { w: panel.watch }) : t('step3How')],
   }
   for (const n of [1, 2, 3]) {
     const el = document.getElementById('ppStep' + n)
@@ -382,40 +476,42 @@ function controls() {
     <div id="ppCorner"><span id="ppDot"></span><span id="ppCode"></span></div>
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
-      <button id="ppHomeBtn">Startseite</button>
-      <button id="ppDesign">Design: ${next.name}</button>
-      <button id="ppForget">Entkoppeln</button>
-      <button class="main" id="ppPairBtn">Uhr koppeln</button>
+      <button id="ppHomeBtn">${t('home')}</button>
+      <button id="ppDesign">${t('design', { name: next.name })}</button>
+      <button id="ppForget">${t('forget')}</button>
+      <button class="main" id="ppPairBtn">${t('pair')}</button>
     </div>
     <div id="ppHome">
       <div class="brand">
         <img src="logo.svg" alt="">
         <div class="wordmark">Padel <b>Punto</b><br>Panel</div>
-        <div class="tag">Der Spielstand von der Uhr – groß am Platz</div>
+        <div class="tag">${t('tag')}</div>
         <div id="ppHomeCode"></div>
       </div>
       <div class="steps">
         <div class="step" id="ppStep1"><em>1</em><b></b><span></span></div>
-        <button id="ppHomePair">Uhr koppeln</button>
+        <button id="ppHomePair">${t('pair')}</button>
         <div class="step" id="ppStep2"><em>2</em><b></b><span></span></div>
         <div class="step" id="ppStep3"><em>3</em><b></b><span></span></div>
       </div>
     </div>
     <div id="ppPair">
-      <div class="label2" id="ppPairLabel">UHR KOPPELN</div>
+      <div class="label2" id="ppPairLabel"></div>
       <div id="ppPairCode"></div>
       <div class="how" id="ppPairHow"></div>
       <div id="ppPairLeft"></div>
       <div class="again">
-        <button id="ppPairAgain">Neu starten</button>
-        <button id="ppPairCancel">Abbrechen</button>
+        <button id="ppPairAgain">${t('again')}</button>
+        <button id="ppPairCancel">${t('cancel')}</button>
       </div>
       <div class="answer">
-        <button class="main" id="ppPairYes">Passt</button>
-        <button id="ppPairNo">Nein</button>
+        <button class="main" id="ppPairYes">${t('yes')}</button>
+        <button id="ppPairNo">${t('no')}</button>
       </div>
     </div>`
   document.body.appendChild(wrap)
+  document.documentElement.lang = LANG
+  translate(document)
 
   const bar = document.getElementById('ppBar')
   let hide = null
@@ -455,18 +551,18 @@ function controls() {
   forget.addEventListener('click', () => {
     showBar()
     if (!sure) {
-      forget.textContent = 'Wirklich entkoppeln?'
+      forget.textContent = t('forgetSure')
       forget.classList.add('warn')
       sure = setTimeout(() => {
         sure = null
-        forget.textContent = 'Entkoppeln'
+        forget.textContent = t('forget')
         forget.classList.remove('warn')
       }, 3000)
       return
     }
     clearTimeout(sure)
     sure = null
-    forget.textContent = 'Entkoppeln'
+    forget.textContent = t('forget')
     forget.classList.remove('warn')
     if (window.Panel) Panel.forgetWatch()
   })
@@ -483,6 +579,7 @@ function controls() {
 }
 
 if (DEMO) {
+  window.addEventListener('DOMContentLoaded', () => translate(document))
   const s = document.createElement('script')
   s.src = 'demo.js'
   document.head.appendChild(s)

@@ -74,10 +74,10 @@
   <header>
     <img src="logo.svg" alt="">
     <div class="wordmark">Padel <b>Punto</b> Panel</div>
-    <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set">SATZ 2</span><span class="chip" id="time">52:10</span></div>
+    <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set"></span><span class="chip" id="time">52:10</span></div>
   </header>
   <main>
-    <div class="heads"><span></span><span></span><span>TEAM</span><span id="setsHead">SÄTZE</span><span>SPIELE</span><span>PUNKTE</span></div>
+    <div class="heads"><span></span><span></span><span>TEAM</span><span id="setsHead" data-t="sets">SÄTZE</span><span data-t="games">SPIELE</span><span data-t="points">PUNKTE</span></div>
     <div class="row" id="r0"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
     <div class="row" id="r1"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
   </main>
@@ -101,7 +101,7 @@
       bump(row.querySelector('.points'), s.points[i])
     })
     document.getElementById('setsHead').style.visibility = s.sets.length ? 'visible' : 'hidden'
-    document.getElementById('set').textContent = s.over ? 'ENDE' : 'SATZ ' + s.set
+    document.getElementById('set').textContent = s.over ? t('end') : t('set', { n: s.set })
     renderTime(s.time)
 
     const hint = document.getElementById('hint')

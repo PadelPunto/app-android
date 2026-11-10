@@ -1,0 +1,140 @@
+// The scoreboard's own logic (designs/panel.js), without a tablet: languages and what a message
+// of the watch turns into. Run with: node --test test/
+// The rules themselves are checked against the watch's scoring in watch-zepp (test/app/tablet.test.mjs).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { loadPanel, plain } from './load.mjs'
+
+const DESIGNS = new URL('../app/src/main/assets/designs/', import.meta.url)
+const de = loadPanel('de')
+const state = (m, p = de) => plain(p.toState(m))
+// A message as the watch sends it (PROTOCOL.md); only what differs is given.
+const msg = (over = {}) => ({
+  v: 1,
+  id: 1761951130,
+  e: 'point',
+  w: null,
+  n: ['SMASHERS', ''],
+  c: [0, 1],
+  p: ['0', '0'],
+  g: [0, 0],
+  s: [],
+  sv: 0,
+  h: null,
+  t: 60,
+  r: { m: 'adv', b: 3, gs: 6, d: 'set' },
+  k: 'a1b2c3d4',
+  ...over,
+})
+
+test('texts: every language has the same keys and placeholders', () => {
+  const langs = Object.keys(de.TEXTS)
+  assert.deepEqual(langs, ['de', 'en', 'es', 'it', 'fr'])
+  const holes = (text) => (text.match(/\{\w+\}/g) || []).sort().join()
+  for (const lang of langs) {
+    assert.deepEqual(Object.keys(de.TEXTS[lang]).sort(), Object.keys(de.TEXTS.de).sort(), lang)
+    for (const [key, text] of Object.entries(de.TEXTS[lang])) {
+      assert.ok(text.trim(), `${lang}.${key} is empty`)
+      assert.equal(holes(text), holes(de.TEXTS.de[key]), `${lang}.${key}`)
+    }
+  }
+})
+
+test('texts: every key used by the page and the designs exists', () => {
+  const used = new Set()
+  for (const file of readdirSync(DESIGNS).filter((f) => /\.(js|html)$/.test(f))) {
+    const src = readFileSync(new URL(file, DESIGNS), 'utf8')
+    for (const m of src.matchAll(/\bt\('(\w+)'|data-t="(\w+)"|\? '(\w+)' : '(\w+)'(?=[,)])/g))
+      m.slice(1).forEach((k) => k && used.add(k))
+  }
+  assert.ok(used.size > 40, 'the keys were found')
+  for (const key of used) assert.ok(de.TEXTS.de[key], `no text for ${key}`)
+})
+
+test('language: the tablet language, ?lang= before it, English for any other', () => {
+  assert.equal(loadPanel('de-DE').LANG, 'de')
+  assert.equal(loadPanel('fr-FR').LANG, 'fr')
+  assert.equal(loadPanel('pt-BR').LANG, 'en')
+  assert.equal(loadPanel('', '').LANG, 'en')
+  assert.equal(loadPanel('de-DE', '?demo&lang=it').LANG, 'it')
+  assert.equal(loadPanel('de-DE', '?lang=xx').LANG, 'en')
+  const es = loadPanel('es-ES')
+  assert.deepEqual(state(msg({ p: ['40', '15'] }), es).hint, ['Bola de juego', 0])
+  assert.equal(es.t('set', { n: 2 }), 'SET 2')
+})
+
+test('names and colors: an empty name is TEAM 1 / TEAM 2, a wrong color the default', () => {
+  const s = state(msg({ n: ['', 'VIBORAS'], c: [2, 99] }))
+  assert.deepEqual(
+    s.teams.map((x) => x.name),
+    ['TEAM 1', 'VIBORAS'],
+  )
+  assert.equal(s.teams[0].color, '#ffa24c')
+  assert.equal(s.teams[1].color, '#6aa8ff')
+})
+
+test('hints of the watch: deuce, star point count, golden point, tiebreak; unknown keys show nothing', () => {
+  const hint = (h, more) => state(msg({ p: ['40', '40'], h, ...more })).hint
+  assert.deepEqual(hint({ k: 'deuce' }), ['Einstand', -1])
+  assert.deepEqual(hint({ k: 'deuceN', n: 2 }), ['Einstand 2/3', -1])
+  assert.deepEqual(hint({ k: 'golden' }), ['Golden Point', -1])
+  assert.deepEqual(hint({ k: 'star' }), ['Star Point', -1])
+  assert.deepEqual(hint({ k: 'tb' }, { p: ['3', '2'], g: [6, 6] }), ['Tiebreak', -1])
+  assert.deepEqual(hint({ k: 'mtb' }, { p: ['3', '2'] }), ['Match-Tiebreak', -1])
+  assert.deepEqual(hint({ k: 'home' }), ['', -1], 'not any text of the page')
+  assert.equal(state(msg({ p: ['15', '0'] })).hint, null)
+})
+
+test('game, set and match ball', () => {
+  const hint = (over) => state(msg(over)).hint
+  assert.deepEqual(hint({ p: ['40', '30'] }), ['Spielball', 0])
+  assert.deepEqual(hint({ p: ['40', 'AD'] }), ['Spielball', 1])
+  assert.deepEqual(hint({ p: ['40', '15'], g: [5, 4] }), ['Satzball', 0])
+  assert.deepEqual(hint({ p: ['40', '15'], g: [5, 5] }), ['Spielball', 0], '6:5 is not the set')
+  assert.deepEqual(hint({ p: ['15', '40'], g: [5, 6] }), ['Satzball', 1], '7:5')
+  assert.deepEqual(hint({ p: ['40', '0'], g: [3, 2], r: { m: 'adv', b: 3, gs: 4, d: 'set' } }), ['Satzball', 0])
+  assert.deepEqual(hint({ p: ['40', '0'], g: [5, 2], s: [{ g: [6, 3] }] }), ['Matchball', 0])
+  assert.deepEqual(hint({ p: ['0', '40'], g: [2, 5], s: [{ g: [6, 3] }] }), ['Satzball', 1])
+  assert.deepEqual(hint({ p: ['40', '0'], g: [5, 2], r: { m: 'adv', b: 1, gs: 6, d: 'set' } }), ['Matchball', 0])
+  // tiebreak: to 7 with a lead of two; "Tiebreak" stays until a ball comes
+  const tb = { g: [6, 6], h: { k: 'tb' } }
+  assert.deepEqual(hint({ ...tb, p: ['6', '5'] }), ['Satzball', 0])
+  assert.deepEqual(hint({ ...tb, p: ['6', '6'] }), ['Tiebreak', -1])
+  assert.deepEqual(hint({ ...tb, p: ['7', '8'] }), ['Satzball', 1])
+  // match tiebreak: to 10, or to 7 with 'mtb7'
+  const mtb = { h: { k: 'mtb' }, s: [{ g: [6, 4] }, { g: [3, 6] }] }
+  assert.deepEqual(hint({ ...mtb, p: ['9', '7'], r: { m: 'adv', b: 3, gs: 6, d: 'mtb' } }), ['Matchball', 0])
+  assert.deepEqual(hint({ ...mtb, p: ['6', '4'], r: { m: 'adv', b: 3, gs: 6, d: 'mtb' } }), ['Match-Tiebreak', -1])
+  assert.deepEqual(hint({ ...mtb, p: ['6', '4'], r: { m: 'adv', b: 3, gs: 6, d: 'mtb7' } }), ['Matchball', 0])
+})
+
+test('change of ends, end, leave and the won match', () => {
+  assert.deepEqual(state(msg({ e: 'switch', g: [1, 0] })).hint, ['Seitenwechsel', -1])
+  assert.deepEqual(state(msg({ e: 'game', w: 0, sw: 1, g: [1, 0] })).hint, ['Seitenwechsel', -1])
+  const game = state(msg({ e: 'game', w: 1, g: [0, 1] }))
+  assert.equal(game.win, 1)
+  assert.equal(game.winWord, 'SPIEL')
+  assert.equal(state(msg({ e: 'set', w: 0, s: [{ g: [6, 4] }] })).winWord, 'SATZ')
+  assert.equal(state(msg({ p: ['15', '0'] })).win, null)
+
+  const end = state(msg({ e: 'end', p: ['30', '15'], g: [2, 1] }))
+  assert.deepEqual(end.hint, ['Match beendet', -1])
+  assert.equal(end.over, true)
+  assert.equal(end.won, false)
+  assert.deepEqual(end.points, ['30', '15'], 'the points stay')
+  assert.deepEqual(state(msg({ e: 'leave', p: ['30', '15'] })).hint, ['Unterbrochen', -1])
+
+  const sets = [{ g: [6, 4] }, { g: [6, 7], t: [5, 7] }, { t: [10, 8], m: 1 }]
+  const won = state(msg({ e: 'match', w: 0, p: ['', ''], s: sets }))
+  assert.deepEqual(won.hint, ['Sieg', 0])
+  assert.equal(won.winWord, 'SIEG')
+  assert.equal(won.over && won.won, true)
+  assert.deepEqual(won.sets, [[6, 4], [6, 7], [10, 8]], 'a match tiebreak as its points')
+  assert.equal(won.set, 3)
+  // a later sync of the finished match has no w, the winner stays in the hint
+  assert.deepEqual(state(msg({ e: 'sync', p: ['', ''], s: sets })).hint, ['Sieg', 0])
+  const draw = state(msg({ e: 'match', w: -1, p: ['', ''], s: [] }))
+  assert.equal(draw.winWord, 'UNENTSCHIEDEN')
+  assert.deepEqual(draw.hint, ['Unentschieden', -1])
+})

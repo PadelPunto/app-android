@@ -1,0 +1,24 @@
+<resources>
+    <string name="code_taken">El código ya estaba en uso, código nuevo: %1$s</string>
+    <string name="no_watch">Aún no hay ningún reloj vinculado</string>
+    <string name="waiting_for">Esperando a %1$s</string>
+    <string name="pairing_how">Vincular: toca la pelota en el reloj y luego Vincular</string>
+    <string name="not_paired">No vinculado – vincula de nuevo en el reloj</string>
+    <string name="paired">%1$s vinculado ✓</string>
+    <string name="pair_first">Un reloj quiere vincularse: toca primero «Vincular reloj» en la tablet</string>
+    <string name="watch_outdated">Este reloj aún no puede vincularse: actualiza Padel Punto</string>
+    <string name="confirm_number">¿Muestra %1$s el número %2$d? Entonces toca «Sí»</string>
+    <string name="foreign_watch">Mensaje de otro reloj descartado</string>
+    <string name="connected">%1$s conectado ✓</string>
+    <string name="advertise_failed">No se pudo anunciar (error %1$d)</string>
+    <string name="service_failed">Servicio no creado (error %1$d)</string>
+    <string name="connecting">El reloj se está conectando …</string>
+    <string name="disconnected">Desconectado, esperando al reloj</string>
+    <string name="mtu">Conectado con %1$s · paquetes de hasta %2$d bytes</string>
+    <string name="bluetooth_off">Bluetooth está apagado – actívalo</string>
+    <string name="no_advertise">Este dispositivo no puede ofrecerse como dispositivo Bluetooth</string>
+    <string name="starting">Iniciando …</string>
+    <string name="unpaired">Reloj desvinculado</string>
+    <string name="watch_default">Reloj</string>
+    <string name="no_permission">No funciona sin el permiso de Bluetooth</string>
+</resources>

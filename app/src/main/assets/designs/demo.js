@@ -1,26 +1,26 @@
 // Demo for the designs (open a design with ?demo, panel.js then loads this): plays a short game
 // in a loop and calls render(state, prev) of the page. A tap anywhere opens the next design.
-// bump() comes from panel.js.
+// bump() and t() come from panel.js.
 const DEMO_DESIGNS = ['arena.html', 'court.html']
 const TEAMS = [
   { name: 'SMASHERS', color: '#5ee08a' },
   { name: 'VIBORAS', color: '#6aa8ff' },
 ]
 const SETS = [[6, 4]]
-// p = points, g = games in the current set, s = serving team, hint = [text, team], win = team that won the game
+// p = points, g = games in the current set, s = serving team, hint = [text key (t() of panel.js), team], win = team that won the game
 const STEPS = [
   { p: ['0', '0'], g: [3, 3], s: 0 },
   { p: ['15', '0'], g: [3, 3], s: 0 },
   { p: ['15', '15'], g: [3, 3], s: 0 },
   { p: ['30', '15'], g: [3, 3], s: 0 },
-  { p: ['40', '15'], g: [3, 3], s: 0, hint: ['Spielball', 0] },
-  { p: ['40', '30'], g: [3, 3], s: 0, hint: ['Spielball', 0] },
-  { p: ['40', '40'], g: [3, 3], s: 0, hint: ['Golden Point', -1] },
+  { p: ['40', '15'], g: [3, 3], s: 0, hint: ['gameBall', 0] },
+  { p: ['40', '30'], g: [3, 3], s: 0, hint: ['gameBall', 0] },
+  { p: ['40', '40'], g: [3, 3], s: 0, hint: ['golden', -1] },
   { p: ['0', '0'], g: [4, 3], s: 1, win: 0 },
   { p: ['0', '15'], g: [4, 3], s: 1 },
   { p: ['15', '15'], g: [4, 3], s: 1 },
   { p: ['15', '30'], g: [4, 3], s: 1 },
-  { p: ['15', '40'], g: [4, 3], s: 1, hint: ['Spielball', 1] },
+  { p: ['15', '40'], g: [4, 3], s: 1, hint: ['gameBall', 1] },
   { p: ['0', '0'], g: [4, 4], s: 0, win: 1 },
 ]
 const STEP_MS = 2600
@@ -35,7 +35,7 @@ function matchTime() {
 function state(i) {
   const st = STEPS[i]
   return { teams: TEAMS, sets: SETS, set: SETS.length + 1, points: st.p, games: st.g, serve: st.s,
-    hint: st.hint || null, win: st.win === undefined ? null : st.win, winWord: 'SPIEL', over: false,
+    hint: st.hint ? [t(st.hint[0]), st.hint[1]] : null, win: st.win === undefined ? null : st.win, winWord: t('winGame'), over: false,
     time: matchTime() }
 }
 

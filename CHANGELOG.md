@@ -2,6 +2,21 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Fünf Sprachen und Tests (2026-11-10, noch nicht auf dem Tablet geprüft)
+
+- **Deutsch, Englisch, Spanisch, Italienisch, Französisch:** Die Anzeige, das Koppeln, die
+  Startseite und die Statuszeile folgen der Sprache des Tablets (jede andere Sprache: Englisch).
+  Die Padel-Wörter sind die der Uhr. Texte der Seite in `designs/panel.js` (`TEXTS`), die der
+  Statuszeile in `res/values*/strings.xml`. Mit `?lang=fr` in der Adresse lässt sich eine Sprache
+  im Browser ansehen. Auf der Uhr nennt der Koppel-Text jetzt das Wort des Tablets in der
+  jeweiligen Sprache („Yes“, „Sí“, „Sì“, „Oui“; deutsch weiter „Passt“). In Chromium in
+  Französisch und Spanisch angesehen (beide Designs, Startseite, Koppeln)
+- **Tests für die Anzeige-Seite:** `node --test test/` prüft Sprachen (gleiche Schlüssel, jeder
+  benutzte Text vorhanden) und was aus den Nachrichten der Uhr wird (Hinweise, Spiel-, Satz- und
+  Matchball, Seitenwechsel, Ende). In Padel Punto spielt `test/app/tablet.test.mjs` ganze Matches
+  nach allen Regeln auf der simulierten Uhr und vergleicht Spiel-, Satz- und Matchball des Tablets
+  mit der Zählung der Uhr: kein Unterschied gefunden
+
 ### Bluetooth-Name und „Nein“ auf der Uhr (2026-11-10, noch nicht auf den Geräten geprüft)
 
 - **Bluetooth-Name kommt zurück:** Die App merkt sich, wie das Gerät vorher hieß, und setzt den
