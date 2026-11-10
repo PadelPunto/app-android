@@ -2,6 +2,18 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Bluetooth-Name und „Nein“ auf der Uhr (2026-11-10, noch nicht auf den Geräten geprüft)
+
+- **Bluetooth-Name kommt zurück:** Die App merkt sich, wie das Gerät vorher hieß, und setzt den
+  Namen beim Schließen wieder (solange sie offen ist, heißt es weiter „PPP-…“). Wichtig für ein
+  Handy, das sonst auch im Auto „PPP-…“ hieße. Beendet Android die App hart, bleibt „PPP-…“ bis
+  zum nächsten normalen Schließen
+- **„Nein“ auch auf der Uhr:** Die Uhr merkte sich das Tablet schon beim Senden der Prüfzahl,
+  auch wenn am Tablet „Nein“ getippt wurde. Jetzt hat ihr Zahlen-Bildschirm „Nein“ und „OK“;
+  „Nein“ vergisst das Tablet wieder (Padel Punto 2.0.0, `PROTOCOL.md` ergänzt)
+- **Suche mit längeren Pausen:** Fehlt das Tablet, sucht die Uhr nach 2, 5, 10, 15 und 30 s, dann
+  nur noch einmal pro Minute statt alle 15 s (Akku der Uhr)
+
 ### Uhr getrennt (2026-11-01 abends, Bip 6 + Galaxy Tab A7)
 
 - [x] **Bug: App auf der Uhr ganz geschlossen, Zeit am Tablet lief weiter:** Bleibt die Uhr

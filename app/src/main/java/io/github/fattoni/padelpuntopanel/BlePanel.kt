@@ -36,7 +36,8 @@ import kotlin.random.Random
 // new one (kept only once a watch is paired). Then it opens a pairing window: the name becomes
 // "PPP-4711+". The watch writes a pair message with its key, name and a check number; the tablet
 // shows the number, and only "Passt" on the tablet keeps the watch ("Nein" opens the window again).
-// The tablet is used only as the scoreboard, so the Bluetooth name of the whole tablet is changed.
+// The code travels in the Bluetooth name, so the name of the whole device is changed while the app
+// is open; stop() puts the old name back.
 @SuppressLint("MissingPermission")
 class BlePanel(
     private val context: Context,
@@ -390,6 +391,8 @@ class BlePanel(
             onStatus("Dieses Tablet kann sich nicht als Bluetooth-Gerät anbieten")
             return
         }
+        // The name the device had before is kept, so stop() can give it back.
+        adapter.name?.let { if (!TABLET.matches(it)) prefs.edit().putString("deviceName", it).apply() }
         if (adapter.name != name()) adapter.name = name()
         report()
         val score = BluetoothGattCharacteristic(
@@ -437,6 +440,11 @@ class BlePanel(
         advertising = false
         server?.close()
         server = null
+        // The device gets its own Bluetooth name back when the app closes (a phone should not stay
+        // "PPP-4711" for the car or the headphones). Not possible while Bluetooth is off.
+        val adapter = manager?.adapter ?: return
+        val own = prefs.getString("deviceName", null) ?: return
+        if (adapter.isEnabled && adapter.name != own) adapter.name = own
     }
 }
 
