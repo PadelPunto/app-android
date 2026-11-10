@@ -96,6 +96,11 @@
 
     const hint = document.getElementById('hint')
     if (s.hint) hint.textContent = s.hint[0] + (s.hint[1] >= 0 && s.over ? ' · ' + s.teams[s.hint[1]].name : '')
+    // A long hint ("Changement de côté") gets smaller letters, so it stays between the team names.
+    hint.style.fontSize = ''
+    const room = window.innerWidth * 0.34
+    if (s.hint && hint.offsetWidth > room)
+      hint.style.fontSize = (parseFloat(getComputedStyle(hint).fontSize) * room) / hint.offsetWidth + 'px'
     hint.classList.toggle('on', !!s.hint)
 
     if (s.win !== null) {

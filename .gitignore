@@ -4,5 +4,6 @@ local.properties
 *.apk
 dist/
 .idea/
+__pycache__/
 # idea and test list, local only
 TODO.md

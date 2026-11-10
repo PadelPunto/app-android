@@ -46,6 +46,9 @@
   .name { font: 800 calc(9.4 * var(--u))/1 Barlow; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
   .set { font: 800 calc(12 * var(--u)) Barlow; text-align: center; color: var(--muted); display: flex; justify-content: center; gap: 1.2vw; }
   .set .won { color: var(--white); }
+  /* three finished sets (the last may read "10"): a wider column and smaller digits, so they stay clear of the games */
+  main.s3 .heads, main.s3 .row { grid-template-columns: 4.5vw 1.1vw 1fr 15vw 15vw 24vw; }
+  main.s3 .set { font-size: calc(9.5 * var(--u)); gap: 1vw; }
   .games { font: 900 calc(17 * var(--u))/1 Barlow; text-align: center; background: var(--ink); border-radius: calc(2 * var(--u));
     padding: calc(1.4 * var(--u)) 0; border: calc(.3 * var(--u)) solid #2c3136; }
   .points { height: calc(22 * var(--u)); display: grid; place-items: center; background: var(--lime); color: var(--ink);
@@ -100,6 +103,7 @@
       bump(row.querySelector('.games'), s.games[i])
       bump(row.querySelector('.points'), s.points[i])
     })
+    document.querySelector('main').classList.toggle('s3', s.sets.length >= 3)
     document.getElementById('setsHead').style.visibility = s.sets.length ? 'visible' : 'hidden'
     document.getElementById('set').textContent = s.over ? t('end') : t('set', { n: s.set })
     renderTime(s.time)

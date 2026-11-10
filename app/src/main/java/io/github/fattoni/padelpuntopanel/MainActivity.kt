@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -79,7 +80,9 @@ class MainActivity : Activity() {
             }
         }
         // For the design drafts: adb shell am start -n …/.MainActivity --es page designs/arena.html
-        val page = intent.getStringExtra("page") ?: "index.html"
+        // Only in a debug build; the released app always opens its own start page.
+        val debug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val page = intent.getStringExtra("page")?.takeIf { debug } ?: "index.html"
         web.loadUrl("file:///android_asset/$page")
         setContentView(web)
         registerReceiver(bluetoothState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))

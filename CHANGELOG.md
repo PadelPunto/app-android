@@ -2,6 +2,16 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Aufgeräumt (2026-11-10, in Chromium angesehen, noch nicht auf dem Tablet)
+
+- **Arena, drei Sätze:** Nach einem Match mit drittem Satz oder Match-Tiebreak („4 7 10“) stieß
+  die Satzspalte an das Spiele-Feld. Ab drei Sätzen ist die Spalte breiter und die Ziffern kleiner
+- **Court, langer Hinweis:** Ein Hinweis, der breiter ist als der Platz zwischen den Teamnamen
+  (französisch „Changement de côté“), bekommt kleinere Buchstaben
+- **Test-Einstieg nur noch im Debug-Build:** `--es page designs/…` beim Start öffnet in der
+  Release-App keine andere Seite mehr
+- `__pycache__/` steht in der `.gitignore`
+
 ### Fünf Sprachen und Tests (2026-11-10, noch nicht auf dem Tablet geprüft)
 
 - **Deutsch, Englisch, Spanisch, Italienisch, Französisch:** Die Anzeige, das Koppeln, die

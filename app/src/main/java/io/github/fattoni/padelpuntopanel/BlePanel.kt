@@ -285,8 +285,8 @@ class BlePanel(
         return true
     }
 
-    // Score messages are taken only from the paired watch (its key in "k"); test texts that are
-    // not JSON still show.
+    // Score messages are taken only from the paired watch (its key in "k"). Anything else is passed
+    // on too, but the page drops what is not a whole score message (setScore in designs/panel.js).
     private fun received(text: String) {
         if (handlePair(text)) return
         val msg = try {
