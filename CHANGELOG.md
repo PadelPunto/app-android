@@ -2,6 +2,14 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Koppeln mit Antwort an die Uhr (2026-11-12, getestet nur auf der Uhr-Seite, noch nicht am Tablet)
+
+- **„Passt“ erreicht die Uhr:** Nach „Passt“ heißt das Tablet 30 Sekunden lang `PPP-4711=27`
+  (27 = die Prüfzahl). Erst wenn die Uhr das sieht, merkt sie sich das Tablet. Vorher hielt sich
+  die Uhr schon für gekoppelt, auch wenn am Tablet niemand „Passt“ getippt hatte. „Nein“ am
+  Tablet (Fenster wieder offen, `+`) oder keine Antwort: die Uhr ist nicht gekoppelt
+- Die Suche nach anderen Tablets mit gleichem Code erkennt auch Namen mit `=27`
+
 ### Aufgeräumt (2026-11-10, in Chromium angesehen, noch nicht auf dem Tablet)
 
 - **Arena, drei Sätze:** Nach einem Match mit drittem Satz oder Match-Tiebreak („4 7 10“) stieß

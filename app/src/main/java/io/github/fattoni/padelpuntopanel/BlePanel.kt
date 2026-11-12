@@ -36,6 +36,8 @@ import kotlin.random.Random
 // new one (kept only once a watch is paired). Then it opens a pairing window: the name becomes
 // "PPP-4711+". The watch writes a pair message with its key, name and a check number; the tablet
 // shows the number, and only "Passt" on the tablet keeps the watch ("Nein" opens the window again).
+// The watch cannot read anything from the tablet, so "Passt" is answered in the name: for
+// ANSWER_MS it is "PPP-4711=27" (27 = the check number), and only then does the watch keep the code.
 // The code travels in the Bluetooth name, so the name of the whole device is changed while the app
 // is open; stop() puts the old name back.
 @SuppressLint("MissingPermission")
@@ -54,7 +56,9 @@ class BlePanel(
         private const val NAME_DELAY_MS = 600L
         // How long "Uhr koppeln" first looks for other tablets with the same code.
         private const val DUPLICATE_SCAN_MS = 2500L
-        private val TABLET = Regex("PPP-(\\d{4})\\+?")
+        private val TABLET = Regex("PPP-(\\d{4})(\\+|=\\d\\d)?")
+        // How long the name carries the answer to "Passt" (the watch waits up to 62 s).
+        private const val ANSWER_MS = 30_000L
     }
 
     // The status texts, in the language of the device (res/values*/strings.xml).
@@ -89,9 +93,20 @@ class BlePanel(
         }
     }
 
+    // The check number of the watch just taken with "Passt", carried in the name for ANSWER_MS.
+    private var answer = 0
+    private val answerOver = Runnable {
+        answer = 0
+        if (server != null) rename()
+    }
+
     // The "+" only while new watches may pair: not while looking for other tablets or waiting for
-    // "Passt".
-    private fun name() = "PPP-$code" + if (pairLeft > 0 && !checking && check == 0) "+" else ""
+    // "Passt". After "Passt" the answer "=<check number>" for a while.
+    private fun name() = "PPP-$code" + when {
+        pairLeft > 0 && !checking && check == 0 -> "+"
+        answer > 0 -> "=$answer"
+        else -> ""
+    }
     private fun report() {
         val state = PanelState(code, pairLeft, checking, check, watchName, connected.isNotEmpty())
         main.post { onPanel(state) }
@@ -115,6 +130,8 @@ class BlePanel(
     fun startPairing() {
         if (server == null || checking) return
         dropPending()
+        answer = 0
+        main.removeCallbacks(answerOver)
         val scanner = manager?.adapter?.bluetoothLeScanner
         if (scanner == null || !canScan()) {
             openWindow()
@@ -217,6 +234,9 @@ class BlePanel(
         }
         watchKey = pendingKey
         watchName = pendingName
+        answer = check
+        main.removeCallbacks(answerOver)
+        main.postDelayed(answerOver, ANSWER_MS)
         savedCode = code
         prefs.edit().putString("watchKey", watchKey).putString("watchName", watchName)
             .putString("code", code).apply()
@@ -436,6 +456,8 @@ class BlePanel(
     fun stop() {
         main.removeCallbacks(tick)
         main.removeCallbacks(restart)
+        main.removeCallbacks(answerOver)
+        answer = 0
         pairLeft = 0
         checking = false
         dropPending()
