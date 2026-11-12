@@ -9,7 +9,7 @@ Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
   die Uhr schon für gekoppelt, auch wenn am Tablet niemand „Passt“ getippt hatte. „Nein“ am
   Tablet (Fenster wieder offen, `+`) oder keine Antwort: die Uhr ist nicht gekoppelt
 - Die Suche nach anderen Tablets mit gleichem Code erkennt auch Namen mit `=27`
-- **Startseite, Schritt 1:** Gekoppelt wird auf der Uhr jetzt über Optionen › „Tablet koppeln“
+- **Startseite, Schritt 1:** Gekoppelt wird auf der Uhr jetzt über Optionen › „Panel koppeln“
   (nicht mehr über den Ball im Logo); der Hinweis sagt das in allen fünf Sprachen
 
 ### Aufgeräumt (2026-11-10, in Chromium angesehen, noch nicht auf dem Tablet)
