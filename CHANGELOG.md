@@ -2,6 +2,13 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Logo wie das echte (2026-11-17, auf dem Tablet angesehen)
+
+- **Logo neu gezeichnet:** `designs/logo.svg` (Startseite, Arena, Court) zeigte einen ovalen,
+  eher tennisartigen Schläger und einen Ball, dessen Nähte über den Rand hinausstanden. Es hat
+  jetzt genau die Formen aus `Uhr/tools/logo.py`: rautenförmiger Padel-Schläger mit zwei
+  Öffnungen am Herz, ein Griffband, der Ball mit gebogenen Nähten wie auf der Uhr
+
 ### Koppeln mit Antwort an die Uhr (2026-11-12, getestet nur auf der Uhr-Seite, noch nicht am Tablet)
 
 - **„Passt“ erreicht die Uhr:** Nach „Passt“ heißt das Tablet 30 Sekunden lang `PPP-4711=27`
