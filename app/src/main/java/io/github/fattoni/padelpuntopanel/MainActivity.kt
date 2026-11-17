@@ -28,12 +28,14 @@ class MainActivity : Activity() {
     private lateinit var panel: BlePanel
     // The last of each call to the page, sent again when a page loads (e.g. after a design change).
     private val last = linkedMapOf<String, String>()
+    // Bluetooth runs only while the app is on screen (onStart … onStop), see onStop.
+    private var visible = false
 
     // Starts Bluetooth when it is switched on while the app is open, and reports when it is off.
     private val bluetoothState = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
-                BluetoothAdapter.STATE_ON -> startPanel()
+                BluetoothAdapter.STATE_ON -> if (visible) startPanel()
                 BluetoothAdapter.STATE_OFF -> {
                     panel.stop()
                     status(getString(R.string.bluetooth_off))
@@ -76,7 +78,7 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 for ((fn, arg) in last) view.evaluateJavascript("window.$fn && $fn($arg)", null)
-                startPanel()
+                if (visible) startPanel()
             }
         }
         // For the design drafts: adb shell am start -n …/.MainActivity --es page designs/arena.html
@@ -86,6 +88,22 @@ class MainActivity : Activity() {
         web.loadUrl("file:///android_asset/$page")
         setContentView(web)
         registerReceiver(bluetoothState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+        startPanel()
+    }
+
+    // The app leaves the screen: Home, Back, the app overview, swiping it away. Android 12 often
+    // ends the app without onDestroy (swiped away) or keeps it alive in the background (Back), so the
+    // device gets its own Bluetooth name back here (BlePanel.stop). Back on screen, onStart starts
+    // it again with the same code; a paired watch connects again by itself.
+    override fun onStop() {
+        visible = false
+        panel.stop()
+        super.onStop()
     }
 
     override fun onDestroy() {
@@ -117,6 +135,7 @@ class MainActivity : Activity() {
         val granted = perms.indices.filter { results.getOrNull(it) == PackageManager.PERMISSION_GRANTED }
             .map { perms[it] }
         if (results.isNotEmpty() && granted.containsAll(must)) {
+            if (!visible) return
             panel.start()
         } else {
             status(getString(R.string.no_permission))

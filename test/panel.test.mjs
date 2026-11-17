@@ -52,6 +52,15 @@ test('texts: every key used by the page and the designs exists', () => {
   for (const key of used) assert.ok(de.TEXTS.de[key], `no text for ${key}`)
 })
 
+test('texts: the pairing hint names the same watch button as the start page', () => {
+  // The button on the watch (Options › "Panel koppeln") is quoted in step1How; the hint in the
+  // pairing window must name it too, not the ball of the logo of earlier versions.
+  for (const [lang, x] of Object.entries(de.TEXTS)) {
+    const button = x.step1How.split('›').pop().trim()
+    assert.ok(x.pairHow.includes(button), `${lang}: pairHow names ${button}`)
+  }
+})
+
 test('language: the tablet language, ?lang= before it, English for any other', () => {
   assert.equal(loadPanel('de-DE').LANG, 'de')
   assert.equal(loadPanel('fr-FR').LANG, 'fr')

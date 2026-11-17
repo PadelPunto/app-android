@@ -2,6 +2,18 @@
 
 Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
 
+### Drei Fehler vom Test am Tablet (2026-11-17, auf dem Tablet geprüft)
+
+- **Bluetooth-Name kommt wirklich zurück:** Bisher nur, wenn Android die App ordentlich beendete,
+  also praktisch nie: Wegwischen beendet sie ohne Bescheid, „Zurück“ schickt sie unter Android 12
+  nur in den Hintergrund. Jetzt gibt Panel den Namen ab, sobald es nicht mehr auf dem Bildschirm
+  ist (Home, Zurück, App-Übersicht, Wegwischen), und nimmt beim Zurückkommen wieder `PPP-<code>`
+  mit demselben Code; eine gekoppelte Uhr verbindet sich von selbst wieder
+- **Arena:** Die Spalte „TEAM“ ist übersetzt (EQUIPO, SQUADRA, ÉQUIPE)
+- **Koppel-Hinweis:** sagte noch „den Ball antippen“; jetzt Optionen › „Panel koppeln“, dann
+  „Koppeln“, in allen fünf Sprachen. Ein Test prüft, dass er denselben Knopf nennt wie die
+  Startseite
+
 ### Logo wie das echte (2026-11-17, auf dem Tablet angesehen)
 
 - **Logo neu gezeichnet:** `designs/logo.svg` (Startseite, Arena, Court) zeigte einen ovalen,
