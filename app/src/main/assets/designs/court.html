@@ -89,9 +89,12 @@
       bump(document.getElementById('g' + i), s.won ? s.sets.filter((g) => g[i] > g[1 - i]).length : s.games[i])
     })
     document.getElementById('cap').textContent = s.won ? t('setsEnd') : s.over ? t('end') : t('set', { n: s.set })
-    document.getElementById('past').innerHTML = s.sets
-      .map((g, n) => t('set', { n: n + 1 }) + ' · ' + g.join(':'))
-      .join('<br>')
+    const past = document.getElementById('past')
+    past.textContent = ''
+    s.sets.forEach((g, n) => {
+      if (n) past.appendChild(document.createElement('br'))
+      past.appendChild(document.createTextNode(t('set', { n: n + 1 }) + ' · ' + g.join(':')))
+    })
     renderTime(s.time)
 
     const hint = document.getElementById('hint')

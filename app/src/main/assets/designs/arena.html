@@ -97,9 +97,14 @@
       row.querySelector('.bar').style.background = team.color
       row.querySelector('.name').textContent = team.name
       // finished sets: this team's games, white where it won the set
-      row.querySelector('.set').innerHTML = s.sets
-        .map((g) => '<span class="' + (g[i] > g[1 - i] ? 'won' : '') + '">' + g[i] + '</span>')
-        .join('')
+      const cells = row.querySelector('.set')
+      cells.textContent = ''
+      s.sets.forEach((g) => {
+        const cell = document.createElement('span')
+        if (g[i] > g[1 - i]) cell.className = 'won'
+        cell.textContent = g[i]
+        cells.appendChild(cell)
+      })
       bump(row.querySelector('.games'), s.games[i])
       bump(row.querySelector('.points'), s.points[i])
     })

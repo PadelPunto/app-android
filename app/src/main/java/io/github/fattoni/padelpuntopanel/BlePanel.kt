@@ -276,12 +276,7 @@ class BlePanel(
 
     // A pair message is taken only while the pairing window is open. Returns true if the message
     // was a pair message (it is not shown as a score then).
-    private fun handlePair(text: String): Boolean {
-        val msg = try {
-            JSONObject(text)
-        } catch (e: Exception) {
-            return false
-        }
+    private fun handlePair(msg: JSONObject): Boolean {
         if (msg.optString("e") != "pair") return false
         val key = msg.optString("k")
         if (pairLeft <= 0 || !Regex("[0-9a-z]{8}").matches(key)) {
@@ -305,23 +300,22 @@ class BlePanel(
         return true
     }
 
-    // Score messages are taken only from the paired watch (its key in "k"). Anything else is passed
-    // on too, but the page drops what is not a whole score message (setScore in designs/panel.js).
+    // Anyone nearby can write to the tablet. Score messages are taken only from the paired watch (its
+    // key in "k"), and what cannot be read here is dropped. The page gets the message as read here,
+    // never the raw text, so it cannot understand anything different from what was checked.
     private fun received(text: String) {
-        if (handlePair(text)) return
         val msg = try {
             JSONObject(text)
         } catch (e: Exception) {
-            null
+            return
         }
-        if (msg != null && msg.has("v")) {
-            if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
-                onStatus(s(R.string.foreign_watch))
-                return
-            }
-            if (msg.optString("e") == "sync") onStatus(s(R.string.connected, watchName))
+        if (handlePair(msg) || !msg.has("v")) return
+        if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
+            onStatus(s(R.string.foreign_watch))
+            return
         }
-        onScore(text)
+        if (msg.optString("e") == "sync") onStatus(s(R.string.connected, watchName))
+        onScore(msg.toString())
     }
 
     private val manager = context.getSystemService(BluetoothManager::class.java)
@@ -461,11 +455,15 @@ class BlePanel(
         pairLeft = 0
         checking = false
         dropPending()
+        // A new code counts only once a watch is paired with it; the paired watch looks for the old one.
+        code = savedCode
         connected.clear()
         if (advertising) manager?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         advertising = false
         server?.close()
         server = null
+        // A closed server reports no more disconnects, so the page hears it here.
+        report()
         // The device gets its own Bluetooth name back when the app closes (a phone should not stay
         // "PPP-4711" for the car or the headphones). Not possible while Bluetooth is off.
         val adapter = manager?.adapter ?: return

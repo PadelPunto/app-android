@@ -239,6 +239,15 @@ function toState(m) {
   }
 }
 
+// A whole score message (PROTOCOL.md): games and sets are plain counts, as they come from Bluetooth
+// and must never be anything else.
+function validMessage(m) {
+  const pair = (a) => Array.isArray(a) && a.length === 2
+  const counts = (a) => pair(a) && a.every((n) => Number.isInteger(n) && n >= 0)
+  const validSet = (x) => !!x && (x.m ? counts(x.t) : counts(x.g) && (x.t === undefined || counts(x.t)))
+  return !!m && Number.isInteger(m.v) && m.v > 0 && pair(m.p) && counts(m.g) && Array.isArray(m.s) && m.s.every(validSet)
+}
+
 // ---- called by MainActivity ----
 
 function setScore(text) {
@@ -249,9 +258,7 @@ function setScore(text) {
     return
   }
   // Only a whole message is shown; one with a broken field is dropped (the next one comes soon).
-  const pair = (a) => Array.isArray(a) && a.length === 2
-  if (!m || !m.v || !pair(m.p) || !pair(m.g) || !Array.isArray(m.s)) return
-  if (!m.s.every((x) => x && (pair(x.g) || pair(x.t)))) return
+  if (!validMessage(m)) return
   // A finished match that was put away (goHome) stays away, also when the app sends its last
   // message again after a design change. Undo on the watch (not over any more) brings it back.
   // stopped: the clock stands (won, ended on the watch, or left there for later)
