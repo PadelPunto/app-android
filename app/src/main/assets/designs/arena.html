@@ -27,7 +27,7 @@
   #time { min-width: 14vw; }
   #set { min-width: 12vw; }
   .chip.live { color: var(--ink); background: var(--lime); display: none; }
-  body.pp-live .chip.live { display: inline-block; }
+  body.pp-live:not(.pp-over) .chip.live { display: inline-block; }
   .chip.live::before { content: ''; display: inline-block; width: calc(1.4 * var(--u)); height: calc(1.4 * var(--u)); border-radius: 50%;
     background: #e5383b; margin-right: .8vw; vertical-align: middle; animation: blink 1.4s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
@@ -53,6 +53,8 @@
     padding: calc(1.4 * var(--u)) 0; border: calc(.3 * var(--u)) solid #2c3136; }
   .points { height: calc(22 * var(--u)); display: grid; place-items: center; background: var(--lime); color: var(--ink);
     border-radius: calc(2.2 * var(--u)); font: 900 calc(20 * var(--u))/1 Barlow; box-shadow: 0 0 calc(6 * var(--u)) rgba(212,245,60,.35), inset 0 calc(-1.2 * var(--u)) 0 rgba(0,0,0,.12); }
+  /* after a won match the box shows the sets won: lime for the winner, quiet for the other team */
+  .row.lost .points { background: var(--tile); color: var(--muted); box-shadow: none; }
 
   footer { display: grid; place-items: center; z-index: 1; }
   .hint { font: 800 calc(6 * var(--u)) Barlow; letter-spacing: .35em; color: var(--lime); text-transform: uppercase;
@@ -80,7 +82,7 @@
     <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set"></span><span class="chip" id="time">52:10</span></div>
   </header>
   <main>
-    <div class="heads"><span></span><span></span><span data-t="team">TEAM</span><span id="setsHead" data-t="sets">SÄTZE</span><span data-t="games">SPIELE</span><span data-t="points">PUNKTE</span></div>
+    <div class="heads"><span></span><span></span><span data-t="team">TEAM</span><span id="setsHead" data-t="sets">SÄTZE</span><span data-t="games">SPIELE</span><span id="pointsHead" data-t="points">PUNKTE</span></div>
     <div class="row" id="r0"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
     <div class="row" id="r1"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
   </main>
@@ -91,6 +93,9 @@
   function renderTime(t) { document.getElementById('time').textContent = t }
 
   function render(s, prev) {
+    const setsWon = (i) => s.sets.filter((g) => g[i] > g[1 - i]).length
+    document.body.classList.toggle('pp-over', !!s.over)
+    document.getElementById('pointsHead').style.visibility = s.won ? 'hidden' : 'visible'
     s.teams.forEach((team, i) => {
       const row = document.getElementById('r' + i)
       row.classList.toggle('serving', s.serve === i && !s.over)
@@ -106,7 +111,8 @@
         cells.appendChild(cell)
       })
       bump(row.querySelector('.games'), s.games[i])
-      bump(row.querySelector('.points'), s.points[i])
+      row.classList.toggle('lost', !!s.won && setsWon(i) < setsWon(1 - i))
+      bump(row.querySelector('.points'), s.won ? setsWon(i) : s.points[i])
     })
     document.querySelector('main').classList.toggle('s3', s.sets.length >= 3)
     document.getElementById('setsHead').style.visibility = s.sets.length ? 'visible' : 'hidden'
