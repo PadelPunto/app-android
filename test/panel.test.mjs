@@ -61,6 +61,37 @@ test('texts: the pairing hint names the same watch button as the start page', ()
   }
 })
 
+// The status line under the page comes from the app (res/values*/strings.xml), the buttons from
+// the page. Both follow the language of the tablet, so they must name the same buttons.
+const RES = new URL('../app/src/main/res/', import.meta.url)
+const androidTexts = (lang) => {
+  const xml = readFileSync(new URL((lang === 'en' ? 'values' : 'values-' + lang) + '/strings.xml', RES), 'utf8')
+  return Object.fromEntries([...xml.matchAll(/<string name="([^"]+)"[^>]*>([\s\S]*?)<\/string>/g)].map((m) => [m[1], m[2]]))
+}
+
+test('android texts: every language has every message, with the same placeholders', () => {
+  const en = androidTexts('en')
+  const platzhalter = (t) => (t.match(/%\d\$[sd]/g) || []).sort().join()
+  for (const lang of Object.keys(de.TEXTS).filter((l) => l !== 'en')) {
+    const x = androidTexts(lang)
+    for (const [key, text] of Object.entries(en)) {
+      if (key === 'app_name') continue
+      assert.ok(x[key], `${lang}: ${key} fehlt`)
+      assert.equal(platzhalter(x[key]), platzhalter(text), `${lang}: ${key}`)
+    }
+  }
+})
+
+test('android texts: the messages name the buttons of the page and of the watch', () => {
+  for (const [lang, x] of Object.entries(de.TEXTS)) {
+    const a = androidTexts(lang)
+    const button = x.step1How.split('›').pop().trim()
+    assert.ok(a.pairing_how.includes(button), `${lang}: pairing_how names ${button}`)
+    assert.ok(a.pair_first.includes(x.pair), `${lang}: pair_first names „${x.pair}“`)
+    assert.ok(a.confirm_number.includes(x.yes), `${lang}: confirm_number names „${x.yes}“`)
+  }
+})
+
 test('language: the tablet language, ?lang= before it, English for any other', () => {
   assert.equal(loadPanel('de-DE').LANG, 'de')
   assert.equal(loadPanel('fr-FR').LANG, 'fr')

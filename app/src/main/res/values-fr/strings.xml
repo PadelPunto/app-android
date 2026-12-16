@@ -1,13 +1,13 @@
 <resources>
-    <string name="code_taken">Code déjà pris, nouveau code : %1$s</string>
+    <string name="code_taken">Code déjà pris, nouveau code : %1$s</string>
     <string name="no_watch">Aucune montre associée pour l’instant</string>
     <string name="waiting_for">En attente de %1$s</string>
-    <string name="pairing_how">Association : touchez la balle sur la montre, puis Associer</string>
+    <string name="pairing_how">Association : sur la montre dans Padel Punto, Options › « Associer le panel », puis « Associer »</string>
     <string name="not_paired">Non associée – associez à nouveau sur la montre</string>
     <string name="paired">%1$s associée ✓</string>
-    <string name="pair_first">Une montre veut s’associer : touchez d’abord « Associer la montre » sur la tablette</string>
-    <string name="watch_outdated">Cette montre ne peut pas encore s’associer : mettez Padel Punto à jour</string>
-    <string name="confirm_number">%1$s affiche le nombre %2$d ? Alors touchez « Oui »</string>
+    <string name="pair_first">Une montre veut s’associer : touchez d’abord « Associer la montre » sur la tablette</string>
+    <string name="watch_outdated">Cette montre ne peut pas encore s’associer : mettez Padel Punto à jour</string>
+    <string name="confirm_number">%1$s affiche le nombre %2$d ? Alors touchez « Oui »</string>
     <string name="foreign_watch">Message d’une autre montre ignoré</string>
     <string name="connected">%1$s connectée ✓</string>
     <string name="advertise_failed">Échec de l’annonce (erreur %1$d)</string>

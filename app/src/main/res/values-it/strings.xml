@@ -2,7 +2,7 @@
     <string name="code_taken">Codice già in uso, nuovo codice: %1$s</string>
     <string name="no_watch">Nessun orologio associato</string>
     <string name="waiting_for">In attesa di %1$s</string>
-    <string name="pairing_how">Associazione: tocca la palla sull’orologio, poi Associa</string>
+    <string name="pairing_how">Associazione: sull’orologio in Padel Punto, Opzioni › «Associa panel», poi «Associa»</string>
     <string name="not_paired">Non associato – associa di nuovo sull’orologio</string>
     <string name="paired">%1$s associato ✓</string>
     <string name="pair_first">Un orologio vuole associarsi: tocca prima «Associa orologio» sul tablet</string>

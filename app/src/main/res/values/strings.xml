@@ -5,7 +5,7 @@
     <string name="code_taken">Code was already taken, new code: %1$s</string>
     <string name="no_watch">No watch paired yet</string>
     <string name="waiting_for">Waiting for %1$s</string>
-    <string name="pairing_how">Pairing: tap the ball on the watch, then Pair</string>
+    <string name="pairing_how">Pairing: on the watch in Padel Punto, Options › “Pair panel”, then “Pair”</string>
     <string name="not_paired">Not paired – pair again on the watch</string>
     <string name="paired">%1$s paired ✓</string>
     <string name="pair_first">A watch wants to pair: tap “Pair watch” on the tablet first</string>
