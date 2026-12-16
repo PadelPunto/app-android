@@ -93,7 +93,7 @@ few minutes after the match the start screen comes back by itself.
     <td width="50%" valign="top">
       <img src="docs/images/tablet/check.png" alt="Pairing: the tablet asks whether the watch shows 27">
       <h4>Same number? Paired.</h4>
-      <p>Tap “Pair watch” on the tablet, then the ball in the Padel Punto logo on the watch. Both show the same number – tap “Yes” and you're done.</p>
+      <p>Tap “Pair watch” on the tablet, then on the watch Options › “Pair panel” and “Pair”. Both show the same number – tap “Yes” and you're done.</p>
     </td>
   </tr>
 </table>
@@ -116,7 +116,7 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](https://g
 - An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer**.
 
 The tablet's texts follow its language: English, German, Spanish, Italian or French, like Padel Punto
-(English for any other language). The pictures here show German.
+(English for any other language).
 
 ## 📥 Install
 

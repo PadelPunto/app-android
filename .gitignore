@@ -7,3 +7,5 @@ dist/
 __pycache__/
 # idea and test list, local only
 TODO.md
+# German changelog (work log), local only; CHANGELOG.md is the public one
+CHANGELOG.de.md
