@@ -114,6 +114,8 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](https://g
 - An **Android tablet** (Android 8 or newer) that can act as a Bluetooth LE device. Tested on a
   Samsung Galaxy Tab A7 (SM-T500).
 - An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer**.
+  If the Zepp App Store still offers an older version, install 2.0 from the
+  [watch-zepp releases](https://github.com/PadelPunto/watch-zepp/releases/latest).
 
 The tablet's texts follow its language: English, German, Spanish, Italian or French, like Padel Punto
 (English for any other language).
@@ -133,7 +135,7 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 
 ```bash
 ./gradlew installDebug   # build and install on the connected tablet
-bash tools/release_apk.sh   # signed release APK in dist/ (asks for the key's password)
+bash tools/release_apk.sh   # signed release APK in dist/ (key path: release.keystore= in local.properties)
 node --test test/           # tests of the scoreboard page (languages, hints), needs only Node
 ```
 
