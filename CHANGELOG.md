@@ -23,7 +23,8 @@ All changes to Padel Punto Panel, newest version first.
   the numbers differ, tap “No”. Every Panel has its own code (`PPP-` and four digits), so several
   courts side by side don't get in each other's way.
 - **Only your watch:** Panel takes the score only from the watch it is paired with and ignores
-  anything else it receives. Unpair any time in the bar at the bottom.
+  anything else it receives. Unpair any time in the bar at the bottom: a watch that is no longer
+  paired sees it, as its Panel sign turns grey.
 - **After the match:** The time stops and the result stays for 3 minutes, then the start screen
   comes back. “Leave” on the watch shows “Paused”; “Continue” on the watch carries on. If the
   watch is gone for 15 seconds, Panel shows “Watch disconnected” and stops the time.

@@ -303,19 +303,23 @@ class BlePanel(
     // Anyone nearby can write to the tablet. Score messages are taken only from the paired watch (its
     // key in "k"), and what cannot be read here is dropped. The page gets the message as read here,
     // never the raw text, so it cannot understand anything different from what was checked.
-    private fun received(text: String) {
+    // Returns false only for a score message from another watch (or with no watch paired): the
+    // write is then answered with an error, so that watch sees it is not taken (grey, searches
+    // with longer pauses) instead of staying green after "Entkoppeln" or a new pairing.
+    private fun received(text: String): Boolean {
         val msg = try {
             JSONObject(text)
         } catch (e: Exception) {
-            return
+            return true
         }
-        if (handlePair(msg) || !msg.has("v")) return
+        if (handlePair(msg) || !msg.has("v")) return true
         if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
             onStatus(s(R.string.foreign_watch))
-            return
+            return false
         }
         if (msg.optString("e") == "sync") onStatus(s(R.string.connected, watchName))
         onScore(msg.toString())
+        return true
     }
 
     private val manager = context.getSystemService(BluetoothManager::class.java)
@@ -371,17 +375,19 @@ class BlePanel(
                 }
                 return
             }
-            if (responseNeeded) {
-                server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, null)
-            }
-            received(String(value, Charsets.UTF_8))
+            val taken = received(String(value, Charsets.UTF_8))
+            if (responseNeeded) server?.sendResponse(device, requestId, status(taken), offset, null)
         }
 
+        // Most messages are longer than one packet: the answer to the execute is what the watch sees.
         override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) {
             val joined = pending.remove(device.address)
-            server?.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, 0, null)
-            if (execute && joined != null) received(String(joined, Charsets.UTF_8))
+            val taken = !execute || joined == null || received(String(joined, Charsets.UTF_8))
+            server?.sendResponse(device, requestId, status(taken), 0, null)
         }
+
+        private fun status(taken: Boolean) =
+            if (taken) BluetoothGatt.GATT_SUCCESS else BluetoothGatt.GATT_INSUFFICIENT_AUTHORIZATION
 
         override fun onMtuChanged(device: BluetoothDevice, mtu: Int) {
             // the payload of one write is the MTU minus 3 bytes of header
