@@ -291,7 +291,7 @@ class BlePanel(
         main.post {
             if (pairLeft <= 0 || checking || check != 0) return@post
             pendingKey = key
-            pendingName = msg.optString("dn").removePrefix("Amazfit ").ifBlank { s(R.string.watch_default) }
+            pendingName = msg.optString("dn").removePrefix("Amazfit ").trim().take(24).ifBlank { s(R.string.watch_default) }
             check = n
             rename()
             onStatus(s(R.string.confirm_number, pendingName, n))

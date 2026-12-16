@@ -251,13 +251,18 @@ function toState(m) {
   }
 }
 
-// A whole score message (PROTOCOL.md): games and sets are plain counts, as they come from Bluetooth
-// and must never be anything else.
+// A whole score message (PROTOCOL.md): games and sets are plain counts, winner and server a team, as
+// they come from Bluetooth and must never be anything else.
 function validMessage(m) {
   const pair = (a) => Array.isArray(a) && a.length === 2
   const counts = (a) => pair(a) && a.every((n) => Number.isInteger(n) && n >= 0)
   const validSet = (x) => !!x && (x.m ? counts(x.t) : counts(x.g) && (x.t === undefined || counts(x.t)))
-  return !!m && Number.isInteger(m.v) && m.v > 0 && pair(m.p) && counts(m.g) && Array.isArray(m.s) && m.s.every(validSet)
+  // winner and server pick a team: anything else would break the designs (teams[w] is undefined)
+  const team = (x, ...extra) => x === undefined || [0, 1, ...extra].includes(x)
+  return (
+    !!m && Number.isInteger(m.v) && m.v > 0 && pair(m.p) && counts(m.g) && Array.isArray(m.s) && m.s.every(validSet) &&
+    team(m.w, -1, null) && team(m.sv)
+  )
 }
 
 // ---- called by MainActivity ----

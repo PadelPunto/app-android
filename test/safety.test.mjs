@@ -40,6 +40,12 @@ test('games and sets must be counts, so no text can get into the page', () => {
     assert.equal(page.validMessage(msg(over)), false, JSON.stringify(over))
 })
 
+test('winner and server must be a team, else the designs would break', () => {
+  for (const w of [0, 1, -1, null]) assert.equal(page.validMessage(msg({ w, sv: 1 })), true, 'w ' + w)
+  for (const w of [2, 5, '0', 0.5]) assert.equal(page.validMessage(msg({ e: 'game', w })), false, 'w ' + w)
+  for (const sv of [-1, 2, '1', null]) assert.equal(page.validMessage(msg({ sv })), false, 'sv ' + sv)
+})
+
 test('the designs put nothing from a message in as HTML', () => {
   for (const file of ['arena.html', 'court.html'])
     assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(readFileSync(new URL(file, ASSETS), 'utf8')), file)
