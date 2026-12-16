@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Builds the release APK, signed with the release key. The key stays outside git
-# (default ~/Dokumente/Coding/Schlüssel/fat-toni.jks, the one key for all my apps, or $PANEL_KEYSTORE); apksigner asks for its password,
-# which is never stored. Every update must be signed with this same key.
+# Builds the release APK, signed with the release key. The key stays outside git: its path comes
+# from $PANEL_KEYSTORE or from release.keystore=… in local.properties (not in git either).
+# apksigner asks for its password, which is never stored. Every update must be signed with this
+# same key.
 # Usage: bash tools/release_apk.sh   → dist/PadelPuntoPanel-<version>.apk
 set -euo pipefail
 cd "$(dirname "$0")/.."
-KS="${PANEL_KEYSTORE:-$HOME/Dokumente/Coding/Schlüssel/fat-toni.jks}"
+KS="${PANEL_KEYSTORE:-$(grep '^release.keystore=' local.properties 2>/dev/null | cut -d= -f2-)}"
+[ -n "$KS" ] || { echo "Set PANEL_KEYSTORE or release.keystore=/path/to/key.jks in local.properties" >&2; exit 1; }
+KS="${KS/#\~/$HOME}"
 [ -f "$KS" ] || { echo "Release key not found: $KS" >&2; exit 1; }
 SDK=$(grep '^sdk.dir=' local.properties | cut -d= -f2)
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)

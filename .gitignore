@@ -9,3 +9,9 @@ __pycache__/
 TODO.md
 # German changelog (work log), local only; CHANGELOG.md is the public one
 CHANGELOG.de.md
+# Kotlin cache, bundles and never a signing key
+.kotlin/
+captures/
+*.aab
+*.jks
+*.keystore

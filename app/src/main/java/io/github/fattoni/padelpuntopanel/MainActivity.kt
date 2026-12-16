@@ -141,9 +141,9 @@ class MainActivity : Activity() {
         panel.start()
     }
 
-    // "Erlaubnis geben" (Panel.askPermission on the page): asks again while Android still shows its question. After "Don't allow"
+    // "Allow" (Panel.askPermission on the page): asks again while Android still shows its question. After "Don't allow"
     // twice Android answers by itself without asking, so then the app's settings open, where the
-    // permission can be given (Berechtigungen › Geräte in der Nähe); back in Panel, onStart starts it.
+    // permission can be given (Permissions › Nearby devices); back in Panel, onStart starts it.
     private fun askBluetoothPermission() {
         if (granted(must)) return startPanel()
         if (refused && must.none { shouldShowRequestPermissionRationale(it) }) {
