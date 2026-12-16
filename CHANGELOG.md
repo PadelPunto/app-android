@@ -1,6 +1,20 @@
 # Changelog – Padel Punto Panel
 
-Was erledigt ist, neueste Einträge oben. Offenes steht in `TODO.md`.
+Was erledigt ist, neueste Einträge oben. Offenes steht auf dem Board der Zentrale.
+
+### Bluetooth sicherer, Arena nach dem Match (2026-11-21, vom PC über Bluetooth auf dem Tablet geprüft)
+
+- **Bluetooth-Eingaben werden geprüft:** Nur lesbare Nachrichten der gekoppelten Uhr erreichen die
+  Seite. Unlesbarer Text kommt nicht mehr an der Schlüsselprüfung vorbei, die Seite bekommt die
+  Nachricht schon ausgewertet, und die Sätze werden ohne HTML gezeichnet. Hält Panel Bluetooth an,
+  gilt wieder der gespeicherte Code, und die Seite erfährt, dass die Uhr weg ist
+- **Arena nach dem Match:** Neben „ENDE“ steht kein „LIVE“ mehr, das Punkte-Feld zeigt die
+  gewonnenen Sätze
+
+### README-Bilder neu (2026-11-17, auf dem Tablet aufgenommen)
+
+- Alle Bilder der README neu vom Tablet: neues Logo, englische Texte, Code PPP-7394. Dasselbe
+  Arena-Bild steht auf der Startseite der Organisation
 
 ### Drei Fehler vom Test am Tablet (2026-11-17, auf dem Tablet geprüft)
 
