@@ -16,6 +16,15 @@ const DESIGNS = [
 ]
 // Team colors in the order of Padel Punto (field c): green, blue, orange, pink, purple, red, cyan, white
 const COLORS = ['#5ee08a', '#6aa8ff', '#ffa24c', '#ff6fae', '#b48cff', '#ff5a5f', '#4fd8e0', '#e8ecef']
+// Their names, as on the watch (locales/ in watch-zepp): a team without a name of its own is
+// called by its color there, and so here too.
+const COLOR_NAMES = {
+  de: ['GRÜN', 'BLAU', 'ORANGE', 'PINK', 'LILA', 'ROT', 'TÜRKIS', 'WEISS'],
+  en: ['GREEN', 'BLUE', 'ORANGE', 'PINK', 'PURPLE', 'RED', 'TURQUOISE', 'WHITE'],
+  es: ['VERDE', 'AZUL', 'NARANJA', 'ROSA', 'MORADO', 'ROJO', 'TURQUESA', 'BLANCO'],
+  it: ['VERDE', 'BLU', 'ARANCIONE', 'ROSA', 'VIOLA', 'ROSSO', 'TURCHESE', 'BIANCO'],
+  fr: ['VERT', 'BLEU', 'ORANGE', 'ROSE', 'VIOLET', 'ROUGE', 'TURQUOISE', 'BLANC'],
+}
 // The texts in the languages of Padel Punto; the padel words are those of the watch (locales/ in
 // watch-zepp). {n}, {w} and {name} are filled in by t(). "yes" is the word the watch names in its
 // own text ("Dort 'Passt' tippen"), "pair" the button it names ("Am Tablet 'Uhr koppeln' tippen").
@@ -152,15 +161,21 @@ function nowTime() {
   return timeText((endedAt || Date.now()) - startedAt)
 }
 
-// Default name of team i (0 or 1) when the watch sends none: TEAM 1, EQUIPO 1, SQUADRA 1 …
-function teamName(i) {
-  return t('team') + ' ' + (i + 1)
+// The color of team i (0 or 1) from the field c; without a valid one green and blue, as on the watch.
+function colorIndex(c, i) {
+  const k = c && c[i]
+  return Number.isInteger(k) && k >= 0 && k < COLORS.length ? k : i
+}
+
+// Default name of team i when the watch sends none: its color, GRÜN, BLUE, VERDE …
+function teamName(c, i) {
+  return COLOR_NAMES[LANG][colorIndex(c, i)]
 }
 
 // Before the first message: an empty scoreboard with the default names.
 function idleState() {
   return {
-    teams: [0, 1].map((i) => ({ name: teamName(i), color: COLORS[i] })),
+    teams: [0, 1].map((i) => ({ name: teamName(null, i), color: COLORS[i] })),
     points: ['0', '0'],
     games: [0, 0],
     sets: [],
@@ -213,8 +228,8 @@ function ballWord(m) {
 
 function toState(m) {
   const teams = [0, 1].map((i) => ({
-    name: (m.n && m.n[i]) || teamName(i),
-    color: COLORS[(m.c && m.c[i]) || 0] || COLORS[i],
+    name: (m.n && m.n[i]) || teamName(m.c, i),
+    color: COLORS[colorIndex(m.c, i)],
   }))
   const over = m.p[0] === ''
   const sets = (m.s || []).map((s) => (s.m ? s.t : s.g))

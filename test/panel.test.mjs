@@ -104,25 +104,34 @@ test('language: the tablet language, ?lang= before it, English for any other', (
   assert.equal(es.t('set', { n: 2 }), 'SET 2')
 })
 
-test('names and colors: an empty name is TEAM 1 / TEAM 2, a wrong color the default', () => {
+test('names and colors: an empty name is the team color, a wrong color the default', () => {
   const s = state(msg({ n: ['', 'VIBORAS'], c: [2, 99] }))
   assert.deepEqual(
     s.teams.map((x) => x.name),
-    ['TEAM 1', 'VIBORAS'],
+    ['ORANGE', 'VIBORAS'],
   )
   assert.equal(s.teams[0].color, '#ffa24c')
   assert.equal(s.teams[1].color, '#6aa8ff')
+  // without c: green and blue, as on the watch
+  const d = state(msg({ n: ['', ''], c: undefined }))
+  assert.deepEqual(
+    d.teams.map((x) => [x.name, x.color]),
+    [
+      ['GRÜN', '#5ee08a'],
+      ['BLAU', '#6aa8ff'],
+    ],
+  )
 })
 
-test('names: the default name is in the language of the tablet, also before the first message', () => {
-  const names = (lang) => state(msg({ n: ['', ''] }), loadPanel(lang)).teams.map((x) => x.name)
-  assert.deepEqual(names('de'), ['TEAM 1', 'TEAM 2'])
-  assert.deepEqual(names('en'), ['TEAM 1', 'TEAM 2'])
-  assert.deepEqual(names('es'), ['EQUIPO 1', 'EQUIPO 2'])
-  assert.deepEqual(names('it'), ['SQUADRA 1', 'SQUADRA 2'])
-  assert.deepEqual(names('fr'), ['ÉQUIPE 1', 'ÉQUIPE 2'])
+test('names: the default name is the color in the language of the tablet, also before the first message', () => {
+  const names = (lang) => state(msg({ n: ['', ''], c: [6, 2] }), loadPanel(lang)).teams.map((x) => x.name)
+  assert.deepEqual(names('de'), ['TÜRKIS', 'ORANGE'])
+  assert.deepEqual(names('en'), ['TURQUOISE', 'ORANGE'])
+  assert.deepEqual(names('es'), ['TURQUESA', 'NARANJA'])
+  assert.deepEqual(names('it'), ['TURCHESE', 'ARANCIONE'])
+  assert.deepEqual(names('fr'), ['TURQUOISE', 'ORANGE'])
   const it = loadPanel('it')
-  assert.deepEqual(plain(it.idleState()).teams.map((x) => x.name), ['SQUADRA 1', 'SQUADRA 2'])
+  assert.deepEqual(plain(it.idleState()).teams.map((x) => x.name), ['VERDE', 'BLU'])
 })
 
 test('the page calls only what the app offers it (@JavascriptInterface in MainActivity)', () => {

@@ -54,7 +54,8 @@ test('the designs put nothing from a message in as HTML', () => {
 test('BlePanel passes on only what it could read itself, from the paired watch', () => {
   const kt = readFileSync(SOURCE, 'utf8')
   const body = kt.slice(kt.indexOf('private fun received'), kt.indexOf('private val manager'))
-  assert.match(body, /catch \(e: Exception\) \{\s*return\s*\}/, 'unreadable text is dropped')
+  assert.match(body, /catch \(e: Exception\) \{\s*return true\s*\}/, 'unreadable text is dropped')
+  assert.match(body, /foreign_watch\)\)\s*return false/, 'another watch gets a write error (#0015)')
   assert.match(body, /onScore\(msg\.toString\(\)\)/, 'the page gets what Android read')
   assert.ok(!/onScore\(text\)/.test(body))
 })

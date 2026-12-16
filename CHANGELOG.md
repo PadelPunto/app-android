@@ -30,7 +30,7 @@ All changes to Padel Punto Panel, newest version first.
   watch is gone for 15 seconds, Panel shows “Watch disconnected” and stops the time.
 - **Five languages:** English, German, Spanish, Italian and French, following the language of the
   device (English for any other language), with the same padel words as the watch. Teams without
-  a name are TEAM 1 and TEAM 2 in the device's language (EQUIPO, SQUADRA, ÉQUIPE).
+  a name are called by their color, as on the watch (GREEN, BLUE, VERDE …).
 - **Any screen:** Fits tablets, phones and TVs, from 4:3 to 20:9.
 - **Your device keeps its name:** While Panel is on screen, the device is called `PPP-…` over
   Bluetooth. As soon as Panel leaves the screen, the device gets its own name back.
