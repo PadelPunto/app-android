@@ -28,9 +28,12 @@ All changes to Padel Punto Panel, newest version first.
   comes back. “Leave” on the watch shows “Paused”; “Continue” on the watch carries on. If the
   watch is gone for 15 seconds, Panel shows “Watch disconnected” and stops the time.
 - **Five languages:** English, German, Spanish, Italian and French, following the language of the
-  device (English for any other language), with the same padel words as the watch.
+  device (English for any other language), with the same padel words as the watch. Teams without
+  a name are TEAM 1 and TEAM 2 in the device's language (EQUIPO, SQUADRA, ÉQUIPE).
 - **Any screen:** Fits tablets, phones and TVs, from 4:3 to 20:9.
 - **Your device keeps its name:** While Panel is on screen, the device is called `PPP-…` over
   Bluetooth. As soon as Panel leaves the screen, the device gets its own name back.
+- **Bluetooth permission:** If it was refused, the start screen says so and offers “Allow”. It
+  asks again, or opens the app's settings once Android no longer asks.
 - **Private:** No internet access, no account, no analytics, no ads. Panel keeps only the pairing
   and the chosen design. Free and open source (GPL-3.0). Runs on Android 8 or newer.

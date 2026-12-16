@@ -1,6 +1,7 @@
 package io.github.fattoni.padelpuntopanel
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.BroadcastReceiver
@@ -10,7 +11,9 @@ import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -30,6 +33,8 @@ class MainActivity : Activity() {
     private val last = linkedMapOf<String, String>()
     // Bluetooth runs only while the app is on screen (onStart … onStop), see onStop.
     private var visible = false
+    // Android has refused the permission once; see askPermission.
+    private var refused = false
 
     // Starts Bluetooth when it is switched on while the app is open, and reports when it is off.
     private val bluetoothState = object : BroadcastReceiver() {
@@ -74,6 +79,10 @@ class MainActivity : Activity() {
             // "Passt" (true) or "Nein" for the check number of a watch that wants to pair.
             @JavascriptInterface
             fun confirmPairing(ok: Boolean) = runOnUiThread { panel.confirmPairing(ok) }
+
+            // "Erlaubnis geben" on the page, shown while the Bluetooth permission is missing.
+            @JavascriptInterface
+            fun askPermission() = runOnUiThread { askBluetoothPermission() }
         }, "Panel")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
@@ -112,32 +121,45 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    // Advertising and connecting are needed; scanning only finds other tablets with the same code
+    // (BlePanel.startPairing), without it Panel still runs. Before Android 12 none is asked for:
+    // granted() is true there, so these names (new in Android 12) are never requested on older ones.
+    @SuppressLint("InlinedApi")
+    private val must = arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
+    @SuppressLint("InlinedApi")
+    private val wanted = must + Manifest.permission.BLUETOOTH_SCAN
+
+    private fun granted(perms: Array<String>) = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+
     private fun startPanel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val needed = arrayOf(
-                Manifest.permission.BLUETOOTH_ADVERTISE,
-                Manifest.permission.BLUETOOTH_CONNECT,
-                // only to find other tablets with the same code (BlePanel.startPairing)
-                Manifest.permission.BLUETOOTH_SCAN,
-            )
-            if (needed.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
-                requestPermissions(needed, 1)
-                // without scanning it still runs (no check for other tablets with the same code)
-                if (needed.take(2).any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) return
-            }
+        if (!granted(wanted)) {
+            requestPermissions(wanted, 1)
+            if (!granted(must)) return
         }
+        run("setPermission", "true")
         panel.start()
     }
 
+    // "Erlaubnis geben" (Panel.askPermission on the page): asks again while Android still shows its question. After "Don't allow"
+    // twice Android answers by itself without asking, so then the app's settings open, where the
+    // permission can be given (Berechtigungen › Geräte in der Nähe); back in Panel, onStart starts it.
+    private fun askBluetoothPermission() {
+        if (granted(must)) return startPanel()
+        if (refused && must.none { shouldShowRequestPermissionRationale(it) }) {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        } else requestPermissions(wanted, 1)
+    }
+
     override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
-        // Scanning is optional; advertising and connecting are needed.
-        val must = setOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
-        val granted = perms.indices.filter { results.getOrNull(it) == PackageManager.PERMISSION_GRANTED }
-            .map { perms[it] }
-        if (results.isNotEmpty() && granted.containsAll(must)) {
-            if (!visible) return
-            panel.start()
+        // An empty result means the question was closed without an answer: nothing changes.
+        if (results.isEmpty()) return
+        if (granted(must)) {
+            run("setPermission", "true")
+            if (visible) panel.start()
         } else {
+            refused = true
+            run("setPermission", "false")
             status(getString(R.string.no_permission))
         }
     }

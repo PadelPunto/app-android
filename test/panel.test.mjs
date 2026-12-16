@@ -83,6 +83,29 @@ test('names and colors: an empty name is TEAM 1 / TEAM 2, a wrong color the defa
   assert.equal(s.teams[1].color, '#6aa8ff')
 })
 
+test('names: the default name is in the language of the tablet, also before the first message', () => {
+  const names = (lang) => state(msg({ n: ['', ''] }), loadPanel(lang)).teams.map((x) => x.name)
+  assert.deepEqual(names('de'), ['TEAM 1', 'TEAM 2'])
+  assert.deepEqual(names('en'), ['TEAM 1', 'TEAM 2'])
+  assert.deepEqual(names('es'), ['EQUIPO 1', 'EQUIPO 2'])
+  assert.deepEqual(names('it'), ['SQUADRA 1', 'SQUADRA 2'])
+  assert.deepEqual(names('fr'), ['ÉQUIPE 1', 'ÉQUIPE 2'])
+  const it = loadPanel('it')
+  assert.deepEqual(plain(it.idleState()).teams.map((x) => x.name), ['SQUADRA 1', 'SQUADRA 2'])
+})
+
+test('the page calls only what the app offers it (@JavascriptInterface in MainActivity)', () => {
+  const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  const app = readFileSync(new URL('../app/src/main/java/io/github/fattoni/padelpuntopanel/MainActivity.kt', import.meta.url), 'utf8')
+  const offered = new Set([...app.matchAll(/@JavascriptInterface\s+fun (\w+)/g)].map((m) => m[1]))
+  const called = new Set([...page.matchAll(/\bPanel\.(\w+)\(/g)].map((m) => m[1]))
+  assert.ok(called.has('askPermission'), 'the page has the permission button')
+  for (const fn of called) assert.ok(offered.has(fn), `Panel.${fn} is missing in MainActivity`)
+  // and the app calls only functions the page has
+  const pageFns = new Set([...page.matchAll(/^function (\w+)/gm)].map((m) => m[1]))
+  for (const m of app.matchAll(/(?:run|call)\("(\w+)"/g)) assert.ok(pageFns.has(m[1]), `${m[1]} is missing on the page`)
+})
+
 test('hints of the watch: deuce, star point count, golden point, tiebreak; unknown keys show nothing', () => {
   const hint = (h, more) => state(msg({ p: ['40', '40'], h, ...more })).hint
   assert.deepEqual(hint({ k: 'deuce' }), ['Einstand', -1])

@@ -34,6 +34,7 @@ const TEXTS = {
     step3: 'Spielen', step3On: '{w} ist verbunden – gleich geht’s los', step3How: 'Der Spielstand erscheint hier groß, Punkt für Punkt',
     home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
     again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein', tag: 'Der Spielstand von der Uhr – groß am Platz',
+    permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben',
   },
   en: {
     deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
@@ -49,6 +50,7 @@ const TEXTS = {
     step3: 'Play', step3On: '{w} is connected – here we go', step3How: 'The score appears here in big, point by point',
     home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
     again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No', tag: 'The score from your watch – big at the court',
+    permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow',
   },
   es: {
     deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -64,6 +66,7 @@ const TEXTS = {
     step3: 'Jugar', step3On: '{w} está conectado – ¡a jugar!', step3How: 'El marcador aparece aquí en grande, punto a punto',
     home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
     again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No', tag: 'El marcador de tu reloj – en grande en la pista',
+    permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso',
   },
   it: {
     deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -79,6 +82,7 @@ const TEXTS = {
     step3: 'Gioca', step3On: '{w} è collegato – si parte', step3How: 'Il punteggio appare qui in grande, punto dopo punto',
     home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
     again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No', tag: 'Il punteggio dal tuo orologio – in grande a bordo campo',
+    permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti',
   },
   fr: {
     deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -94,6 +98,7 @@ const TEXTS = {
     step3: 'Jouer', step3On: '{w} est connectée – c’est parti', step3How: 'Le score s’affiche ici en grand, point après point',
     home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
     again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non', tag: 'Le score de votre montre – en grand au bord du terrain',
+    permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser',
   },
 }
 // The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
@@ -131,6 +136,8 @@ let matchId = null
 let homeTimer = null
 let lostTimer = null
 let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', connected: false }
+// false while Android has not given the Bluetooth permission (MainActivity calls setPermission)
+let permission = true
 
 function timeText(ms) {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -145,10 +152,15 @@ function nowTime() {
   return timeText((endedAt || Date.now()) - startedAt)
 }
 
+// Default name of team i (0 or 1) when the watch sends none: TEAM 1, EQUIPO 1, SQUADRA 1 …
+function teamName(i) {
+  return t('team') + ' ' + (i + 1)
+}
+
 // Before the first message: an empty scoreboard with the default names.
 function idleState() {
   return {
-    teams: [0, 1].map((i) => ({ name: 'TEAM ' + (i + 1), color: COLORS[i] })),
+    teams: [0, 1].map((i) => ({ name: teamName(i), color: COLORS[i] })),
     points: ['0', '0'],
     games: [0, 0],
     sets: [],
@@ -201,7 +213,7 @@ function ballWord(m) {
 
 function toState(m) {
   const teams = [0, 1].map((i) => ({
-    name: (m.n && m.n[i]) || 'TEAM ' + (i + 1),
+    name: (m.n && m.n[i]) || teamName(i),
     color: COLORS[(m.c && m.c[i]) || 0] || COLORS[i],
   }))
   const over = m.p[0] === ''
@@ -304,6 +316,14 @@ function goHome() {
   renderHome()
 }
 
+// Called by the app: whether Android gives the Bluetooth permission. Without it the buttons
+// "Uhr koppeln" become "Erlaubnis geben" (MainActivity.askPermission asks again or opens the
+// app's settings, if Android no longer asks).
+function setPermission(ok) {
+  permission = !!ok
+  renderHome()
+}
+
 function setStatus(text) {
   const el = document.getElementById('ppStatus')
   if (el) el.textContent = text
@@ -362,9 +382,11 @@ function renderPair(p) {
 // The start screen: three steps (pair, start a match, play); the current one is lit, the ones
 // done get a tick. Step 1 has the pair button while no watch is paired.
 function renderHome() {
-  const step = !panel.watch ? 1 : !panel.connected ? 2 : 3
+  const step = !permission || !panel.watch ? 1 : !panel.connected ? 2 : 3
   const texts = {
-    1: [t('step1'), !panel.watch ? t('step1How') : t('step1Done', { w: panel.watch })],
+    1: !permission
+      ? [t('permTitle'), t('permHow')]
+      : [t('step1'), !panel.watch ? t('step1How') : t('step1Done', { w: panel.watch })],
     2: [t('step2'), t('step2How')],
     3: [t('step3'), step === 3 ? t('step3On', { w: panel.watch }) : t('step3How')],
   }
@@ -374,8 +396,13 @@ function renderHome() {
     el.querySelector('b').textContent = texts[n][0]
     el.querySelector('span').textContent = texts[n][1]
   }
-  document.getElementById('ppHomePair').style.display = panel.watch ? 'none' : ''
+  const pairBtn = document.getElementById('ppHomePair')
+  pairBtn.style.display = permission && panel.watch ? 'none' : ''
+  pairBtn.textContent = t(permission ? 'pair' : 'permAsk')
+  document.getElementById('ppPairBtn').textContent = t(permission ? 'pair' : 'permAsk')
   document.getElementById('ppHomeCode').textContent = panel.code ? 'PPP-' + panel.code : ''
+  // also before the app reports (e.g. without the Bluetooth permission): no watch, nothing to unpair
+  document.getElementById('ppForget').style.display = panel.watch ? '' : 'none'
 }
 
 // ---- drawing ----
@@ -452,6 +479,7 @@ const CSS = `
   #ppHome .tag { font: 600 calc(3.6 * var(--u)) Barlow; letter-spacing: .06em; color: var(--muted); margin-top: calc(2 * var(--u)); }
   #ppHomeCode { margin-top: calc(5 * var(--u)); font: 700 calc(3 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted);
     background: rgba(255,255,255,.05); border-radius: 99px; padding: calc(1 * var(--u)) 2vw; }
+  #ppHomeCode:empty { display: none; }
   #ppHome .steps { display: flex; flex-direction: column; gap: calc(2.4 * var(--u)); }
   .step { display: grid; grid-template-columns: calc(9 * var(--u)) 1fr; align-items: center; column-gap: 2vw; padding: calc(2.6 * var(--u)) 2vw;
     border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.04); border: calc(.25 * var(--u)) solid rgba(255,255,255,.06);
@@ -537,7 +565,9 @@ function controls() {
   const pair = (e) => {
     e.stopPropagation()
     bar.classList.remove('on')
-    if (window.Panel) Panel.startPairing()
+    if (!window.Panel) return
+    if (permission) Panel.startPairing()
+    else Panel.askPermission()
   }
   document.getElementById('ppPairBtn').addEventListener('click', pair)
   document.getElementById('ppPairAgain').addEventListener('click', pair)
