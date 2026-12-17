@@ -11,7 +11,7 @@ KS="${PANEL_KEYSTORE:-$(grep '^release.keystore=' local.properties 2>/dev/null |
 KS="${KS/#\~/$HOME}"
 [ -f "$KS" ] || { echo "Release key not found: $KS" >&2; exit 1; }
 SDK=$(grep '^sdk.dir=' local.properties | cut -d= -f2)
-BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+BT=$(find "$SDK/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
 VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
 ./gradlew -q assembleRelease
 mkdir -p dist
