@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://padelpunto.github.io"><b>Website</b></a> ·
   <a href="#-install">Install</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-two-designs">Designs</a> ·
@@ -129,6 +130,8 @@ The tablet's texts follow its language: English, German, Spanish, Italian or Fre
 3. Start Padel Punto Panel, allow Bluetooth (“Nearby devices”) and tap “Pair watch”.
 
 Updates install over the old version and keep the pairing.
+
+Step by step with pictures: **[Set up Panel](https://padelpunto.github.io/help/panel.html)** on the website.
 
 ## 🛠 Build
 
