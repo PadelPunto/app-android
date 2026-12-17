@@ -7,9 +7,10 @@
 @font-face { font-family: Ubuntu; font-weight: 700; src: url(fonts/Ubuntu-Bold.ttf); }
 
 :root {
-  /* 1vh on the 5:3 tablet and wider screens; narrower screens (4:3) scale everything down to fit
-     the width. All sizes are given in this unit. */
-  --u: min(1vh, 0.6vw);
+  /* 1vh on the 5:3 tablet and wider screens; narrower screens (4:3, below) scale everything down
+     to fit the width. All sizes are given in this unit. The WebView of Android 8 and 9, if never
+     updated, knows neither min() nor inset nor gap in flex boxes, so the designs do without. */
+  --u: 1vh;
   --lime: #d4f53c;
   --ink: #0b0d0f;
   --card: #15181b;
@@ -18,6 +19,9 @@
   --white: #f2f4f5;
   --t0: #5ee08a;
   --t1: #6aa8ff;
+}
+@media (max-aspect-ratio: 5/3) {
+  :root { --u: .6vw; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--white);

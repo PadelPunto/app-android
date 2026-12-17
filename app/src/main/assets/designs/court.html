@@ -13,13 +13,13 @@
     overflow: hidden; box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.6); }
   .side { position: relative; display: grid; grid-template-rows: calc(23 * var(--u)) 1fr calc(16 * var(--u)); justify-items: center;
     color: var(--ink); transition: filter .4s; }
-  .side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .side svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
   .name { align-self: end; z-index: 1; font: 800 calc(6.4 * var(--u)) Barlow; letter-spacing: .14em; }
   .points { align-self: center; z-index: 1; font: 900 calc(50 * var(--u))/0.8 Barlow; letter-spacing: -.02em; padding-top: calc(3 * var(--u)); }
-  .serve { align-self: start; z-index: 1; display: flex; align-items: center; gap: 1vw; font: 800 calc(3.6 * var(--u)) Barlow;
+  .serve { align-self: start; z-index: 1; display: flex; align-items: center; font: 800 calc(3.6 * var(--u)) Barlow;
     letter-spacing: .3em; visibility: hidden; }
   .side.serving .serve { visibility: visible; }
-  .serve i { width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: var(--lime);
+  .serve i { margin-right: 1vw; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: var(--lime);
     box-shadow: 0 0 0 calc(.5 * var(--u)) var(--ink); animation: hop 1s cubic-bezier(.3,0,.7,1) infinite; }
   @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(calc(-2 * var(--u))); } }
   .side.flash { animation: flash 1.2s ease-out 2; }
@@ -28,7 +28,7 @@
   .net { position: relative; background: var(--ink); display: grid; grid-template-rows: calc(18 * var(--u)) 1fr calc(16 * var(--u));
     justify-items: center; }
   .net::before, .net::after { content: ''; position: absolute; top: 0; bottom: 0; width: .5vw;
-    background: repeating-linear-gradient(var(--white) 0 calc(1.2 * var(--u)), transparent calc(1.2 * var(--u)) calc(2.4 * var(--u))); opacity: .5; }
+    background: repeating-linear-gradient(var(--white) 0, var(--white) calc(1.2 * var(--u)), transparent calc(1.2 * var(--u)), transparent calc(2.4 * var(--u))); opacity: .5; }
   .net::before { left: 0; } .net::after { right: 0; }
   .net .top { align-self: end; text-align: center; }
   .net img { width: 8.5vw; display: block; margin: 0 auto calc(1 * var(--u)); }

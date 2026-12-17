@@ -210,3 +210,32 @@ test('change of ends, end, leave and the won match', () => {
   assert.equal(draw.winWord, 'UNENTSCHIEDEN')
   assert.deepEqual(draw.hint, ['Unentschieden', -1])
 })
+
+test('designs: nothing the WebView of Android 8 and 9 does not know (#0017)', () => {
+  for (const file of readdirSync(DESIGNS).filter((f) => /\.(js|html|css)$/.test(f))) {
+    const src = readFileSync(new URL(file, DESIGNS), 'utf8').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '')
+    for (const [what, re] of [
+      ['inset', /\binset:/],
+      ['min(), max() or clamp() in CSS', /:\s*(min|max|clamp)\(/],
+      ['gap (grid-gap in a grid, margins in a flex box)', /(?<!grid-)(?<!column-)\bgap:|(?<!grid-)column-gap:/],
+      ['a color stop with two positions', /var\(--[a-z]+\) 0 calc/],
+      ['?. or ??', /\?\.[a-z(\[]|\?\?/],
+    ])
+      assert.ok(!re.test(src), `${file}: ${what}`)
+  }
+})
+
+test('a newer message format asks for an update of Panel, the known one does not (#0017)', () => {
+  const src = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  assert.match(src, /getElementById\('ppUpdate'\)\.textContent = m\.v > PROTOCOL \? t\('update'\) : ''/)
+  assert.match(src, /const PROTOCOL = 1\n/)
+})
+
+test('Android asks for the scan permission only when pairing (#0017)', () => {
+  const kt = readFileSync(
+    new URL('../app/src/main/java/io/github/fattoni/padelpuntopanel/MainActivity.kt', import.meta.url), 'utf8')
+  const must = /val must = arrayOf\(([^)]*)\)/.exec(kt)[1]
+  assert.ok(must.includes('BLUETOOTH_ADVERTISE') && must.includes('BLUETOOTH_CONNECT') && !must.includes('SCAN'))
+  assert.deepEqual([...kt.matchAll(/requestPermissions\((\w+), (\w+)\)/g)].map((m) => m[1] + ' ' + m[2]),
+    ['must ASK_START', 'scan ASK_PAIR', 'must ASK_START'])
+})

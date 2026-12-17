@@ -66,7 +66,7 @@ class MainActivity : Activity() {
         // "Uhr koppeln" on the page opens the pairing window (BlePanel.startPairing).
         web.addJavascriptInterface(object {
             @JavascriptInterface
-            fun startPairing() = runOnUiThread { panel.startPairing() }
+            fun startPairing() = runOnUiThread { pairWatch() }
 
             // "Abbrechen" in the pairing window (BlePanel.cancelPairing).
             @JavascriptInterface
@@ -121,24 +121,33 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    // Advertising and connecting are needed; scanning only finds other tablets with the same code
-    // (BlePanel.startPairing), without it Panel still runs. Before Android 12 none is asked for:
+    // Advertising and connecting are needed and asked for at the start. Scanning only finds other
+    // tablets with the same code (BlePanel.startPairing), so it is asked for when pairing; without it
+    // Panel still runs and pairs. Before Android 12 none is asked for:
     // granted() is true there, so these names (new in Android 12) are never requested on older ones.
     @SuppressLint("InlinedApi")
     private val must = arrayOf(Manifest.permission.BLUETOOTH_ADVERTISE, Manifest.permission.BLUETOOTH_CONNECT)
     @SuppressLint("InlinedApi")
-    private val wanted = must + Manifest.permission.BLUETOOTH_SCAN
+    private val scan = arrayOf(Manifest.permission.BLUETOOTH_SCAN)
+
+    private companion object {
+        const val ASK_START = 1
+        const val ASK_PAIR = 2
+    }
 
     private fun granted(perms: Array<String>) = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
         perms.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
     private fun startPanel() {
-        if (!granted(wanted)) {
-            requestPermissions(wanted, 1)
-            if (!granted(must)) return
-        }
+        if (!granted(must)) return requestPermissions(must, ASK_START)
         run("setPermission", "true")
         panel.start()
+    }
+
+    // "Pair watch" on the page. Android gives the scan permission without a question when the others
+    // are given (same group, "Nearby devices"); the answer comes to onRequestPermissionsResult.
+    private fun pairWatch() {
+        if (granted(scan)) panel.startPairing() else requestPermissions(scan, ASK_PAIR)
     }
 
     // "Allow" (Panel.askPermission on the page): asks again while Android still shows its question. After "Don't allow"
@@ -148,10 +157,12 @@ class MainActivity : Activity() {
         if (granted(must)) return startPanel()
         if (refused && must.none { shouldShowRequestPermissionRationale(it) }) {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
-        } else requestPermissions(wanted, 1)
+        } else requestPermissions(must, ASK_START)
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
+        // With or without the scan permission: pairing goes on.
+        if (code == ASK_PAIR) return panel.startPairing()
         // An empty result means the question was closed without an answer: nothing changes.
         if (results.isEmpty()) return
         if (granted(must)) {

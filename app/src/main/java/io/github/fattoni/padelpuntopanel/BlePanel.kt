@@ -346,18 +346,22 @@ class BlePanel(
         }
 
         override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) {
-            when (newState) {
-                BluetoothProfile.STATE_CONNECTED -> {
-                    connected.add(device.address)
-                    onStatus(s(R.string.connecting))
+            // pending belongs to the Bluetooth thread, connected (read by report) to the main thread
+            if (newState == BluetoothProfile.STATE_DISCONNECTED) pending.remove(device.address)
+            main.post {
+                if (server == null) return@post // stopped meanwhile
+                when (newState) {
+                    BluetoothProfile.STATE_CONNECTED -> {
+                        connected.add(device.address)
+                        onStatus(s(R.string.connecting))
+                    }
+                    BluetoothProfile.STATE_DISCONNECTED -> {
+                        connected.remove(device.address)
+                        onStatus(s(R.string.disconnected))
+                    }
                 }
-                BluetoothProfile.STATE_DISCONNECTED -> {
-                    connected.remove(device.address)
-                    pending.remove(device.address)
-                    onStatus(s(R.string.disconnected))
-                }
+                report()
             }
-            report()
         }
 
         override fun onCharacteristicWriteRequest(
@@ -419,6 +423,9 @@ class BlePanel(
         adapter.name?.let { if (!TABLET.matches(it)) prefs.edit().putString("deviceName", it).apply() }
         if (adapter.name != name()) adapter.name = name()
         report()
+        // Nothing is notified so far (the tablet answers the watch in its name). NOTIFY and its
+        // descriptor stay all the same: without them the GATT layout would differ from 1.0.0, and a
+        // watch may remember the layout it knows.
         val score = BluetoothGattCharacteristic(
             SCORE,
             BluetoothGattCharacteristic.PROPERTY_WRITE or

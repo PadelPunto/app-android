@@ -43,7 +43,7 @@ const TEXTS = {
     step3: 'Spielen', step3On: '{w} ist verbunden – gleich geht’s los', step3How: 'Der Spielstand erscheint hier groß, Punkt für Punkt',
     home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
     again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein', tag: 'Der Spielstand von der Uhr – groß am Platz',
-    permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben',
+    permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben', update: 'Panel bitte aktualisieren',
   },
   en: {
     deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
@@ -59,7 +59,7 @@ const TEXTS = {
     step3: 'Play', step3On: '{w} is connected – here we go', step3How: 'The score appears here in big, point by point',
     home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
     again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No', tag: 'The score from your watch – big at the court',
-    permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow',
+    permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow', update: 'Please update Panel',
   },
   es: {
     deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -75,7 +75,7 @@ const TEXTS = {
     step3: 'Jugar', step3On: '{w} está conectado – ¡a jugar!', step3How: 'El marcador aparece aquí en grande, punto a punto',
     home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
     again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No', tag: 'El marcador de tu reloj – en grande en la pista',
-    permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso',
+    permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso', update: 'Actualiza Panel',
   },
   it: {
     deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -91,7 +91,7 @@ const TEXTS = {
     step3: 'Gioca', step3On: '{w} è collegato – si parte', step3How: 'Il punteggio appare qui in grande, punto dopo punto',
     home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
     again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No', tag: 'Il punteggio dal tuo orologio – in grande a bordo campo',
-    permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti',
+    permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti', update: 'Aggiorna Panel',
   },
   fr: {
     deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -107,7 +107,7 @@ const TEXTS = {
     step3: 'Jouer', step3On: '{w} est connectée – c’est parti', step3How: 'Le score s’affiche ici en grand, point après point',
     home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
     again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non', tag: 'Le score de votre montre – en grand au bord du terrain',
-    permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser',
+    permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser', update: 'Mettez Panel à jour',
   },
 }
 // The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
@@ -130,6 +130,8 @@ function translate(root) {
 // The hints the watch sends as keys (field h), and the word for what was just won (field e).
 const HINTS = ['deuce', 'deuceN', 'golden', 'star', 'tb', 'mtb']
 const WIN_WORD = { game: 'winGame', set: 'winSet', match: 'winMatch' }
+// The version of the score message (field v) this page knows; the watch may be newer.
+const PROTOCOL = 1
 const CONTROLS_MS = 8000
 // After the match the result stays this long, then the start screen comes back.
 const HOME_AFTER_MS = 3 * 60 * 1000
@@ -314,6 +316,8 @@ function setScore(text) {
   endedAt = over ? Date.now() : null
   clearTimeout(lostTimer)
   lostTimer = null
+  // A newer format is shown as far as possible, with a word that Panel needs an update.
+  document.getElementById('ppUpdate').textContent = m.v > PROTOCOL ? t('update') : ''
   const s = toState(m)
   s.time = nowTime()
   draw(s)
@@ -458,12 +462,16 @@ function replay(el, cls) {
 // ---- controls ----
 
 const CSS = `
-  #ppCorner { position: fixed; left: 1.4vw; bottom: calc(1.2 * var(--u)); z-index: 8; display: flex; align-items: center; gap: .8vw;
+  #ppCorner { position: fixed; left: 1.4vw; bottom: calc(1.2 * var(--u)); z-index: 8; display: flex; align-items: center;
     font: 600 calc(2.4 * var(--u)) Barlow; letter-spacing: .2em; color: var(--muted); opacity: .6; }
+  #ppCorner > * + * { margin-left: .8vw; }
+  #ppUpdate { color: var(--lime); }
+  #ppUpdate:empty { display: none; }
   #ppDot { width: calc(1.2 * var(--u)); height: calc(1.2 * var(--u)); border-radius: 50%; background: var(--muted); }
   #ppDot.on { background: var(--lime); }
-  #ppBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; align-items: center; gap: 2vw;
+  #ppBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; align-items: center;
     padding: calc(2 * var(--u)) 2.5vw; background: rgba(11, 13, 15, .94); transform: translateY(110%); transition: transform .3s; }
+  #ppBar button { margin-left: 2vw; }
   #ppBar.on { transform: none; }
   #ppBar .info { flex: 1; font: 600 calc(3 * var(--u)) Barlow; letter-spacing: .08em; color: var(--muted); }
   #ppBar .info b { color: var(--white); font-weight: 800; margin-right: 1.5vw; }
@@ -471,21 +479,24 @@ const CSS = `
     padding: calc(1.4 * var(--u)) 2.6vw; background: var(--tile); color: var(--white); }
   #ppBar button.warn { background: #e5484d; color: var(--white); }
   #ppBar button.main, #ppPair button.main { background: var(--lime); color: var(--ink); }
-  #ppPair { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
-    justify-content: center; gap: calc(3 * var(--u)); background: rgba(11, 13, 15, .97); text-align: center; }
+  #ppPair { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
+    justify-content: center; background: rgba(11, 13, 15, .97); text-align: center; }
+  #ppPair > * + * { margin-top: calc(3 * var(--u)); }
+  #ppPair button + button { margin-left: 3vw; }
+  #ppPair.wait #ppPairCancel { margin-left: 0; }
   #ppPair.on { display: flex; }
   #ppPair .label2 { font: 600 calc(4 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted); }
   #ppPairCode { font: 900 calc(24 * var(--u))/1 Barlow; color: var(--lime); letter-spacing: .04em; }
   #ppPair .how { font: 600 calc(4.4 * var(--u)) Barlow; }
   #ppPairLeft { font: 600 calc(3.6 * var(--u)) Barlow; color: var(--muted); }
-  #ppPair .answer { display: none; gap: 3vw; }
+  #ppPair .answer { display: none; }
   #ppPair.ask .answer { display: flex; }
-  #ppPair .again { display: flex; gap: 3vw; }
+  #ppPair .again { display: flex; }
   #ppPair.ask .again, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
   #ppPair .answer button { min-width: 22vw; }
 
-  #ppHome { position: fixed; inset: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
-    align-items: center; gap: 5vw; padding: 0 6vw;
+  #ppHome { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
+    align-items: center; grid-gap: 5vw; padding: 0 6vw;
     background:
       radial-gradient(ellipse 60% 70% at 100% 0%, #1b2a3f 0%, transparent 60%),
       radial-gradient(ellipse 55% 60% at 0% 100%, #24300f 0%, transparent 65%),
@@ -500,8 +511,9 @@ const CSS = `
   #ppHomeCode { margin-top: calc(5 * var(--u)); font: 700 calc(3 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted);
     background: rgba(255,255,255,.05); border-radius: 99px; padding: calc(1 * var(--u)) 2vw; }
   #ppHomeCode:empty { display: none; }
-  #ppHome .steps { display: flex; flex-direction: column; gap: calc(2.4 * var(--u)); }
-  .step { display: grid; grid-template-columns: calc(9 * var(--u)) 1fr; align-items: center; column-gap: 2vw; padding: calc(2.6 * var(--u)) 2vw;
+  #ppHome .steps { display: flex; flex-direction: column; }
+  #ppHome .step ~ .step { margin-top: calc(2.4 * var(--u)); }
+  .step { display: grid; grid-template-columns: calc(9 * var(--u)) 1fr; align-items: center; grid-column-gap: 2vw; padding: calc(2.6 * var(--u)) 2vw;
     border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.04); border: calc(.25 * var(--u)) solid rgba(255,255,255,.06);
     opacity: .45; transition: .4s; }
   .step em { grid-row: span 2; width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; display: grid; place-items: center;
@@ -515,7 +527,7 @@ const CSS = `
     box-shadow: 0 0 calc(6 * var(--u)) rgba(212,245,60,.12); }
   .step.now em { background: var(--lime); color: var(--ink); animation: ppPulse 2s ease-in-out infinite; }
   @keyframes ppPulse { 50% { box-shadow: 0 0 0 calc(1.4 * var(--u)) rgba(212,245,60,.18); } }
-  #ppHomePair { align-self: flex-start; margin: calc(-0.6 * var(--u)) 0 0 calc(11 * var(--u)); font: 800 calc(4 * var(--u)) Barlow; letter-spacing: .06em;
+  #ppHomePair { align-self: flex-start; margin: calc(1.8 * var(--u)) 0 0 calc(11 * var(--u)); font: 800 calc(4 * var(--u)) Barlow; letter-spacing: .06em;
     border: 0; border-radius: 99px; padding: calc(1.6 * var(--u)) 3.4vw; background: var(--lime); color: var(--ink);
     box-shadow: 0 0 calc(5 * var(--u)) rgba(212,245,60,.35); }
 `
@@ -528,7 +540,7 @@ function controls() {
   const next = DESIGNS[(DESIGNS.findIndex((d) => d.file === here) + 1) % DESIGNS.length]
   const wrap = document.createElement('div')
   wrap.innerHTML = `
-    <div id="ppCorner"><span id="ppDot"></span><span id="ppCode"></span></div>
+    <div id="ppCorner"><span id="ppDot"></span><span id="ppCode"></span><span id="ppUpdate"></span></div>
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppHomeBtn">${t('home')}</button>
