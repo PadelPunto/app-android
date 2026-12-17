@@ -1,7 +1,8 @@
 # Draws the pictures for the GitHub README: the banner (also the repo's social preview) with the
 # tablet and the Padel Punto watch in front of it, and each tablet screen in a tablet frame.
 # The bare screens in docs/images/screenshots are real screenshots of the Galaxy Tab A7
-# (adb exec-out screencap -p), 2000×1200. The logo, the court lines, the fonts and the watch
+# (adb exec-out screencap -p), 2000×1200; banner.png is the same page (arena.html?lang=en) taken in
+# Chromium at that size, text 10 % larger as on that tablet. The logo, the court lines, the fonts and the watch
 # picture come from the Padel Punto repository next to this one (../Uhr), so
 # both READMEs look alike.
 # Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/tablet/*.png)
@@ -90,7 +91,7 @@ def banner():
     w = Image.open(WATCH).convert('RGBA')
     w = w.resize((round(w.width * 0.47), round(w.height * 0.47)), Image.LANCZOS)
     place(img, w, 640, 336, angle=7)
-    signal(img, 862, 368)
+    signal(img, 876, 368)
     return img.convert('RGB')
 
 
