@@ -6,16 +6,20 @@
 # picture come from the Padel Punto repository next to this one (../Uhr), so
 # both READMEs look alike.
 # Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/tablet/*.png)
-import math
+#
+# (editor check: Pillow has no exact types, and some imports come from the repos next to this one)
+# pyright: standard, reportArgumentType=false, reportAttributeAccessIssue=false, reportMissingImports=false, reportCallIssue=false, reportIndexIssue=false, reportOperatorIssue=false
+
 import os
 import sys
+
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PP = os.path.normpath(os.path.join(ROOT, '..', 'Uhr'))
 sys.path.insert(0, os.path.join(PP, 'tools'))
-from logo import logo  # noqa: E402
-from readme_art import font, court, place, BG, MUTED, BALL, WHITE  # noqa: E402
+from logo import logo
+from readme_art import BALL, BG, MUTED, WHITE, court, font, place
 
 IMAGES = os.path.join(ROOT, 'docs', 'images')
 SHOTS = os.path.join(IMAGES, 'screenshots')

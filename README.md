@@ -148,7 +148,7 @@ simulated watch and compare what this page shows with the watch's scoring
 (`test/app/tablet.test.mjs` there).
 
 | Where | What |
-|---|---|
+| --- | --- |
 | `app/src/main/java/…/BlePanel.kt` | Bluetooth LE: advertising, pairing, receiving the score |
 | `app/src/main/java/…/MainActivity.kt` | Full-screen WebView, passes messages to the page |
 | `app/src/main/assets/designs/` | The designs in HTML/CSS (`panel.js` shared); open with `?demo` in a browser to see them play |
