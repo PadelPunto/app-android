@@ -2,7 +2,7 @@
 
 All changes to Padel Punto Panel, newest version first.
 
-## 1.0.0 · not released yet
+## 1.0.0 · 2026-12-17
 
 > The first version: the score from Padel Punto on your Amazfit watch, live and big on an Android
 > tablet or phone at the court. Needs Padel Punto 2.0.0 or newer on the watch.

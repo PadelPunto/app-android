@@ -67,7 +67,7 @@ Pick the one you like on the tablet: tap the screen, then “Design”. The tabl
       <p>A TV-style scoreboard: sets, games and points in rows, live chip, set and time at the top.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/court.png" alt="Court design: 40:15, game ball, 4:3 in games">
+      <img src="docs/images/tablet/court.png" alt="Court design: 40:15, game point, 4:3 in games">
       <h4>Court</h4>
       <p>Two halves of a court in the team colors, huge points, the games in the middle.</p>
     </td>
@@ -77,7 +77,7 @@ Pick the one you like on the tablet: tap the screen, then “Design”. The tabl
 Team names and colors come from the options of Padel Punto on the watch (names up to 8
 characters); a team without a name is called by its color, as on the watch (GREEN, BLUE …).
 
-Both show what matters at the moment: <b>game, set and match ball</b>, <b>deuce</b>, <b>Golden Point</b>,
+Both show what matters at the moment: <b>game, set and match point</b>, <b>deuce</b>, <b>Golden Point</b>,
 <b>Star Point</b>, <b>tiebreak</b>, <b>change of ends</b>, and the winner when it is over. A
 few minutes after the match the start screen comes back by itself.
 
