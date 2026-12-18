@@ -2,7 +2,7 @@
     <string name="code_taken">Code déjà pris, nouveau code : %1$s</string>
     <string name="no_watch">Aucune montre associée pour l’instant</string>
     <string name="waiting_for">En attente de %1$s</string>
-    <string name="pairing_how">Association : sur la montre dans Padel Punto, Options › « Associer le panel », puis « Associer »</string>
+    <string name="pairing_how">Association : sur la montre, le bouton Panel à côté du logo, puis « Associer »</string>
     <string name="not_paired">Non associée – associez à nouveau sur la montre</string>
     <string name="paired">%1$s associée ✓</string>
     <string name="pair_first">Une montre veut s’associer : touchez d’abord « Associer la montre » sur la tablette</string>

@@ -2,7 +2,7 @@
     <string name="code_taken">Code war schon vergeben, neuer Code: %1$s</string>
     <string name="no_watch">Noch keine Uhr gekoppelt</string>
     <string name="waiting_for">Wartet auf %1$s</string>
-    <string name="pairing_how">Koppeln: auf der Uhr in Padel Punto Optionen › „Panel koppeln“, dann „Koppeln“</string>
+    <string name="pairing_how">Koppeln: auf der Uhr den Panel-Knopf neben dem Logo, dann „Koppeln“</string>
     <string name="not_paired">Nicht gekoppelt – auf der Uhr noch einmal koppeln</string>
     <string name="paired">%1$s gekoppelt ✓</string>
     <string name="pair_first">Uhr will koppeln: erst am Tablet „Uhr koppeln“ tippen</string>

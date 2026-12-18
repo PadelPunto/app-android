@@ -2,6 +2,16 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## 1.0.2 · (date of Padel Punto 2.0.1)
+
+> Pairing points to the new Panel button on the watch.
+
+### 🔧 Changed
+
+- **Where to pair on the watch:** Padel Punto 2.0.1 has a round Panel button right of the logo on
+  its start screen instead of “Pair panel” in the options. Panel now names that button, and the
+  options for older watch versions.
+
 ## 1.0.1 · 2026-12-18
 
 > Panel now works on older tablets with Android 8 and 9, and asks for less.

@@ -52,12 +52,21 @@ test('texts: every key used by the page and the designs exists', () => {
   for (const key of used) assert.ok(de.TEXTS.de[key], `no text for ${key}`)
 })
 
-test('texts: the pairing hint names the same watch button as the start page', () => {
-  // The button on the watch (Options › "Panel koppeln") is quoted in step1How; the hint in the
-  // pairing window must name it too, not the ball of the logo of earlier versions.
+// The Panel button right of the logo on the watch's start screen (Padel Punto 2.0.1), in the words
+// of each language.
+const WATCH_BUTTON = {
+  de: 'Panel-Knopf neben dem Logo',
+  en: 'Panel button next to the logo',
+  es: 'botón Panel junto al logo',
+  it: 'pulsante Panel accanto al logo',
+  fr: 'bouton Panel à côté du logo',
+}
+
+test('texts: the start page and the pairing hint name the same watch button', () => {
+  // The hint in the pairing window also names the options of older watch versions (2.0.0).
   for (const [lang, x] of Object.entries(de.TEXTS)) {
-    const button = x.step1How.split('›').pop().trim()
-    assert.ok(x.pairHow.includes(button), `${lang}: pairHow names ${button}`)
+    assert.ok(x.step1How.includes(WATCH_BUTTON[lang]), `${lang}: step1How names ${WATCH_BUTTON[lang]}`)
+    assert.ok(x.pairHow.includes(WATCH_BUTTON[lang]), `${lang}: pairHow names ${WATCH_BUTTON[lang]}`)
   }
 })
 
@@ -85,8 +94,7 @@ test('android texts: every language has every message, with the same placeholder
 test('android texts: the messages name the buttons of the page and of the watch', () => {
   for (const [lang, x] of Object.entries(de.TEXTS)) {
     const a = androidTexts(lang)
-    const button = x.step1How.split('›').pop().trim()
-    assert.ok(a.pairing_how.includes(button), `${lang}: pairing_how names ${button}`)
+    assert.ok(a.pairing_how.includes(WATCH_BUTTON[lang]), `${lang}: pairing_how names ${WATCH_BUTTON[lang]}`)
     assert.ok(a.pair_first.includes(x.pair), `${lang}: pair_first names „${x.pair}“`)
     assert.ok(a.confirm_number.includes(x.yes), `${lang}: confirm_number names „${x.yes}“`)
   }

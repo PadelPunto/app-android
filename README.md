@@ -94,7 +94,7 @@ few minutes after the match the start screen comes back by itself.
     <td width="50%" valign="top">
       <img src="docs/images/tablet/check.png" alt="Pairing: the tablet asks whether the watch shows 27">
       <h4>Same number? Paired.</h4>
-      <p>Tap “Pair watch” on the tablet, then on the watch Options › “Pair panel” and “Pair”. Both show the same number – tap “Yes” and you're done.</p>
+      <p>Tap “Pair watch” on the tablet, then on the watch the Panel button next to the logo (Padel Punto 2.0.0: Options › “Pair panel”) and “Pair”. Both show the same number – tap “Yes” and you're done.</p>
     </td>
   </tr>
 </table>

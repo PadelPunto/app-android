@@ -2,7 +2,7 @@
     <string name="code_taken">El código ya estaba en uso, código nuevo: %1$s</string>
     <string name="no_watch">Aún no hay ningún reloj vinculado</string>
     <string name="waiting_for">Esperando a %1$s</string>
-    <string name="pairing_how">Vincular: en el reloj, en Padel Punto, Opciones › «Vincular panel» y luego «Vincular»</string>
+    <string name="pairing_how">Vincular: en el reloj, el botón Panel junto al logo y luego «Vincular»</string>
     <string name="not_paired">No vinculado – vincula de nuevo en el reloj</string>
     <string name="paired">%1$s vinculado ✓</string>
     <string name="pair_first">Un reloj quiere vincularse: toca primero «Vincular reloj» en la tablet</string>
