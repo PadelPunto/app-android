@@ -16,8 +16,8 @@ All changes to Padel Punto Panel, newest version first.
 
 ### 🔧 Changed
 
-- **Fewer questions:** At the start Panel only asks to be visible and to connect. It asks to look
-  for nearby devices only when you tap “Pair watch”, and pairing works without it too.
+- **Fewer permissions:** At the start Panel only takes what it needs to be found and to connect.
+  It looks for nearby devices only when you tap “Pair watch”, and pairing works without it too.
 - **Update hint:** If a newer watch app sends a newer message format, Panel says “Please update
   Panel” in the corner and keeps showing the score as well as it can.
 - **Your pairing stays on this device:** It is no longer part of Android's backup or of a move to
