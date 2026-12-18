@@ -2,6 +2,27 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## 1.0.1 · 2026-12-18
+
+> Panel now works on older tablets with Android 8 and 9, and asks for less.
+
+### 🐛 Fixed
+
+- **Older tablets:** On Android 8 and 9 with a web view that was never updated, the scoreboard
+  fell apart (tiny text, a bare table instead of the board). Both designs and the start screen
+  now look as they should there too.
+- **Over-long messages:** A message longer than the Bluetooth protocol allows (512 bytes) is
+  dropped instead of being put together.
+
+### 🔧 Changed
+
+- **Fewer questions:** At the start Panel only asks to be visible and to connect. It asks to look
+  for nearby devices only when you tap “Pair watch”, and pairing works without it too.
+- **Update hint:** If a newer watch app sends a newer message format, Panel says “Please update
+  Panel” in the corner and keeps showing the score as well as it can.
+- **Your pairing stays on this device:** It is no longer part of Android's backup or of a move to
+  a new device. On a new device, pair the watch again.
+
 ## 1.0.0 · 2026-12-17
 
 > The first version: the score from Padel Punto on your Amazfit watch, live and big on an Android
