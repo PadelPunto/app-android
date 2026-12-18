@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Padel Punto Panel</string>
     <!-- The status line in the bar (BlePanel, MainActivity). The words on the scoreboard are in
          assets/designs/panel.js (TEXTS); both follow the language of the device. -->
@@ -17,7 +17,7 @@
     <string name="service_failed">Service not created (error %1$d)</string>
     <string name="connecting">Watch is connecting …</string>
     <string name="disconnected">Disconnected, waiting for the watch</string>
-    <string name="mtu">Connected to %1$s · packets up to %2$d bytes</string>
+    <string name="mtu" tools:ignore="PluralsCandidate">Connected to %1$s · packets up to %2$d bytes</string>
     <string name="bluetooth_off">Bluetooth is off – please switch it on</string>
     <string name="no_advertise">This device cannot offer itself as a Bluetooth device</string>
     <string name="starting">Starting …</string>

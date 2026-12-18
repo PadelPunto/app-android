@@ -59,6 +59,8 @@ class BlePanel(
         private val TABLET = Regex("PPP-(\\d{4})(\\+|=\\d\\d)?")
         // How long the name carries the answer to "Passt" (the watch waits up to 62 s).
         private const val ANSWER_MS = 30_000L
+        // One message is at most 512 bytes (PROTOCOL.md, the largest GATT value); a longer one is dropped.
+        private const val MAX_MESSAGE = 512
     }
 
     // The status texts, in the language of the device (res/values*/strings.xml).
@@ -369,6 +371,13 @@ class BlePanel(
             preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray,
         ) {
             if (preparedWrite) {
+                if (offset < 0 || offset + value.size > MAX_MESSAGE) {
+                    pending.remove(device.address)
+                    if (responseNeeded) {
+                        server?.sendResponse(device, requestId, BluetoothGatt.GATT_INVALID_ATTRIBUTE_LENGTH, offset, null)
+                    }
+                    return
+                }
                 val buf = pending[device.address] ?: ByteArray(0)
                 val joined = buf.copyOf(maxOf(buf.size, offset + value.size))
                 value.copyInto(joined, offset)

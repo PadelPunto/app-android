@@ -160,3 +160,8 @@ simulated watch and compare what this page shows with the watch's scoring
 ## 📄 License
 
 [GPL-3.0](LICENSE), like Padel Punto. Free to use, change and share – changes stay open source too.
+
+The fonts in `app/src/main/assets/designs/fonts/` keep their own licences, which ship with the app:
+[Barlow Condensed](app/src/main/assets/designs/fonts/OFL-BarlowCondensed.txt) and
+[Bebas Neue](app/src/main/assets/designs/fonts/OFL-BebasNeue.txt) under the SIL Open Font License,
+[Ubuntu](app/src/main/assets/designs/fonts/UFL.txt) under the Ubuntu Font Licence.
