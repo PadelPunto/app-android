@@ -115,9 +115,7 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](https://g
 - An **Android tablet** (Android 8 or newer, with an up-to-date Android System WebView) that can
   act as a Bluetooth LE device. Tested on a
   Samsung Galaxy Tab A7 (SM-T500).
-- An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer**.
-  If the Zepp App Store still offers an older version, install 2.0 from the
-  [watch-zepp releases](https://github.com/PadelPunto/watch-zepp/releases/latest).
+- An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer** from the Zepp App Store.
 
 The tablet's texts follow its language: English, German, Spanish, Italian or French, like Padel Punto
 (English for any other language).
