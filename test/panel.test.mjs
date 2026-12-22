@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
+import vm from 'node:vm'
 import { loadPanel, plain } from './load.mjs'
 
 const DESIGNS = new URL('../app/src/main/assets/designs/', import.meta.url)
@@ -246,4 +247,30 @@ test('Android asks for the scan permission only when pairing (#0017)', () => {
   assert.ok(must.includes('BLUETOOTH_ADVERTISE') && must.includes('BLUETOOTH_CONNECT') && !must.includes('SCAN'))
   assert.deepEqual([...kt.matchAll(/requestPermissions\((\w+), (\w+)\)/g)].map((m) => m[1] + ' ' + m[2]),
     ['must ASK_START', 'scan ASK_PAIR', 'must ASK_START'])
+})
+
+test('match clock: goes on after a design change, takes less time from the watch after a break', () => {
+  const p = loadPanel('en')
+  const el = { style: {}, classList: { add() {}, remove() {}, toggle() {} } }
+  p.document.getElementById = () => el
+  p.document.body = el
+  let now = 1e12
+  p.clock = () => now
+  vm.runInContext('Date.now = () => clock()', p)
+  let time = ''
+  p.render = (s) => (time = s.time)
+  const send = (over) => p.setScore(JSON.stringify(msg(over)))
+  const clock = () => vm.runInContext('nowTime()', p)
+  send({ t: 600 })
+  const at600 = time
+  now += 120000
+  const later = clock()
+  assert.notEqual(later, at600)
+  send({ t: 600 }) // the app sends the same message again: the clock goes on
+  assert.equal(time, later)
+  send({ t: 718 }) // 2 s late: no jump back
+  assert.equal(time, later)
+  now += 3600000
+  send({ e: 'sync', t: 720 }) // an hour away, not counted by the watch
+  assert.equal(time, later)
 })

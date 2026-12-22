@@ -12,6 +12,11 @@ All changes to Padel Punto Panel, newest version first.
   its start screen instead of “Pair panel” in the options. Panel now names that button, and the
   options for older watch versions.
 
+### 🐛 Fixed
+
+- **Match time after a break:** When a match is left on the watch and continued later, Panel now
+  takes over the shorter match time of Padel Punto 2.0.1, without the break.
+
 ## 1.0.1 · 2026-12-18
 
 > Panel now works on older tablets with Android 8 and 9, and asks for less.

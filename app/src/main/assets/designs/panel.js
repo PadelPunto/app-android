@@ -138,6 +138,8 @@ const HOME_AFTER_MS = 3 * 60 * 1000
 // The watch reconnects by itself after short drops; only when it stays away this long (app closed
 // on the watch, watch off or out of range) the running match counts as cut off.
 const LOST_MS = 15000
+// A message this much late does not turn the match clock back.
+const LATE_MS = 5000
 const DEMO = /[?&]demo/.test(location.search)
 
 let shown = null // last state drawn
@@ -306,12 +308,15 @@ function setScore(text) {
     shown = null
   }
   // The watch sends the duration; from there the tablet counts on by itself. After a design change
-  // the app sends the last message again, so the start kept for this match wins if earlier.
+  // the app sends the last message again (same text), so the start kept for it wins if earlier; also
+  // if only a few seconds earlier, so the clock does not jump back when a message took longer. A
+  // match left on the watch and resumed later comes with less time (the break does not count).
   startedAt = Date.now() - (m.t || 0) * 1000
   try {
     const kept = JSON.parse(sessionStorage.getItem('start') || 'null')
-    if (kept && kept.id === m.id && kept.at < startedAt) startedAt = kept.at
-    sessionStorage.setItem('start', JSON.stringify({ id: m.id, at: startedAt }))
+    const same = kept && kept.id === m.id && (kept.text === text || startedAt - kept.at < LATE_MS)
+    if (same && kept.at < startedAt) startedAt = kept.at
+    sessionStorage.setItem('start', JSON.stringify({ id: m.id, at: startedAt, text }))
   } catch (e) {}
   endedAt = over ? Date.now() : null
   clearTimeout(lostTimer)
