@@ -69,6 +69,8 @@ await cdp('Emulation.setDeviceMetricsOverride', { width: 1334, height: 800, devi
 for (const design of ['band', 'board', 'duel', 'arena', 'court']) {
   await page(design, 'en', {})
   await run("document.getElementById('ppCorner').style.display = 'none'")
+  // the previews are shown small: larger LED dots, else they blur into a smooth area
+  await run("document.documentElement.style.setProperty('--dot', '13px')")
   // "SET 2" and the like of Arena and Court: the parts with words stay out of the picture
   await run("document.querySelectorAll('.serve span, .heads span, #set, #cap, #past').forEach((el) => (el.style.visibility = 'hidden'))")
   await shot(`${PREVIEWS}${design}.png`, 0.5)

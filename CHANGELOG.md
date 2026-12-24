@@ -2,6 +2,12 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## Unreleased
+
+### 🔧 Changed
+
+- **Design pictures** on the start screen now show the LED dots of Classic, Stadium and Versus.
+
 ## 1.1.2 · 2026-12-25
 
 > Announcements no longer cover the score, and only your own watch counts as connected.
