@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -43,6 +44,7 @@ class MainActivity : Activity() {
                 BluetoothAdapter.STATE_ON -> if (visible) startPanel()
                 BluetoothAdapter.STATE_OFF -> {
                     panel.stop()
+                    run("setBluetooth", "false")
                     status(getString(R.string.bluetooth_off))
                 }
             }
@@ -83,6 +85,10 @@ class MainActivity : Activity() {
             // "Erlaubnis geben" on the page, shown while the Bluetooth permission is missing.
             @JavascriptInterface
             fun askPermission() = runOnUiThread { askBluetoothPermission() }
+
+            // The version for the info view.
+            @JavascriptInterface
+            fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         }, "Panel")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
@@ -141,7 +147,18 @@ class MainActivity : Activity() {
     private fun startPanel() {
         if (!granted(must)) return requestPermissions(must, ASK_START)
         run("setPermission", "true")
+        val on = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
+        run("setBluetooth", on.toString())
         panel.start()
+    }
+
+    // Back first closes an open view of the start screen (closeView on the page), then the app.
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        web.evaluateJavascript("!!(window.closeView && closeView())") {
+            @Suppress("DEPRECATION")
+            if (it != "true") super.onBackPressed()
+        }
     }
 
     // "Pair watch" on the page. Android gives the scan permission without a question when the others

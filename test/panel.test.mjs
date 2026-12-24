@@ -63,10 +63,9 @@ const WATCH_BUTTON = {
   fr: 'bouton Panel à côté du logo',
 }
 
-test('texts: the start page and the pairing hint name the same watch button', () => {
+test('texts: the pairing hint names the watch button', () => {
   // The hint in the pairing window also names the options of older watch versions (2.0.0).
   for (const [lang, x] of Object.entries(de.TEXTS)) {
-    assert.ok(x.step1How.includes(WATCH_BUTTON[lang]), `${lang}: step1How names ${WATCH_BUTTON[lang]}`)
     assert.ok(x.pairHow.includes(WATCH_BUTTON[lang]), `${lang}: pairHow names ${WATCH_BUTTON[lang]}`)
   }
 })
@@ -273,4 +272,23 @@ test('match clock: goes on after a design change, takes less time from the watch
   now += 3600000
   send({ e: 'sync', t: 720 }) // an hour away, not counted by the watch
   assert.equal(time, later)
+})
+
+test('start screen: only the one next step, a big button only where a tap helps', () => {
+  const step = (allowed, on, p) => plain(de.homeStep(allowed, on, { watch: '', connected: false, ...p }))
+  const x = de.TEXTS.de
+  assert.deepEqual([step(false, true).title, step(false, true).button], [x.permTitle, x.permAsk])
+  assert.deepEqual([step(true, false, { watch: 'Bip 6' }).title, step(true, false).button], [x.btTitle, ''])
+  assert.deepEqual([step(true, true).title, step(true, true).button], [x.pair, x.pair])
+  assert.deepEqual([step(true, true, { watch: 'Bip 6' }).title, step(true, true, { watch: 'Bip 6' }).button], [x.openApp, ''])
+  const ready = step(true, true, { watch: 'Bip 6', connected: true })
+  assert.deepEqual([ready.title, ready.status, ready.look, ready.button], [x.start, 'Bip 6 verbunden', 'on', ''])
+})
+
+test('start screen: every design has its picture', () => {
+  const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  const files = [...page.matchAll(/file: '(\w+)\.html'/g)].map((m) => m[1])
+  assert.ok(files.length >= 2)
+  const pictures = readdirSync(new URL('previews/', DESIGNS))
+  for (const f of files) assert.ok(pictures.includes(f + '.png'), f)
 })

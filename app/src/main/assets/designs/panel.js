@@ -38,12 +38,17 @@ const TEXTS = {
     watchOn: '{w} verbunden', watchOff: '{w} nicht verbunden', noWatch: 'Keine Uhr gekoppelt',
     pairAsk: 'ZEIGT DIE UHR DIESE ZAHL?', pairTitle: 'UHR KOPPELN', pairAskHow: 'Gleiche Zahl auf der Uhr? Dann „Passt“ – sonst „Nein“',
     pairWait: 'Einen Moment …', pairHow: 'Auf der Uhr den Panel-Knopf neben dem Logo (ältere Version: Optionen › „Panel koppeln“), dann „Koppeln“', pairLeft: 'noch {n} s',
-    step1: 'Uhr koppeln', step1How: 'Einmalig: Knopf tippen, dann auf der Uhr den Panel-Knopf neben dem Logo (ältere Version: Optionen)', step1Done: '{w} ist gekoppelt',
-    step2: 'Match starten', step2How: 'Auf der Uhr in Padel Punto ein neues Match beginnen',
-    step3: 'Spielen', step3On: '{w} ist verbunden – gleich geht’s los', step3How: 'Der Spielstand erscheint hier groß, Punkt für Punkt',
     home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
-    again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein', tag: 'Der Spielstand von der Uhr – groß am Platz',
+    again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein',
     permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben', update: 'Panel bitte aktualisieren',
+    pairOnce: 'Nur beim ersten Mal. Halte deine Uhr bereit.', openApp: 'Padel Punto öffnen',
+    openAppHow: 'Öffne die App auf der Uhr. Sie verbindet sich von selbst.', start: 'Match starten',
+    startHow: 'Starte auf der Uhr. Der Spielstand erscheint hier von selbst.', btTitle: 'Bluetooth einschalten',
+    btHow: 'Ohne Bluetooth findet die Uhr das Panel nicht', btOff: 'Bluetooth ist aus', permOff: 'Erlaubnis fehlt', designs: 'Design', active: 'Aktiv',
+    watch: 'Uhr', none: 'Keine', on: 'Verbunden', off: 'Nicht verbunden', info: 'Info', infoSub: 'Hilfe, Version', back: 'Zurück',
+    nameHow: 'So heißt dieses Gerät per Bluetooth, solange Panel offen ist', webHow: 'Anleitungen, Hilfe und Feedback',
+    private: 'Kein Internet, kein Konto', privateHow: 'Der Spielstand geht nur von der Uhr an dieses Gerät', pin: 'Tipp: Bildschirm anheften',
+    pinHow: 'Dann schließt niemand Panel aus Versehen', fonts: 'Schriften',
   },
   en: {
     deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
@@ -54,12 +59,17 @@ const TEXTS = {
     watchOn: '{w} connected', watchOff: '{w} not connected', noWatch: 'No watch paired',
     pairAsk: 'DOES THE WATCH SHOW THIS NUMBER?', pairTitle: 'PAIR WATCH', pairAskHow: 'Same number on the watch? Then “Yes” – otherwise “No”',
     pairWait: 'One moment …', pairHow: 'On the watch, the Panel button next to the logo (older version: Options › “Pair panel”), then “Pair”', pairLeft: '{n} s left',
-    step1: 'Pair watch', step1How: 'Once: tap the button, then on the watch the Panel button next to the logo (older version: Options)', step1Done: '{w} is paired',
-    step2: 'Start a match', step2How: 'Start a new match in Padel Punto on the watch',
-    step3: 'Play', step3On: '{w} is connected – here we go', step3How: 'The score appears here in big, point by point',
     home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
-    again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No', tag: 'The score from your watch – big at the court',
+    again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No',
     permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow', update: 'Please update Panel',
+    pairOnce: 'Only the first time. Have your watch ready.', openApp: 'Open Padel Punto',
+    openAppHow: 'Open the app on the watch. It connects by itself.', start: 'Start a match',
+    startHow: 'Start on the watch. The score appears here by itself.', btTitle: 'Turn on Bluetooth',
+    btHow: 'Without Bluetooth the watch cannot find Panel', btOff: 'Bluetooth is off', permOff: 'Permission missing', designs: 'Design',
+    active: 'Active', watch: 'Watch', none: 'None', on: 'Connected', off: 'Not connected', info: 'Info', infoSub: 'Help, version', back: 'Back',
+    nameHow: 'The Bluetooth name of this device while Panel is open', webHow: 'Guides, help and feedback', private: 'No internet, no account',
+    privateHow: 'The score only goes from the watch to this device', pin: 'Tip: pin the screen', pinHow: 'Then nobody closes Panel by accident',
+    fonts: 'Fonts',
   },
   es: {
     deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -70,12 +80,16 @@ const TEXTS = {
     watchOn: '{w} conectado', watchOff: '{w} no conectado', noWatch: 'Ningún reloj vinculado',
     pairAsk: '¿MUESTRA EL RELOJ ESTE NÚMERO?', pairTitle: 'VINCULAR RELOJ', pairAskHow: '¿El mismo número en el reloj? Entonces «Sí», si no «No»',
     pairWait: 'Un momento …', pairHow: 'En el reloj, el botón Panel junto al logo (versión anterior: Opciones › «Vincular panel») y luego «Vincular»', pairLeft: 'quedan {n} s',
-    step1: 'Vincular reloj', step1How: 'Una sola vez: toca el botón y, en el reloj, el botón Panel junto al logo (versión anterior: Opciones)', step1Done: '{w} está vinculado',
-    step2: 'Empezar partido', step2How: 'Empieza un partido nuevo en Padel Punto en el reloj',
-    step3: 'Jugar', step3On: '{w} está conectado – ¡a jugar!', step3How: 'El marcador aparece aquí en grande, punto a punto',
     home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
-    again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No', tag: 'El marcador de tu reloj – en grande en la pista',
+    again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No',
     permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso', update: 'Actualiza Panel',
+    pairOnce: 'Solo la primera vez. Ten el reloj a mano.', openApp: 'Abre Padel Punto', openAppHow: 'Abre la app en el reloj. Se conecta sola.',
+    start: 'Empezar partido', startHow: 'Empieza en el reloj. El marcador aparece aquí solo.', btTitle: 'Activa el Bluetooth',
+    btHow: 'Sin Bluetooth el reloj no encuentra el panel', btOff: 'Bluetooth desactivado', permOff: 'Falta el permiso', designs: 'Diseño',
+    active: 'Activo', watch: 'Reloj', none: 'Ninguno', on: 'Conectado', off: 'No conectado', info: 'Info', infoSub: 'Ayuda, versión', back: 'Atrás',
+    nameHow: 'Nombre Bluetooth de este dispositivo mientras Panel está abierto', webHow: 'Guías, ayuda y comentarios',
+    private: 'Sin internet, sin cuenta', privateHow: 'El marcador solo va del reloj a este dispositivo', pin: 'Consejo: fija la pantalla',
+    pinHow: 'Así nadie cierra Panel sin querer', fonts: 'Fuentes',
   },
   it: {
     deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -86,12 +100,16 @@ const TEXTS = {
     watchOn: '{w} collegato', watchOff: '{w} non collegato', noWatch: 'Nessun orologio associato',
     pairAsk: 'L’OROLOGIO MOSTRA QUESTO NUMERO?', pairTitle: 'ASSOCIA OROLOGIO', pairAskHow: 'Stesso numero sull’orologio? Allora «Sì», altrimenti «No»',
     pairWait: 'Un momento …', pairHow: 'Sull’orologio, il pulsante Panel accanto al logo (versione precedente: Opzioni › «Associa panel»), poi «Associa»', pairLeft: 'ancora {n} s',
-    step1: 'Associa orologio', step1How: 'Una volta sola: tocca il pulsante, poi sull’orologio il pulsante Panel accanto al logo (versione precedente: Opzioni)', step1Done: '{w} è associato',
-    step2: 'Inizia la partita', step2How: 'Inizia una nuova partita in Padel Punto sull’orologio',
-    step3: 'Gioca', step3On: '{w} è collegato – si parte', step3How: 'Il punteggio appare qui in grande, punto dopo punto',
     home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
-    again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No', tag: 'Il punteggio dal tuo orologio – in grande a bordo campo',
+    again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No',
     permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti', update: 'Aggiorna Panel',
+    pairOnce: 'Solo la prima volta. Tieni pronto l’orologio.', openApp: 'Apri Padel Punto', openAppHow: 'Apri l’app sull’orologio. Si collega da sola.',
+    start: 'Inizia la partita', startHow: 'Inizia sull’orologio. Il punteggio appare qui da solo.', btTitle: 'Attiva il Bluetooth',
+    btHow: 'Senza Bluetooth l’orologio non trova il panel', btOff: 'Bluetooth disattivato', permOff: 'Manca l’autorizzazione', designs: 'Design',
+    active: 'Attivo', watch: 'Orologio', none: 'Nessuno', on: 'Collegato', off: 'Non collegato', info: 'Info', infoSub: 'Aiuto, versione',
+    back: 'Indietro', nameHow: 'Nome Bluetooth di questo dispositivo finché Panel è aperto', webHow: 'Guide, aiuto e feedback',
+    private: 'Niente internet, nessun account', privateHow: 'Il punteggio va solo dall’orologio a questo dispositivo',
+    pin: 'Consiglio: blocca la schermata', pinHow: 'Così nessuno chiude Panel per sbaglio', fonts: 'Caratteri',
   },
   fr: {
     deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -102,12 +120,17 @@ const TEXTS = {
     watchOn: '{w} connectée', watchOff: '{w} non connectée', noWatch: 'Aucune montre associée',
     pairAsk: 'LA MONTRE AFFICHE-T-ELLE CE NOMBRE ?', pairTitle: 'ASSOCIER LA MONTRE', pairAskHow: 'Même nombre sur la montre ? Alors « Oui », sinon « Non »',
     pairWait: 'Un instant …', pairHow: 'Sur la montre, le bouton Panel à côté du logo (ancienne version : Options › « Associer le panel »), puis « Associer »', pairLeft: 'encore {n} s',
-    step1: 'Associer la montre', step1How: 'Une seule fois : touchez le bouton, puis sur la montre le bouton Panel à côté du logo (ancienne version : Options)', step1Done: '{w} est associée',
-    step2: 'Lancer un match', step2How: 'Lancez un nouveau match dans Padel Punto sur la montre',
-    step3: 'Jouer', step3On: '{w} est connectée – c’est parti', step3How: 'Le score s’affiche ici en grand, point après point',
     home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
-    again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non', tag: 'Le score de votre montre – en grand au bord du terrain',
+    again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non',
     permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser', update: 'Mettez Panel à jour',
+    pairOnce: 'Une seule fois. Gardez votre montre à portée de main.', openApp: 'Ouvrir Padel Punto',
+    openAppHow: 'Ouvrez l’app sur la montre. Elle se connecte toute seule.', start: 'Lancer un match',
+    startHow: 'Lancez-le sur la montre. Le score s’affiche ici tout seul.', btTitle: 'Activer le Bluetooth',
+    btHow: 'Sans Bluetooth, la montre ne trouve pas le panel', btOff: 'Bluetooth désactivé', permOff: 'Autorisation manquante', designs: 'Design',
+    active: 'Actif', watch: 'Montre', none: 'Aucune', on: 'Connectée', off: 'Non connectée', info: 'Infos', infoSub: 'Aide, version', back: 'Retour',
+    nameHow: 'Nom Bluetooth de cet appareil tant que Panel est ouvert', webHow: 'Guides, aide et avis', private: 'Sans internet, sans compte',
+    privateHow: 'Le score va uniquement de la montre à cet appareil', pin: 'Astuce : épinglez l’écran',
+    pinHow: 'Ainsi, personne ne ferme Panel par erreur', fonts: 'Polices',
   },
 }
 // The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
@@ -151,6 +174,8 @@ let lostTimer = null
 let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', connected: false }
 // false while Android has not given the Bluetooth permission (MainActivity calls setPermission)
 let permission = true
+// false while Bluetooth is switched off (MainActivity calls setBluetooth)
+let bluetooth = true
 
 function timeText(ms) {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -342,6 +367,7 @@ function goHome() {
     } catch (e) {}
   }
   document.body.classList.add('pp-home')
+  closeView()
   renderHome()
 }
 
@@ -353,9 +379,17 @@ function setPermission(ok) {
   renderHome()
 }
 
+// Called by the app: whether Bluetooth is switched on.
+function setBluetooth(on) {
+  bluetooth = !!on
+  renderHome()
+}
+
 function setStatus(text) {
-  const el = document.getElementById('ppStatus')
-  if (el) el.textContent = text
+  for (const id of ['ppStatus', 'ppViewStatus']) {
+    const el = document.getElementById(id)
+    if (el) el.textContent = text
+  }
 }
 
 function setPanel(p) {
@@ -408,30 +442,50 @@ function renderPair(p) {
   document.getElementById('ppPairLeft').textContent = p.checking || asking ? '' : t('pairLeft', { n: p.pairLeft })
 }
 
-// The start screen: three steps (pair, start a match, play); the current one is lit, the ones
-// done get a tick. Step 1 has the pair button while no watch is paired.
+// What the start screen says: only the one next step. look: the color of the dot, button: the text
+// of the big button or '' when there is nothing to tap here.
+function homeStep(allowed, on, p) {
+  if (!allowed) return { look: 'warn', status: t('permOff'), title: t('permTitle'), how: t('permHow'), button: t('permAsk') }
+  if (!on) return { look: 'warn', status: t('btOff'), title: t('btTitle'), how: t('btHow'), button: '' }
+  if (!p.watch) return { look: '', status: t('noWatch'), title: t('pair'), how: t('pairOnce'), button: t('pair') }
+  if (!p.connected) return { look: 'warn', status: t('watchOff', { w: p.watch }), title: t('openApp'), how: t('openAppHow'), button: '' }
+  return { look: 'on', status: t('watchOn', { w: p.watch }), title: t('start'), how: t('startHow'), button: '' }
+}
+
 function renderHome() {
-  const step = !permission || !panel.watch ? 1 : !panel.connected ? 2 : 3
-  const texts = {
-    1: !permission
-      ? [t('permTitle'), t('permHow')]
-      : [t('step1'), !panel.watch ? t('step1How') : t('step1Done', { w: panel.watch })],
-    2: [t('step2'), t('step2How')],
-    3: [t('step3'), step === 3 ? t('step3On', { w: panel.watch }) : t('step3How')],
-  }
-  for (const n of [1, 2, 3]) {
-    const el = document.getElementById('ppStep' + n)
-    el.className = 'step' + (n < step ? ' done' : n === step ? ' now' : '')
-    el.querySelector('b').textContent = texts[n][0]
-    el.querySelector('span').textContent = texts[n][1]
-  }
-  const pairBtn = document.getElementById('ppHomePair')
-  pairBtn.style.display = permission && panel.watch ? 'none' : ''
-  pairBtn.textContent = t(permission ? 'pair' : 'permAsk')
-  document.getElementById('ppPairBtn').textContent = t(permission ? 'pair' : 'permAsk')
-  document.getElementById('ppHomeCode').textContent = panel.code ? 'PPP-' + panel.code : ''
+  const set = (id, text) => (document.getElementById(id).textContent = text)
+  const show = (id, on) => (document.getElementById(id).style.display = on ? '' : 'none')
+  const step = homeStep(permission, bluetooth, panel)
+  document.getElementById('ppHomeDot').className = step.look
+  set('ppHomeStatus', step.status)
+  set('ppHomeTitle', step.title)
+  set('ppHomeHow', step.how)
+  set('ppHomePair', step.button)
+  show('ppHomePair', step.button)
+  set('ppMenuWatch', panel.watch || t('none'))
+  // the view "Uhr"
+  set('ppViewWatch', panel.watch || t('noWatch'))
+  set('ppViewWatchHow', panel.watch ? t(panel.connected ? 'on' : 'off') : t('pairOnce'))
+  set('ppViewCode', panel.code ? 'PPP-' + panel.code : 'PPP')
+  const pairText = t(permission ? 'pair' : 'permAsk')
+  set('ppViewPair', pairText)
+  set('ppPairBtn', pairText)
+  show('ppViewPair', !panel.watch || !permission)
   // also before the app reports (e.g. without the Bluetooth permission): no watch, nothing to unpair
-  document.getElementById('ppForget').style.display = panel.watch ? '' : 'none'
+  show('ppForget', panel.watch)
+  show('ppViewForget', panel.watch)
+}
+
+// The views behind the three buttons of the start screen: 'design', 'watch' or 'info'.
+function openView(name) {
+  document.querySelectorAll('.ppView').forEach((el) => el.classList.toggle('on', el.dataset.view === name))
+}
+
+// Closes an open view; true if there was one. The app asks this for the Back key of Android.
+function closeView() {
+  const open = document.body.classList.contains('pp-home') && !!document.querySelector('.ppView.on')
+  openView('')
+  return open
 }
 
 // ---- drawing ----
@@ -500,42 +554,80 @@ const CSS = `
   #ppPair.ask .again, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
   #ppPair .answer button { min-width: 22vw; }
 
-  #ppHome { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; display: none; grid-template-columns: 1fr 1fr;
-    align-items: center; grid-gap: 5vw; padding: 0 6vw;
-    background:
-      radial-gradient(ellipse 60% 70% at 100% 0%, #1b2a3f 0%, transparent 60%),
-      radial-gradient(ellipse 55% 60% at 0% 100%, #24300f 0%, transparent 65%),
-      var(--ink); }
-  body.pp-home #ppHome { display: grid; }
-  body.pp-home #ppCorner, body.pp-home #ppHomeBtn { display: none; }
-  #ppHome .brand { display: flex; flex-direction: column; align-items: flex-start; }
-  #ppHome .brand img { height: calc(26 * var(--u)); margin-bottom: calc(3 * var(--u)); animation: ppFloat 4s ease-in-out infinite; }
-  @keyframes ppFloat { 50% { transform: translateY(calc(-1.2 * var(--u))) rotate(-2deg); } }
-  #ppHome .wordmark { font-size: calc(9 * var(--u)); line-height: 1.05; white-space: normal; }
-  #ppHome .tag { font: 600 calc(3.6 * var(--u)) Barlow; letter-spacing: .06em; color: var(--muted); margin-top: calc(2 * var(--u)); }
-  #ppHomeCode { margin-top: calc(5 * var(--u)); font: 700 calc(3 * var(--u)) Barlow; letter-spacing: .3em; color: var(--muted);
-    background: rgba(255,255,255,.05); border-radius: 99px; padding: calc(1 * var(--u)) 2vw; }
-  #ppHomeCode:empty { display: none; }
-  #ppHome .steps { display: flex; flex-direction: column; }
-  #ppHome .step ~ .step { margin-top: calc(2.4 * var(--u)); }
-  .step { display: grid; grid-template-columns: calc(9 * var(--u)) 1fr; align-items: center; grid-column-gap: 2vw; padding: calc(2.6 * var(--u)) 2vw;
-    border-radius: calc(3 * var(--u)); background: rgba(255,255,255,.04); border: calc(.25 * var(--u)) solid rgba(255,255,255,.06);
-    opacity: .45; transition: .4s; }
-  .step em { grid-row: span 2; width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; display: grid; place-items: center;
-    font: 900 calc(5 * var(--u)) Barlow; font-style: normal; background: var(--tile); color: var(--muted); }
-  .step b { font: 800 calc(4.6 * var(--u))/1.1 Barlow; letter-spacing: .02em; }
-  .step span { font: 600 calc(3 * var(--u))/1.25 Barlow; color: var(--muted); }
-  .step.done { opacity: .8; }
-  .step.done em { background: rgba(212,245,60,.15); color: var(--lime); font-size: 0; }
-  .step.done em::after { content: '✓'; font-size: calc(5 * var(--u)); }
-  .step.now { opacity: 1; background: rgba(212,245,60,.08); border-color: rgba(212,245,60,.55);
-    box-shadow: 0 0 calc(6 * var(--u)) rgba(212,245,60,.12); }
-  .step.now em { background: var(--lime); color: var(--ink); animation: ppPulse 2s ease-in-out infinite; }
-  @keyframes ppPulse { 50% { box-shadow: 0 0 0 calc(1.4 * var(--u)) rgba(212,245,60,.18); } }
-  #ppHomePair { align-self: flex-start; margin: calc(1.8 * var(--u)) 0 0 calc(11 * var(--u)); font: 800 calc(4 * var(--u)) Barlow; letter-spacing: .06em;
-    border: 0; border-radius: 99px; padding: calc(1.6 * var(--u)) 3.4vw; background: var(--lime); color: var(--ink);
-    box-shadow: 0 0 calc(5 * var(--u)) rgba(212,245,60,.35); }
+  /* Start screen: a board with the lines of the scoreboard. --f is the unit for text and symbols, larger on phones. */
+  #ppHome { --f: var(--u); --line: #59616a; --soft: #b3bac1; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; display: none;
+    padding: calc(3 * var(--u)) 2.5vw; background: #000; }
+  @media (max-height: 500px) { #ppHome { --f: calc(1.2 * var(--u)); } }
+  body.pp-home #ppHome { display: block; }
+  body.pp-home #ppCorner, body.pp-home #ppBar { display: none; }
+  #ppHome button { margin: 0; border: 0; background: none; color: var(--white); font-family: Barlow; }
+  #ppHome button:active { opacity: .7; }
+  #ppHome svg { flex: none; width: calc(6 * var(--f)); height: calc(6 * var(--f)); fill: none; stroke: var(--lime); stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .ppBoard { height: 100%; display: flex; flex-direction: column; border: calc(.5 * var(--u)) solid var(--line); }
+  .ppTop { flex: none; display: flex; height: calc(17 * var(--u)); border-bottom: calc(.5 * var(--u)) solid var(--line); }
+  .ppBrand { flex: 1; display: flex; align-items: center; padding-left: 2.4vw; }
+  .ppBrand img { height: calc(11 * var(--u)); margin-right: 1.2vw; }
+  .ppBrand .wordmark { font-size: calc(5.6 * var(--u)); }
+  .ppState { display: flex; align-items: center; padding: 0 2.8vw; border-left: calc(.5 * var(--u)) solid var(--line);
+    font: 600 calc(3.8 * var(--f))/1.1 Barlow; color: var(--soft); }
+  #ppHomeDot { flex: none; width: calc(2.4 * var(--f)); height: calc(2.4 * var(--f)); margin-right: 1vw; border-radius: 50%; background: var(--muted); }
+  #ppHomeDot.warn { background: #ffa24c; }
+  #ppHomeDot.on { background: var(--t0); }
+  .ppSay { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4vw; text-align: center; }
+  /* LED dots only on the large title, so small text stays sharp */
+  .ppTitle { position: relative; font: 800 calc(15 * var(--u))/1 Barlow; color: var(--lime); text-shadow: 0 0 calc(4 * var(--u)) rgba(212,245,60,.35); }
+  .ppTitle::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background: radial-gradient(circle, transparent 58%, rgba(0,0,0,.6) 80%) 0 0 / 5px 5px; }
+  #ppHomeHow { margin-top: calc(2 * var(--u)); font: 600 calc(4.3 * var(--f))/1.3 Barlow; color: var(--soft); }
+  #ppHome #ppHomePair { flex: none; margin-top: calc(4 * var(--u)); min-height: 48px; height: calc(13 * var(--u)); padding: 0 4vw; border-radius: 99px;
+    background: var(--lime); color: var(--ink); font: 800 calc(5.4 * var(--f))/1 Barlow; }
+  .ppMenu { flex: none; display: flex; height: calc(20 * var(--u)); border-top: calc(.5 * var(--u)) solid var(--line); }
+  .ppMenu button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 1vw; text-align: left; }
+  #ppHome .ppMenu button + button { border-left: calc(.5 * var(--u)) solid var(--line); }
+  .ppMenu svg { margin-right: 1.4vw; }
+  .ppMenu span { min-width: 0; }
+  .ppMenu b { display: block; font: 800 calc(4.6 * var(--f))/1.1 Barlow; }
+  .ppMenu small { display: block; font: 600 calc(3.4 * var(--f))/1.2 Barlow; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .ppView { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; display: none; flex-direction: column; padding: calc(4 * var(--u)) 5vw;
+    background: #000; }
+  .ppView.on { display: flex; }
+  .ppHead { flex: none; display: flex; align-items: center; margin-bottom: calc(3 * var(--u)); font: 800 calc(7 * var(--f))/1 Barlow; }
+  #ppHome .ppBack { display: flex; align-items: center; min-height: 48px; height: calc(12 * var(--u)); margin-right: 2.4vw; padding: 0 2.6vw 0 1.6vw;
+    border-radius: 99px; background: var(--tile); font: 800 calc(4.2 * var(--f))/1 Barlow; }
+  #ppHome .ppBack svg { margin-right: .6vw; stroke: var(--white); }
+  .ppBody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .ppPicks { display: flex; justify-content: center; }
+  #ppHome .ppPicks button { width: 28vw; padding: calc(1.6 * var(--u)); border: calc(.7 * var(--u)) solid var(--tile); border-radius: calc(3 * var(--u)); background: var(--card); }
+  #ppHome .ppPicks button + button { margin-left: 2vw; }
+  #ppHome .ppPicks button.on { border-color: var(--lime); }
+  .ppPicks img { display: block; width: 100%; border-radius: calc(1.6 * var(--u)); }
+  .ppPicks span { display: flex; align-items: center; justify-content: space-between; min-height: calc(9 * var(--u)); padding: 0 .8vw; font: 800 calc(4.6 * var(--f))/1 Barlow; }
+  .ppPicks em { font: 600 calc(3.4 * var(--f))/1 Barlow; color: var(--lime); }
+  .ppLine { flex: none; display: flex; align-items: center; min-height: calc(17 * var(--u)); padding: calc(2 * var(--u)) 2.4vw; border-radius: calc(3 * var(--u)); background: var(--card); }
+  .ppLine + .ppLine { margin-top: calc(2.4 * var(--u)); }
+  .ppLine svg { margin-right: 2vw; }
+  .ppLine div { flex: 1; min-width: 0; }
+  .ppLine b { display: block; font: 800 calc(4.8 * var(--f))/1.15 Barlow; }
+  .ppLine span { display: block; font: 600 calc(3.5 * var(--f))/1.25 Barlow; color: var(--soft); }
+  #ppHome .ppLine button { flex: none; min-height: 48px; height: calc(11 * var(--u)); margin-left: 2vw; padding: 0 2.4vw; border-radius: 99px; background: var(--tile);
+    font: 800 calc(4 * var(--f))/1 Barlow; }
+  #ppHome .ppLine button.main { background: var(--lime); color: var(--ink); }
+  #ppHome .ppLine button.warn { background: #e5484d; }
+  .ppSmall { flex: none; margin-top: calc(2.6 * var(--u)); font: 600 calc(3 * var(--f))/1.3 Barlow; color: var(--soft); }
 `
+
+// Symbols of the start screen (24 × 24, drawn as lines)
+const ICONS = {
+  design: 'M3 5h18v12H3zM12 5v12M9 21h6',
+  watch: 'M7 7h10v10H7zM9 7V3h6v4M9 17v4h6v-4',
+  tablet: 'M3 5h18v14H3zM10 16h4',
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 7.6v.1',
+  web: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z',
+  pin: 'M9 3h6l-1 7 4 4H6l4-4zM12 14v7',
+}
 
 function controls() {
   const style = document.createElement('style')
@@ -543,6 +635,17 @@ function controls() {
   document.head.appendChild(style)
   const here = location.pathname.split('/').pop()
   const next = DESIGNS[(DESIGNS.findIndex((d) => d.file === here) + 1) % DESIGNS.length]
+  const icon = (path) => `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`
+  const line = (path, title, how) => `<div class="ppLine">${icon(path)}<div><b>${title}</b><span>${how}</span></div></div>`
+  const view = (name, title, body) => `<div class="ppView" data-view="${name}">
+      <div class="ppHead"><button class="ppBack">${icon('M15 5l-7 7 7 7')}${t('back')}</button>${title}</div>
+      <div class="ppBody">${body}</div>
+    </div>`
+  const picks = DESIGNS.map(
+    (d) => `<button data-design="${d.file}" class="${d.file === here ? 'on' : ''}"><img src="previews/${d.file.replace('.html', '.png')}" alt="">
+      <span>${d.name}${d.file === here ? `<em>${t('active')}</em>` : ''}</span></button>`,
+  ).join('')
+  const version = window.Panel && Panel.version ? Panel.version() : ''
   const wrap = document.createElement('div')
   wrap.innerHTML = `
     <div id="ppCorner"><span id="ppDot"></span><span id="ppCode"></span><span id="ppUpdate"></span></div>
@@ -554,18 +657,29 @@ function controls() {
       <button class="main" id="ppPairBtn">${t('pair')}</button>
     </div>
     <div id="ppHome">
-      <div class="brand">
-        <img src="logo.svg" alt="">
-        <div class="wordmark">Padel <b>Punto</b><br>Panel</div>
-        <div class="tag">${t('tag')}</div>
-        <div id="ppHomeCode"></div>
+      <div class="ppBoard">
+        <div class="ppTop">
+          <div class="ppBrand"><img src="logo.svg" alt=""><div class="wordmark">Padel <b>Punto</b> Panel</div></div>
+          <div class="ppState"><i id="ppHomeDot"></i><span id="ppHomeStatus"></span></div>
+        </div>
+        <div class="ppSay">
+          <div class="ppTitle" id="ppHomeTitle"></div>
+          <div id="ppHomeHow"></div>
+          <button id="ppHomePair"></button>
+        </div>
+        <div class="ppMenu">
+          <button data-open="design">${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${DESIGNS.find((d) => d.file === here).name}</small></span></button>
+          <button data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
+          <button data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>
+        </div>
       </div>
-      <div class="steps">
-        <div class="step" id="ppStep1"><em>1</em><b></b><span></span></div>
-        <button id="ppHomePair">${t('pair')}</button>
-        <div class="step" id="ppStep2"><em>2</em><b></b><span></span></div>
-        <div class="step" id="ppStep3"><em>3</em><b></b><span></span></div>
-      </div>
+      ${view('design', t('designs'), `<div class="ppPicks">${picks}</div>`)}
+      ${view('watch', t('watch'), `<div class="ppLine">${icon(ICONS.watch)}<div><b id="ppViewWatch"></b><span id="ppViewWatchHow"></span></div>
+          <button class="main" id="ppViewPair"></button><button id="ppViewForget">${t('forget')}</button></div>
+        <div class="ppLine">${icon(ICONS.tablet)}<div><b id="ppViewCode"></b><span>${t('nameHow')}</span></div></div>
+        <div class="ppSmall" id="ppViewStatus"></div>`)}
+      ${view('info', t('info'), `${line(ICONS.web, 'padelpunto.github.io', t('webHow'))}${line(ICONS.lock, t('private'), t('privateHow'))}${line(ICONS.pin, t('pin'), t('pinHow'))}
+        <div class="ppSmall">${version ? `Version ${version} · ` : ''}Open Source, GPL-3.0 · ${t('fonts')}: Barlow Condensed, Bebas Neue (OFL), Ubuntu (UFL)</div>`)}
     </div>
     <div id="ppPair">
       <div class="label2" id="ppPairLabel"></div>
@@ -593,6 +707,8 @@ function controls() {
     hide = setTimeout(() => bar.classList.remove('on'), CONTROLS_MS)
   }
   document.addEventListener('click', (e) => {
+    // the start screen has its own buttons
+    if (document.body.classList.contains('pp-home')) return
     if (e.target.closest('#ppBar, #ppPair')) return
     if (bar.classList.contains('on')) {
       bar.classList.remove('on')
@@ -602,6 +718,7 @@ function controls() {
   const pair = (e) => {
     e.stopPropagation()
     bar.classList.remove('on')
+    closeView()
     if (!window.Panel) return
     if (permission) Panel.startPairing()
     else Panel.askPermission()
@@ -613,6 +730,7 @@ function controls() {
     if (window.Panel) Panel.cancelPairing()
   })
   document.getElementById('ppHomePair').addEventListener('click', pair)
+  document.getElementById('ppViewPair').addEventListener('click', pair)
   const answer = (ok) => (e) => {
     e.stopPropagation()
     if (window.Panel) Panel.confirmPairing(ok)
@@ -620,36 +738,43 @@ function controls() {
   document.getElementById('ppPairYes').addEventListener('click', answer(true))
   document.getElementById('ppPairNo').addEventListener('click', answer(false))
   // "Entkoppeln" asks once more: the first tap turns it into "Wirklich?" for a few seconds.
-  const forget = document.getElementById('ppForget')
-  let sure = null
-  forget.addEventListener('click', () => {
-    showBar()
-    if (!sure) {
-      forget.textContent = t('forgetSure')
-      forget.classList.add('warn')
-      sure = setTimeout(() => {
-        sure = null
-        forget.textContent = t('forget')
-        forget.classList.remove('warn')
-      }, 3000)
-      return
+  for (const id of ['ppForget', 'ppViewForget']) {
+    const forget = document.getElementById(id)
+    let sure = null
+    const calm = () => {
+      clearTimeout(sure)
+      sure = null
+      forget.textContent = t('forget')
+      forget.classList.remove('warn')
     }
-    clearTimeout(sure)
-    sure = null
-    forget.textContent = t('forget')
-    forget.classList.remove('warn')
-    if (window.Panel) Panel.forgetWatch()
-  })
-  document.getElementById('ppHomeBtn').addEventListener('click', () => {
+    forget.addEventListener('click', () => {
+      if (id === 'ppForget') showBar()
+      if (!sure) {
+        forget.textContent = t('forgetSure')
+        forget.classList.add('warn')
+        sure = setTimeout(calm, 3000)
+        return
+      }
+      calm()
+      if (window.Panel) Panel.forgetWatch()
+    })
+  }
+  document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => openView(el.dataset.open)))
+  document.querySelectorAll('.ppBack').forEach((el) => el.addEventListener('click', closeView))
+  document.getElementById('ppHomeBtn').addEventListener('click', (e) => {
+    e.stopPropagation()
     bar.classList.remove('on')
     goHome()
   })
-  document.getElementById('ppDesign').addEventListener('click', () => {
+  const useDesign = (file) => {
+    if (file === here) return closeView()
     try {
-      localStorage.setItem('design', next.file)
+      localStorage.setItem('design', file)
     } catch (e) {}
-    location.replace(next.file)
-  })
+    location.replace(file)
+  }
+  document.getElementById('ppDesign').addEventListener('click', () => useDesign(next.file))
+  document.querySelectorAll('[data-design]').forEach((el) => el.addEventListener('click', () => useDesign(el.dataset.design)))
 }
 
 if (DEMO) {
