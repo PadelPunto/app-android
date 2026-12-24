@@ -28,7 +28,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/tablet/band.png" alt="Stadium design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
+  <img src="docs/images/tablet/board.png" alt="Classic design: SMASHERS against VIBORAS, second set, 40:30, game point" width="720">
 </p>
 
 ## 🎾 How it works
@@ -64,14 +64,14 @@ the screen and then “Home” to get there.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/band.png" alt="Stadium design: 40:40, Golden Point">
-      <h4>Stadium (standard)</h4>
-      <p>An LED board: one row per team, the band in the middle carries the time and what matters now.</p>
+      <img src="docs/images/tablet/board.png" alt="Classic design: 40:30, game point">
+      <h4>Classic (standard)</h4>
+      <p>An LED board with the names in the team colors and the time in a box on the middle line.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/board.png" alt="Classic design: 40:30, game point">
-      <h4>Classic</h4>
-      <p>An LED board with the names in the team colors and the time in a box on the middle line.</p>
+      <img src="docs/images/tablet/band.png" alt="Stadium design: 40:40, Golden Point">
+      <h4>Stadium</h4>
+      <p>An LED board: one row per team, the band in the middle carries the time and what matters now.</p>
     </td>
   </tr>
   <tr>

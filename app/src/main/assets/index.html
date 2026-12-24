@@ -6,11 +6,11 @@
 <title>Padel Punto Panel</title>
 <style>html, body { margin: 0; height: 100%; background: #0b0d0f; }</style>
 <script>
-  // Opens the design chosen last on this tablet (designs/panel.js remembers it), "Stadium" at first.
-  let design = 'band.html'
+  // Opens the design chosen last on this tablet (designs/panel.js remembers it), "Classic" at first.
+  let design = 'board.html'
   try {
     const saved = localStorage.getItem('design')
-    if (['band.html', 'board.html', 'duel.html', 'arena.html', 'court.html'].includes(saved)) design = saved
+    if (['board.html', 'band.html', 'duel.html', 'arena.html', 'court.html'].includes(saved)) design = saved
   } catch (e) {}
   location.replace('designs/' + design)
 </script>

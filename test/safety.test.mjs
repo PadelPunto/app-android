@@ -59,3 +59,9 @@ test('BlePanel passes on only what it could read itself, from the paired watch',
   assert.match(body, /onScore\(msg\.toString\(\)\)/, 'the page gets what Android read')
   assert.ok(!/onScore\(text\)/.test(body))
 })
+
+test('the app opens the first design of the list until another is chosen', () => {
+  const index = readFileSync(new URL('../index.html', ASSETS), 'utf8')
+  const list = readFileSync(new URL('panel.js', ASSETS), 'utf8')
+  assert.equal(index.match(/let design = '(\w+\.html)'/)[1], list.match(/const DESIGNS = \[\s*\{ file: '(\w+\.html)'/)[1])
+})

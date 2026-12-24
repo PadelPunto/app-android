@@ -2,6 +2,15 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## 1.1.1 · 2026-12-24
+
+> Classic is the new standard design.
+
+### 🔧 Changed
+
+- **Classic is the standard:** Panel starts with Classic instead of Stadium. A design you chose
+  yourself stays, and all five are still there under “Design”.
+
 ## 1.1.0 · 2026-12-24
 
 > Three new LED designs and a new start screen that tells you the one next step.

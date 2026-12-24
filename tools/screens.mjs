@@ -75,7 +75,7 @@ for (const design of ['band', 'board', 'duel', 'arena', 'court']) {
 }
 const SCREENS = {
   // the match of the watch in the banner (watch-zepp, docs/images/watch/match.png)
-  banner: ['band', { e: 'switch', n: ['', ''], p: ['30', '15'], g: [2, 1], sv: 1, t: 2882 }],
+  banner: ['board', { e: 'switch', n: ['', ''], p: ['30', '15'], g: [2, 1], sv: 1, t: 2882 }],
   band: ['band', { p: ['40', '40'], h: { k: 'golden' }, t: 3142 }],
   board: ['board', { p: ['40', '30'], g: [4, 3], t: 3222 }],
   duel: ['duel', { p: ['30', '40'], g: [4, 4], sv: 1, t: 3310 }],
@@ -86,7 +86,7 @@ for (const [name, [design, score]] of Object.entries(SCREENS)) {
   await page(design, 'en', score)
   await shot(`${SHOTS}${name}.png`, 1.5)
 }
-await page('band', 'en')
+await page('board', 'en')
 await panel({})
 await shot(`${SHOTS}home.png`, 1.5)
 await panel({ pairLeft: 41, check: 27 })

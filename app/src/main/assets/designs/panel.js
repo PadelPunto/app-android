@@ -13,8 +13,8 @@
 // The first one is the standard (assets/index.html opens it until another is chosen). The names are
 // the same in every language; the files keep theirs, as the tablet remembers the choice by file.
 const DESIGNS = [
-  { file: 'band.html', name: 'Stadium' },
   { file: 'board.html', name: 'Classic' },
+  { file: 'band.html', name: 'Stadium' },
   { file: 'duel.html', name: 'Versus' },
   { file: 'arena.html', name: 'Studio' },
   { file: 'court.html', name: 'Pista' },
