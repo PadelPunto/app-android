@@ -28,7 +28,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/tablet/band.png" alt="Band design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
+  <img src="docs/images/tablet/band.png" alt="Stadium design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
 </p>
 
 ## 🎾 How it works
@@ -64,32 +64,32 @@ the screen and then “Home” to get there.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/band.png" alt="Band design: 40:40, Golden Point">
-      <h4>Band (standard)</h4>
+      <img src="docs/images/tablet/band.png" alt="Stadium design: 40:40, Golden Point">
+      <h4>Stadium (standard)</h4>
       <p>An LED board: one row per team, the band in the middle carries the time and what matters now.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/board.png" alt="Board design: 40:30, game point">
-      <h4>Board</h4>
+      <img src="docs/images/tablet/board.png" alt="Classic design: 40:30, game point">
+      <h4>Classic</h4>
       <p>An LED board with the names in the team colors and the time in a box on the middle line.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/duel.png" alt="Duel design: 30:40, game point, 4:4 in games">
-      <h4>Duel</h4>
+      <img src="docs/images/tablet/duel.png" alt="Versus design: 30:40, game point, 4:4 in games">
+      <h4>Versus</h4>
       <p>An LED board side by side: the biggest points, the games in the middle.</p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/arena.png" alt="Arena design">
-      <h4>Arena</h4>
+      <img src="docs/images/tablet/arena.png" alt="Studio design">
+      <h4>Studio</h4>
       <p>A TV-style scoreboard: sets, games and points in rows, live chip, set and time at the top.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/court.png" alt="Court design: 40:15, game point, 4:3 in games">
-      <h4>Court</h4>
+      <img src="docs/images/tablet/court.png" alt="Pista design: 40:15, game point, 4:3 in games">
+      <h4>Pista</h4>
       <p>Two halves of a court in the team colors, huge points, the games in the middle.</p>
     </td>
   </tr>
