@@ -2,7 +2,7 @@
 
 All changes to Padel Punto Panel, newest version first.
 
-## 1.1.0 · (date of the release)
+## 1.1.0 · 2026-12-24
 
 > Three new LED designs and a new start screen that tells you the one next step.
 
@@ -21,26 +21,15 @@ All changes to Padel Punto Panel, newest version first.
 - **During a match** the bar only leads to the start screen. Design and unpairing are found there.
 - **Text size** follows the screen, not the font size set in Android, so nothing is cut off.
 - **Back** first closes an open page instead of the app.
+- **Where to pair on the watch:** Panel names the round Panel button right of the logo (Padel Punto
+  2.0.1), and the options for older watch versions.
 
 ### 🐛 Fixed
 
 - **Phones with a camera hole:** the hole no longer covers a part of the scoreboard.
 - **Pista (Court) on phones:** the logo is no longer cut off, more space between the points and the serve.
-
-## 1.0.2 · (date of Padel Punto 2.0.1)
-
-> Pairing points to the new Panel button on the watch.
-
-### 🔧 Changed
-
-- **Where to pair on the watch:** Padel Punto 2.0.1 has a round Panel button right of the logo on
-  its start screen instead of “Pair panel” in the options. Panel now names that button, and the
-  options for older watch versions.
-
-### 🐛 Fixed
-
-- **Match time after a break:** When a match is left on the watch and continued later, Panel now
-  takes over the shorter match time of Padel Punto 2.0.1, without the break.
+- **Match time after a break:** Panel takes over the shorter match time of Padel Punto 2.0.1, without
+  the time the match was left.
 
 ## 1.0.1 · 2026-12-18
 
