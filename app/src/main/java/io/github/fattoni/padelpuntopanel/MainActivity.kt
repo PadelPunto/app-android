@@ -74,7 +74,7 @@ class MainActivity : Activity() {
             @JavascriptInterface
             fun cancelPairing() = runOnUiThread { panel.cancelPairing() }
 
-            // "Entkoppeln" in the bar (BlePanel.forgetWatch).
+            // "Entkoppeln" on the start screen, under "Uhr" (BlePanel.forgetWatch).
             @JavascriptInterface
             fun forgetWatch() = runOnUiThread { panel.forgetWatch() }
 

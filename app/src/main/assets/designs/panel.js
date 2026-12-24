@@ -2,7 +2,7 @@
 // Shared by the designs (arena.html, court.html): turns what the watch sends (PROTOCOL.md) into
 // the state the page draws with render(state, prev), keeps the match time running, and adds the
 // start screen (until the first score arrives) and the controls: the tablet code in a corner, and
-// on a tap a bar with "Uhr koppeln" and the design choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
+// on a tap a bar with "Startseite" and the design choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
 // With ?demo in the address (in a browser) the page plays demo.js instead.
 //
 // The state for render():
@@ -401,8 +401,6 @@ function setPanel(p) {
   panel = p
   const name = 'PPP-' + p.code
   document.getElementById('ppCode').textContent = name
-  // "Entkoppeln" only with a paired watch
-  document.getElementById('ppForget').style.display = p.watch ? '' : 'none'
   document.getElementById('ppWatch').textContent = p.watch
     ? t(p.connected ? 'watchOn' : 'watchOff', { w: p.watch })
     : t('noWatch')
@@ -467,12 +465,8 @@ function renderHome() {
   set('ppViewWatch', panel.watch || t('noWatch'))
   set('ppViewWatchHow', panel.watch ? t(panel.connected ? 'on' : 'off') : t('pairOnce'))
   set('ppViewCode', panel.code ? 'PPP-' + panel.code : 'PPP')
-  const pairText = t(permission ? 'pair' : 'permAsk')
-  set('ppViewPair', pairText)
-  set('ppPairBtn', pairText)
+  set('ppViewPair', t(permission ? 'pair' : 'permAsk'))
   show('ppViewPair', !panel.watch || !permission)
-  // also before the app reports (e.g. without the Bluetooth permission): no watch, nothing to unpair
-  show('ppForget', panel.watch)
   show('ppViewForget', panel.watch)
 }
 
@@ -536,8 +530,8 @@ const CSS = `
   #ppBar .info b { color: var(--white); font-weight: 800; margin-right: 1.5vw; }
   #ppBar button, #ppPair button { font: 800 calc(3.6 * var(--u)) Barlow; letter-spacing: .08em; border: 0; border-radius: 99px;
     padding: calc(1.4 * var(--u)) 2.6vw; background: var(--tile); color: var(--white); }
-  #ppBar button.warn { background: #e5484d; color: var(--white); }
-  #ppBar button.main, #ppPair button.main { background: var(--lime); color: var(--ink); }
+  #ppBar button { flex: none; min-height: 48px; }
+  #ppPair button.main { background: var(--lime); color: var(--ink); }
   #ppPair { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; display: none; flex-direction: column; align-items: center;
     justify-content: center; background: rgba(11, 13, 15, .97); text-align: center; }
   #ppPair > * + * { margin-top: calc(3 * var(--u)); }
@@ -653,8 +647,6 @@ function controls() {
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppHomeBtn">${t('home')}</button>
       <button id="ppDesign">${t('design', { name: next.name })}</button>
-      <button id="ppForget">${t('forget')}</button>
-      <button class="main" id="ppPairBtn">${t('pair')}</button>
     </div>
     <div id="ppHome">
       <div class="ppBoard">
@@ -723,7 +715,6 @@ function controls() {
     if (permission) Panel.startPairing()
     else Panel.askPermission()
   }
-  document.getElementById('ppPairBtn').addEventListener('click', pair)
   document.getElementById('ppPairAgain').addEventListener('click', pair)
   document.getElementById('ppPairCancel').addEventListener('click', (e) => {
     e.stopPropagation()
@@ -738,27 +729,24 @@ function controls() {
   document.getElementById('ppPairYes').addEventListener('click', answer(true))
   document.getElementById('ppPairNo').addEventListener('click', answer(false))
   // "Entkoppeln" asks once more: the first tap turns it into "Wirklich?" for a few seconds.
-  for (const id of ['ppForget', 'ppViewForget']) {
-    const forget = document.getElementById(id)
-    let sure = null
-    const calm = () => {
-      clearTimeout(sure)
-      sure = null
-      forget.textContent = t('forget')
-      forget.classList.remove('warn')
-    }
-    forget.addEventListener('click', () => {
-      if (id === 'ppForget') showBar()
-      if (!sure) {
-        forget.textContent = t('forgetSure')
-        forget.classList.add('warn')
-        sure = setTimeout(calm, 3000)
-        return
-      }
-      calm()
-      if (window.Panel) Panel.forgetWatch()
-    })
+  const forget = document.getElementById('ppViewForget')
+  let sure = null
+  const calm = () => {
+    clearTimeout(sure)
+    sure = null
+    forget.textContent = t('forget')
+    forget.classList.remove('warn')
   }
+  forget.addEventListener('click', () => {
+    if (!sure) {
+      forget.textContent = t('forgetSure')
+      forget.classList.add('warn')
+      sure = setTimeout(calm, 3000)
+      return
+    }
+    calm()
+    if (window.Panel) Panel.forgetWatch()
+  })
   document.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', () => openView(el.dataset.open)))
   document.querySelectorAll('.ppBack').forEach((el) => el.addEventListener('click', closeView))
   document.getElementById('ppHomeBtn').addEventListener('click', (e) => {
