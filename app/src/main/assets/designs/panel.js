@@ -41,11 +41,11 @@ const TEXTS = {
     home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
     again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein',
     permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben', update: 'Panel bitte aktualisieren',
-    pairOnce: 'Nur beim ersten Mal. Halte deine Uhr bereit.', openApp: 'Padel Punto öffnen',
-    openAppHow: 'Öffne die App auf der Uhr. Sie verbindet sich von selbst.', start: 'Match starten',
-    startHow: 'Starte auf der Uhr. Der Spielstand erscheint hier von selbst.', btTitle: 'Bluetooth einschalten',
+    pairOnce: 'Nur beim ersten Mal. Halte deine Uhr bereit.', paired: '{w} gekoppelt',
+    running: 'Match läuft', runningHow: 'Beim nächsten Punkt kommt der Spielstand von selbst zurück', toScore: 'Zum Spielstand', start: 'Match starten',
+    startHow: 'Starte es auf der Uhr in Padel Punto. Der Spielstand erscheint hier von selbst.', btTitle: 'Bluetooth einschalten',
     btHow: 'Ohne Bluetooth findet die Uhr das Panel nicht', btOff: 'Bluetooth ist aus', permOff: 'Erlaubnis fehlt', designs: 'Design', active: 'Aktiv',
-    watch: 'Uhr', none: 'Keine', on: 'Verbunden', off: 'Nicht verbunden', info: 'Info', infoSub: 'Hilfe, Version', back: 'Zurück',
+    watch: 'Uhr', none: 'Keine', on: 'Verbunden', off: 'Verbindet sich, sobald ein Match läuft', info: 'Info', infoSub: 'Hilfe, Version', back: 'Zurück',
     nameHow: 'So heißt dieses Gerät per Bluetooth, solange Panel offen ist', webHow: 'Anleitungen, Hilfe und Feedback',
     private: 'Kein Internet, kein Konto', privateHow: 'Der Spielstand geht nur von der Uhr an dieses Gerät', pin: 'Tipp: Bildschirm anheften',
     pinHow: 'Dann schließt niemand Panel aus Versehen', fonts: 'Schriften',
@@ -62,11 +62,11 @@ const TEXTS = {
     home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
     again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No',
     permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow', update: 'Please update Panel',
-    pairOnce: 'Only the first time. Have your watch ready.', openApp: 'Open Padel Punto',
-    openAppHow: 'Open the app on the watch. It connects by itself.', start: 'Start a match',
-    startHow: 'Start on the watch. The score appears here by itself.', btTitle: 'Turn on Bluetooth',
+    pairOnce: 'Only the first time. Have your watch ready.', paired: '{w} paired',
+    running: 'Match running', runningHow: 'With the next point the score comes back by itself', toScore: 'Show score', start: 'Start a match',
+    startHow: 'Start it in Padel Punto on the watch. The score appears here by itself.', btTitle: 'Turn on Bluetooth',
     btHow: 'Without Bluetooth the watch cannot find Panel', btOff: 'Bluetooth is off', permOff: 'Permission missing', designs: 'Design',
-    active: 'Active', watch: 'Watch', none: 'None', on: 'Connected', off: 'Not connected', info: 'Info', infoSub: 'Help, version', back: 'Back',
+    active: 'Active', watch: 'Watch', none: 'None', on: 'Connected', off: 'Connects as soon as a match is running', info: 'Info', infoSub: 'Help, version', back: 'Back',
     nameHow: 'The Bluetooth name of this device while Panel is open', webHow: 'Guides, help and feedback', private: 'No internet, no account',
     privateHow: 'The score only goes from the watch to this device', pin: 'Tip: pin the screen', pinHow: 'Then nobody closes Panel by accident',
     fonts: 'Fonts',
@@ -83,10 +83,10 @@ const TEXTS = {
     home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
     again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No',
     permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso', update: 'Actualiza Panel',
-    pairOnce: 'Solo la primera vez. Ten el reloj a mano.', openApp: 'Abre Padel Punto', openAppHow: 'Abre la app en el reloj. Se conecta sola.',
-    start: 'Empezar partido', startHow: 'Empieza en el reloj. El marcador aparece aquí solo.', btTitle: 'Activa el Bluetooth',
+    pairOnce: 'Solo la primera vez. Ten el reloj a mano.', paired: '{w} vinculado', running: 'Partido en curso', runningHow: 'Con el próximo punto el marcador vuelve solo', toScore: 'Ver marcador',
+    start: 'Empezar partido', startHow: 'Empieza en Padel Punto en el reloj. El marcador aparece aquí solo.', btTitle: 'Activa el Bluetooth',
     btHow: 'Sin Bluetooth el reloj no encuentra el panel', btOff: 'Bluetooth desactivado', permOff: 'Falta el permiso', designs: 'Diseño',
-    active: 'Activo', watch: 'Reloj', none: 'Ninguno', on: 'Conectado', off: 'No conectado', info: 'Info', infoSub: 'Ayuda, versión', back: 'Atrás',
+    active: 'Activo', watch: 'Reloj', none: 'Ninguno', on: 'Conectado', off: 'Se conecta en cuanto hay un partido en curso', info: 'Info', infoSub: 'Ayuda, versión', back: 'Atrás',
     nameHow: 'Nombre Bluetooth de este dispositivo mientras Panel está abierto', webHow: 'Guías, ayuda y comentarios',
     private: 'Sin internet, sin cuenta', privateHow: 'El marcador solo va del reloj a este dispositivo', pin: 'Consejo: fija la pantalla',
     pinHow: 'Así nadie cierra Panel sin querer', fonts: 'Fuentes',
@@ -103,10 +103,10 @@ const TEXTS = {
     home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
     again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No',
     permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti', update: 'Aggiorna Panel',
-    pairOnce: 'Solo la prima volta. Tieni pronto l’orologio.', openApp: 'Apri Padel Punto', openAppHow: 'Apri l’app sull’orologio. Si collega da sola.',
-    start: 'Inizia la partita', startHow: 'Inizia sull’orologio. Il punteggio appare qui da solo.', btTitle: 'Attiva il Bluetooth',
+    pairOnce: 'Solo la prima volta. Tieni pronto l’orologio.', paired: '{w} associato', running: 'Partita in corso', runningHow: 'Al prossimo punto il punteggio torna da solo', toScore: 'Vedi punteggio',
+    start: 'Inizia la partita', startHow: 'Iniziala in Padel Punto sull’orologio. Il punteggio appare qui da solo.', btTitle: 'Attiva il Bluetooth',
     btHow: 'Senza Bluetooth l’orologio non trova il panel', btOff: 'Bluetooth disattivato', permOff: 'Manca l’autorizzazione', designs: 'Design',
-    active: 'Attivo', watch: 'Orologio', none: 'Nessuno', on: 'Collegato', off: 'Non collegato', info: 'Info', infoSub: 'Aiuto, versione',
+    active: 'Attivo', watch: 'Orologio', none: 'Nessuno', on: 'Collegato', off: 'Si collega appena c’è una partita in corso', info: 'Info', infoSub: 'Aiuto, versione',
     back: 'Indietro', nameHow: 'Nome Bluetooth di questo dispositivo finché Panel è aperto', webHow: 'Guide, aiuto e feedback',
     private: 'Niente internet, nessun account', privateHow: 'Il punteggio va solo dall’orologio a questo dispositivo',
     pin: 'Consiglio: blocca la schermata', pinHow: 'Così nessuno chiude Panel per sbaglio', fonts: 'Caratteri',
@@ -123,11 +123,11 @@ const TEXTS = {
     home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
     again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non',
     permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser', update: 'Mettez Panel à jour',
-    pairOnce: 'Une seule fois. Gardez votre montre à portée de main.', openApp: 'Ouvrir Padel Punto',
-    openAppHow: 'Ouvrez l’app sur la montre. Elle se connecte toute seule.', start: 'Lancer un match',
-    startHow: 'Lancez-le sur la montre. Le score s’affiche ici tout seul.', btTitle: 'Activer le Bluetooth',
+    pairOnce: 'Une seule fois. Gardez votre montre à portée de main.', paired: '{w} associée',
+    running: 'Match en cours', runningHow: 'Au prochain point, le score revient tout seul', toScore: 'Voir le score', start: 'Lancer un match',
+    startHow: 'Lancez-le dans Padel Punto sur la montre. Le score s’affiche ici tout seul.', btTitle: 'Activer le Bluetooth',
     btHow: 'Sans Bluetooth, la montre ne trouve pas le panel', btOff: 'Bluetooth désactivé', permOff: 'Autorisation manquante', designs: 'Design',
-    active: 'Actif', watch: 'Montre', none: 'Aucune', on: 'Connectée', off: 'Non connectée', info: 'Infos', infoSub: 'Aide, version', back: 'Retour',
+    active: 'Actif', watch: 'Montre', none: 'Aucune', on: 'Connectée', off: 'Se connecte dès qu’un match est en cours', info: 'Infos', infoSub: 'Aide, version', back: 'Retour',
     nameHow: 'Nom Bluetooth de cet appareil tant que Panel est ouvert', webHow: 'Guides, aide et avis', private: 'Sans internet, sans compte',
     privateHow: 'Le score va uniquement de la montre à cet appareil', pin: 'Astuce : épinglez l’écran',
     pinHow: 'Ainsi, personne ne ferme Panel par erreur', fonts: 'Polices',
@@ -441,19 +441,24 @@ function renderPair(p) {
 }
 
 // What the start screen says: only the one next step. look: the color of the dot, button: the text
-// of the big button or '' when there is nothing to tap here.
-function homeStep(allowed, on, p) {
+// of the big button or '' when there is nothing to tap here. The watch connects only while a match
+// is open on it, so a paired watch that is not connected is the normal case before a match.
+// running: a match is going on (the start screen was opened from the bar).
+function homeStep(allowed, on, p, running) {
   if (!allowed) return { look: 'warn', status: t('permOff'), title: t('permTitle'), how: t('permHow'), button: t('permAsk') }
   if (!on) return { look: 'warn', status: t('btOff'), title: t('btTitle'), how: t('btHow'), button: '' }
   if (!p.watch) return { look: '', status: t('noWatch'), title: t('pair'), how: t('pairOnce'), button: t('pair') }
-  if (!p.connected) return { look: 'warn', status: t('watchOff', { w: p.watch }), title: t('openApp'), how: t('openAppHow'), button: '' }
-  return { look: 'on', status: t('watchOn', { w: p.watch }), title: t('start'), how: t('startHow'), button: '' }
+  const status = t(p.connected ? 'watchOn' : 'paired', { w: p.watch })
+  if (running) return { look: 'on', status, title: t('running'), how: t('runningHow'), button: t('toScore') }
+  return { look: 'on', status, title: t('start'), how: t('startHow'), button: '' }
 }
+
+const matchRunning = () => startedAt !== null && endedAt === null && panel.connected
 
 function renderHome() {
   const set = (id, text) => (document.getElementById(id).textContent = text)
   const show = (id, on) => (document.getElementById(id).style.display = on ? '' : 'none')
-  const step = homeStep(permission, bluetooth, panel)
+  const step = homeStep(permission, bluetooth, panel, matchRunning())
   document.getElementById('ppHomeDot').className = step.look
   set('ppHomeStatus', step.status)
   set('ppHomeTitle', step.title)
@@ -720,7 +725,12 @@ function controls() {
     e.stopPropagation()
     if (window.Panel) Panel.cancelPairing()
   })
-  document.getElementById('ppHomePair').addEventListener('click', pair)
+  // the big button: back to the score during a match, else pairing or the permission
+  document.getElementById('ppHomePair').addEventListener('click', (e) => {
+    if (!permission || !bluetooth || !panel.watch || !matchRunning()) return pair(e)
+    e.stopPropagation()
+    document.body.classList.remove('pp-home')
+  })
   document.getElementById('ppViewPair').addEventListener('click', pair)
   const answer = (ok) => (e) => {
     e.stopPropagation()

@@ -275,14 +275,16 @@ test('match clock: goes on after a design change, takes less time from the watch
 })
 
 test('start screen: only the one next step, a big button only where a tap helps', () => {
-  const step = (allowed, on, p) => plain(de.homeStep(allowed, on, { watch: '', connected: false, ...p }))
+  const step = (allowed, on, p, running = false) => plain(de.homeStep(allowed, on, { watch: '', connected: false, ...p }, running))
   const x = de.TEXTS.de
   assert.deepEqual([step(false, true).title, step(false, true).button], [x.permTitle, x.permAsk])
   assert.deepEqual([step(true, false, { watch: 'Bip 6' }).title, step(true, false).button], [x.btTitle, ''])
   assert.deepEqual([step(true, true).title, step(true, true).button], [x.pair, x.pair])
-  assert.deepEqual([step(true, true, { watch: 'Bip 6' }).title, step(true, true, { watch: 'Bip 6' }).button], [x.openApp, ''])
-  const ready = step(true, true, { watch: 'Bip 6', connected: true })
-  assert.deepEqual([ready.title, ready.status, ready.look, ready.button], [x.start, 'Bip 6 verbunden', 'on', ''])
+  // the watch connects only during a match: paired is enough to start one
+  const ready = step(true, true, { watch: 'Bip 6' })
+  assert.deepEqual([ready.title, ready.status, ready.button], [x.start, 'Bip 6 gekoppelt', ''])
+  const running = step(true, true, { watch: 'Bip 6', connected: true }, true)
+  assert.deepEqual([running.title, running.status, running.button], [x.running, 'Bip 6 verbunden', x.toScore])
 })
 
 test('start screen: every design has its picture', () => {
