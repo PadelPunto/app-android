@@ -47,7 +47,7 @@ test('winner and server must be a team, else the designs would break', () => {
 })
 
 test('the designs put nothing from a message in as HTML', () => {
-  for (const file of ['arena.html', 'court.html', 'board.html', 'duel.html', 'led.js'])
+  for (const file of ['band.html', 'board.html', 'duel.html', 'arena.html', 'court.html', 'led.js'])
     assert.ok(!/innerHTML|insertAdjacentHTML|outerHTML/.test(readFileSync(new URL(file, ASSETS), 'utf8')), file)
 })
 

@@ -3,6 +3,7 @@ package io.github.fattoni.padelpuntopanel
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.ActivityManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
@@ -12,6 +13,7 @@ import android.content.IntentFilter
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -22,6 +24,7 @@ import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import org.json.JSONObject
 
 // Shows the scoreboard (assets/index.html) full screen with the screen kept on, and passes
@@ -89,6 +92,11 @@ class MainActivity : Activity() {
             @JavascriptInterface
             fun askPermission() = runOnUiThread { askBluetoothPermission() }
 
+            // "Anheften"/"Lösen" in the info view: Android's screen pinning, so nobody leaves Panel by
+            // accident. Android asks before it pins; onWindowFocusChanged tells the page the result.
+            @JavascriptInterface
+            fun pinScreen(on: Boolean) = runOnUiThread { pin(on) }
+
             // The version for the info view.
             @JavascriptInterface
             fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
@@ -104,7 +112,7 @@ class MainActivity : Activity() {
         val debug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         val page = intent.getStringExtra("page")?.takeIf { debug } ?: "index.html"
         web.loadUrl("file:///android_asset/$page")
-        setContentView(web)
+        setContentView(besideCutout(web))
         registerReceiver(bluetoothState, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED))
     }
 
@@ -153,6 +161,39 @@ class MainActivity : Activity() {
         val on = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
         run("setBluetooth", on.toString())
         panel.start()
+    }
+
+    // The page uses the whole screen except the strip with the camera hole, on every Android version
+    // (by itself Android 15 draws below the hole, older ones leave the strip black).
+    private fun besideCutout(view: View): View {
+        val frame = FrameLayout(this)
+        frame.setBackgroundColor(Color.BLACK)
+        frame.addView(view)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            frame.setOnApplyWindowInsetsListener { v, insets ->
+                val c = insets.displayCutout
+                v.setPadding(c?.safeInsetLeft ?: 0, c?.safeInsetTop ?: 0, c?.safeInsetRight ?: 0, c?.safeInsetBottom ?: 0)
+                insets
+            }
+        }
+        return frame
+    }
+
+    private fun pin(on: Boolean) {
+        try {
+            if (on) startLockTask() else stopLockTask()
+        } catch (e: RuntimeException) {
+            // not allowed here (e.g. pinned by a device owner): nothing changes
+        }
+        web.postDelayed(::reportPinned, 500)
+    }
+
+    private fun reportPinned() {
+        val manager = getSystemService(ActivityManager::class.java)
+        run("setPinned", (manager.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE).toString())
     }
 
     // Back first closes an open view of the start screen (closeView on the page), then the app.
@@ -207,7 +248,10 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) {
+            hideSystemBars()
+            reportPinned()
+        }
     }
 
     // Full screen; the bars come back for a moment with a swipe from the edge. Android 8–10 know

@@ -1,15 +1,9 @@
-// Draws the LED designs (board.html, duel.html). Both have the rows #r0 and #r1 and the box .mid,
+// Draws the LED designs (band.html, board.html, duel.html). All have the rows #r0 and #r1 and the box .mid,
 // which shows the match time, or the hint in lime while there is one; #duel and #past only in duel.html.
 const midText = document.getElementById('mid')
 
 function renderTime(time) {
   if (!document.body.classList.contains('hinting')) midText.textContent = time
-}
-
-// A text that is too long gets smaller letters.
-function fit(el) {
-  el.style.fontSize = ''
-  if (el.scrollWidth > el.clientWidth) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * el.clientWidth * 0.98) / el.scrollWidth + 'px'
 }
 
 function render(s) {

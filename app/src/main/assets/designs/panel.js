@@ -1,8 +1,8 @@
 // Protocol: PROTOCOL.md in github.com/PadelPunto/protocol.
-// Shared by the designs (arena.html, court.html, board.html, duel.html): turns what the watch sends (PROTOCOL.md) into
+// Shared by the designs (band.html, board.html, duel.html, arena.html, court.html): turns what the watch sends (PROTOCOL.md) into
 // the state the page draws with render(state, prev), keeps the match time running, and adds the
 // start screen (until the first score arrives) and the controls: the tablet code in a corner, and
-// on a tap a bar with "Startseite" and the design choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
+// on a tap a bar with "Startseite" (the design is chosen there, not during the game). MainActivity calls setScore(text), setStatus(text) and setPanel(p).
 // With ?demo in the address (in a browser) the page plays demo.js instead.
 //
 // The state for render():
@@ -10,12 +10,14 @@
 //   a match tiebreak as its points), set: number of the running set, serve: 0 | 1,
 //   hint: [text, team (-1 = none)] or null, win: team that just won a game, set or match
 //   (-1 draw) or null, winWord: 'SPIEL' | 'SATZ' | 'SIEG' (in the tablet's language), over: the match is over, time: '52:10'
+// The first one is the standard (assets/index.html opens it until another is chosen). name: the
+// same in every language; text: a key of TEXTS.
 const DESIGNS = [
-  { file: 'arena.html', name: 'Arena' },
-  { file: 'court.html', name: 'Court' },
-  // these two have a name in each language (TEXTS)
+  { file: 'band.html', text: 'designBand' },
   { file: 'board.html', text: 'designBoard' },
   { file: 'duel.html', text: 'designDuel' },
+  { file: 'arena.html', name: 'Arena' },
+  { file: 'court.html', name: 'Court' },
 ]
 // Team colors in the order of Padel Punto (field c): green, blue, orange, pink, purple, red, cyan, white
 const COLORS = ['#5ee08a', '#6aa8ff', '#ffa24c', '#ff6fae', '#b48cff', '#ff5a5f', '#4fd8e0', '#e8ecef']
@@ -41,7 +43,7 @@ const TEXTS = {
     watchOn: '{w} verbunden', watchOff: '{w} nicht verbunden', noWatch: 'Keine Uhr gekoppelt',
     pairAsk: 'ZEIGT DIE UHR DIESE ZAHL?', pairTitle: 'UHR KOPPELN', pairAskHow: 'Gleiche Zahl auf der Uhr? Dann „Passt“ – sonst „Nein“',
     pairWait: 'Einen Moment …', pairHow: 'Auf der Uhr den Panel-Knopf neben dem Logo (ältere Version: Optionen › „Panel koppeln“), dann „Koppeln“', pairLeft: 'noch {n} s',
-    home: 'Startseite', design: 'Design: {name}', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
+    home: 'Startseite', forget: 'Entkoppeln', forgetSure: 'Wirklich entkoppeln?', pair: 'Uhr koppeln',
     again: 'Neu starten', cancel: 'Abbrechen', yes: 'Passt', no: 'Nein',
     permTitle: 'Bluetooth erlauben', permHow: 'Ohne die Bluetooth-Erlaubnis findet die Uhr das Panel nicht', permAsk: 'Erlaubnis geben', update: 'Panel bitte aktualisieren',
     pairOnce: 'Nur beim ersten Mal. Halte deine Uhr bereit.', paired: '{w} gekoppelt',
@@ -50,9 +52,10 @@ const TEXTS = {
     btHow: 'Ohne Bluetooth findet die Uhr das Panel nicht', btOff: 'Bluetooth ist aus', permOff: 'Erlaubnis fehlt', designs: 'Design', active: 'Aktiv',
     watch: 'Uhr', none: 'Keine', on: 'Verbunden', off: 'Verbindet sich, sobald ein Match läuft', info: 'Info', infoSub: 'Hilfe, Version', back: 'Zurück',
     nameHow: 'So heißt dieses Gerät per Bluetooth, solange Panel offen ist', webHow: 'Anleitungen, Hilfe und Feedback',
-    private: 'Kein Internet, kein Konto', privateHow: 'Der Spielstand geht nur von der Uhr an dieses Gerät', pin: 'Tipp: Bildschirm anheften',
-    pinHow: 'Dann schließt niemand Panel aus Versehen', fonts: 'Schriften',
+    private: 'Kein Internet, kein Konto', privateHow: 'Der Spielstand geht nur von der Uhr an dieses Gerät', pin: 'Bildschirm anheften',
+    pinHow: 'Dann schließt niemand Panel aus Versehen', pinned: 'Angeheftet: Panel bleibt offen, bis du es hier löst', pinDo: 'Anheften', unpin: 'Lösen', fonts: 'Schriften',
     designBoard: 'Tafel', designDuel: 'Duell',
+    designBand: 'Mittelband',
   },
   en: {
     deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
@@ -63,7 +66,7 @@ const TEXTS = {
     watchOn: '{w} connected', watchOff: '{w} not connected', noWatch: 'No watch paired',
     pairAsk: 'DOES THE WATCH SHOW THIS NUMBER?', pairTitle: 'PAIR WATCH', pairAskHow: 'Same number on the watch? Then “Yes” – otherwise “No”',
     pairWait: 'One moment …', pairHow: 'On the watch, the Panel button next to the logo (older version: Options › “Pair panel”), then “Pair”', pairLeft: '{n} s left',
-    home: 'Home', design: 'Design: {name}', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
+    home: 'Home', forget: 'Unpair', forgetSure: 'Really unpair?', pair: 'Pair watch',
     again: 'Start again', cancel: 'Cancel', yes: 'Yes', no: 'No',
     permTitle: 'Allow Bluetooth', permHow: 'Without the Bluetooth permission the watch cannot find Panel', permAsk: 'Allow', update: 'Please update Panel',
     pairOnce: 'Only the first time. Have your watch ready.', paired: '{w} paired',
@@ -72,9 +75,10 @@ const TEXTS = {
     btHow: 'Without Bluetooth the watch cannot find Panel', btOff: 'Bluetooth is off', permOff: 'Permission missing', designs: 'Design',
     active: 'Active', watch: 'Watch', none: 'None', on: 'Connected', off: 'Connects as soon as a match is running', info: 'Info', infoSub: 'Help, version', back: 'Back',
     nameHow: 'The Bluetooth name of this device while Panel is open', webHow: 'Guides, help and feedback', private: 'No internet, no account',
-    privateHow: 'The score only goes from the watch to this device', pin: 'Tip: pin the screen', pinHow: 'Then nobody closes Panel by accident',
+    privateHow: 'The score only goes from the watch to this device', pin: 'Pin the screen', pinHow: 'Then nobody closes Panel by accident', pinned: 'Pinned: Panel stays open until you unpin it here', pinDo: 'Pin', unpin: 'Unpin',
     fonts: 'Fonts',
     designBoard: 'Board', designDuel: 'Duel',
+    designBand: 'Band',
   },
   es: {
     deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -85,7 +89,7 @@ const TEXTS = {
     watchOn: '{w} conectado', watchOff: '{w} no conectado', noWatch: 'Ningún reloj vinculado',
     pairAsk: '¿MUESTRA EL RELOJ ESTE NÚMERO?', pairTitle: 'VINCULAR RELOJ', pairAskHow: '¿El mismo número en el reloj? Entonces «Sí», si no «No»',
     pairWait: 'Un momento …', pairHow: 'En el reloj, el botón Panel junto al logo (versión anterior: Opciones › «Vincular panel») y luego «Vincular»', pairLeft: 'quedan {n} s',
-    home: 'Inicio', design: 'Diseño: {name}', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
+    home: 'Inicio', forget: 'Desvincular', forgetSure: '¿Desvincular de verdad?', pair: 'Vincular reloj',
     again: 'Empezar de nuevo', cancel: 'Cancelar', yes: 'Sí', no: 'No',
     permTitle: 'Permitir Bluetooth', permHow: 'Sin el permiso de Bluetooth el reloj no encuentra el panel', permAsk: 'Dar permiso', update: 'Actualiza Panel',
     pairOnce: 'Solo la primera vez. Ten el reloj a mano.', paired: '{w} vinculado', running: 'Partido en curso', runningHow: 'Con el próximo punto el marcador vuelve solo', toScore: 'Ver marcador',
@@ -93,9 +97,10 @@ const TEXTS = {
     btHow: 'Sin Bluetooth el reloj no encuentra el panel', btOff: 'Bluetooth desactivado', permOff: 'Falta el permiso', designs: 'Diseño',
     active: 'Activo', watch: 'Reloj', none: 'Ninguno', on: 'Conectado', off: 'Se conecta en cuanto hay un partido en curso', info: 'Info', infoSub: 'Ayuda, versión', back: 'Atrás',
     nameHow: 'Nombre Bluetooth de este dispositivo mientras Panel está abierto', webHow: 'Guías, ayuda y comentarios',
-    private: 'Sin internet, sin cuenta', privateHow: 'El marcador solo va del reloj a este dispositivo', pin: 'Consejo: fija la pantalla',
-    pinHow: 'Así nadie cierra Panel sin querer', fonts: 'Fuentes',
+    private: 'Sin internet, sin cuenta', privateHow: 'El marcador solo va del reloj a este dispositivo', pin: 'Fijar la pantalla',
+    pinHow: 'Así nadie cierra Panel sin querer', pinned: 'Fijada: Panel sigue abierto hasta que la sueltes aquí', pinDo: 'Fijar', unpin: 'Soltar', fonts: 'Fuentes',
     designBoard: 'Marcador', designDuel: 'Duelo',
+    designBand: 'Franja',
   },
   it: {
     deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -106,7 +111,7 @@ const TEXTS = {
     watchOn: '{w} collegato', watchOff: '{w} non collegato', noWatch: 'Nessun orologio associato',
     pairAsk: 'L’OROLOGIO MOSTRA QUESTO NUMERO?', pairTitle: 'ASSOCIA OROLOGIO', pairAskHow: 'Stesso numero sull’orologio? Allora «Sì», altrimenti «No»',
     pairWait: 'Un momento …', pairHow: 'Sull’orologio, il pulsante Panel accanto al logo (versione precedente: Opzioni › «Associa panel»), poi «Associa»', pairLeft: 'ancora {n} s',
-    home: 'Home', design: 'Design: {name}', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
+    home: 'Home', forget: 'Dissocia', forgetSure: 'Dissociare davvero?', pair: 'Associa orologio',
     again: 'Ricomincia', cancel: 'Annulla', yes: 'Sì', no: 'No',
     permTitle: 'Consenti Bluetooth', permHow: 'Senza l’autorizzazione Bluetooth l’orologio non trova il panel', permAsk: 'Consenti', update: 'Aggiorna Panel',
     pairOnce: 'Solo la prima volta. Tieni pronto l’orologio.', paired: '{w} associato', running: 'Partita in corso', runningHow: 'Al prossimo punto il punteggio torna da solo', toScore: 'Vedi punteggio',
@@ -115,8 +120,9 @@ const TEXTS = {
     active: 'Attivo', watch: 'Orologio', none: 'Nessuno', on: 'Collegato', off: 'Si collega appena c’è una partita in corso', info: 'Info', infoSub: 'Aiuto, versione',
     back: 'Indietro', nameHow: 'Nome Bluetooth di questo dispositivo finché Panel è aperto', webHow: 'Guide, aiuto e feedback',
     private: 'Niente internet, nessun account', privateHow: 'Il punteggio va solo dall’orologio a questo dispositivo',
-    pin: 'Consiglio: blocca la schermata', pinHow: 'Così nessuno chiude Panel per sbaglio', fonts: 'Caratteri',
+    pin: 'Blocca la schermata', pinHow: 'Così nessuno chiude Panel per sbaglio', pinned: 'Bloccata: Panel resta aperto finché non la sblocchi qui', pinDo: 'Blocca', unpin: 'Sblocca', fonts: 'Caratteri',
     designBoard: 'Tabellone', designDuel: 'Duello',
+    designBand: 'Fascia',
   },
   fr: {
     deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -127,7 +133,7 @@ const TEXTS = {
     watchOn: '{w} connectée', watchOff: '{w} non connectée', noWatch: 'Aucune montre associée',
     pairAsk: 'LA MONTRE AFFICHE-T-ELLE CE NOMBRE ?', pairTitle: 'ASSOCIER LA MONTRE', pairAskHow: 'Même nombre sur la montre ? Alors « Oui », sinon « Non »',
     pairWait: 'Un instant …', pairHow: 'Sur la montre, le bouton Panel à côté du logo (ancienne version : Options › « Associer le panel »), puis « Associer »', pairLeft: 'encore {n} s',
-    home: 'Accueil', design: 'Design : {name}', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
+    home: 'Accueil', forget: 'Dissocier', forgetSure: 'Vraiment dissocier ?', pair: 'Associer la montre',
     again: 'Recommencer', cancel: 'Annuler', yes: 'Oui', no: 'Non',
     permTitle: 'Autoriser le Bluetooth', permHow: 'Sans l’autorisation Bluetooth, la montre ne trouve pas le panel', permAsk: 'Autoriser', update: 'Mettez Panel à jour',
     pairOnce: 'Une seule fois. Gardez votre montre à portée de main.', paired: '{w} associée',
@@ -136,9 +142,10 @@ const TEXTS = {
     btHow: 'Sans Bluetooth, la montre ne trouve pas le panel', btOff: 'Bluetooth désactivé', permOff: 'Autorisation manquante', designs: 'Design',
     active: 'Actif', watch: 'Montre', none: 'Aucune', on: 'Connectée', off: 'Se connecte dès qu’un match est en cours', info: 'Infos', infoSub: 'Aide, version', back: 'Retour',
     nameHow: 'Nom Bluetooth de cet appareil tant que Panel est ouvert', webHow: 'Guides, aide et avis', private: 'Sans internet, sans compte',
-    privateHow: 'Le score va uniquement de la montre à cet appareil', pin: 'Astuce : épinglez l’écran',
-    pinHow: 'Ainsi, personne ne ferme Panel par erreur', fonts: 'Polices',
+    privateHow: 'Le score va uniquement de la montre à cet appareil', pin: 'Épingler l’écran',
+    pinHow: 'Ainsi, personne ne ferme Panel par erreur', pinned: 'Épinglé : Panel reste ouvert jusqu’à ce que vous le libériez ici', pinDo: 'Épingler', unpin: 'Libérer', fonts: 'Polices',
     designBoard: 'Tableau', designDuel: 'Duel',
+    designBand: 'Bandeau',
   },
 }
 // The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
@@ -185,6 +192,8 @@ let panel = { code: '', pairLeft: 0, checking: false, check: 0, watch: '', conne
 let permission = true
 // false while Bluetooth is switched off (MainActivity calls setBluetooth)
 let bluetooth = true
+// true while the screen is pinned (MainActivity calls setPinned)
+let pinned = false
 
 function timeText(ms) {
   const s = Math.max(0, Math.floor(ms / 1000))
@@ -394,6 +403,12 @@ function setBluetooth(on) {
   renderHome()
 }
 
+// Called by the app: whether Android has pinned the screen (Panel cannot be left by accident).
+function setPinned(on) {
+  pinned = !!on
+  renderHome()
+}
+
 function setStatus(text) {
   for (const id of ['ppStatus', 'ppViewStatus']) {
     const el = document.getElementById(id)
@@ -408,6 +423,7 @@ function setPanel(p) {
     lostTimer = null
   }
   panel = p
+  if (!document.getElementById('ppHome')) return // see renderHome
   const name = 'PPP-' + p.code
   document.getElementById('ppCode').textContent = name
   document.getElementById('ppWatch').textContent = p.watch
@@ -465,6 +481,8 @@ function homeStep(allowed, on, p, running) {
 const matchRunning = () => startedAt !== null && endedAt === null && panel.connected
 
 function renderHome() {
+  // The app can call before the page is built; it sends everything again once the page has loaded.
+  if (!document.getElementById('ppHome')) return
   const set = (id, text) => (document.getElementById(id).textContent = text)
   const show = (id, on) => (document.getElementById(id).style.display = on ? '' : 'none')
   const step = homeStep(permission, bluetooth, panel, matchRunning())
@@ -482,6 +500,9 @@ function renderHome() {
   set('ppViewPair', t(permission ? 'pair' : 'permAsk'))
   show('ppViewPair', !panel.watch || !permission)
   show('ppViewForget', panel.watch)
+  // the view "Info"
+  set('ppPinHow', t(pinned ? 'pinned' : 'pinHow'))
+  set('ppPin', t(pinned ? 'unpin' : 'pinDo'))
 }
 
 // The views behind the three buttons of the start screen: 'design', 'watch' or 'info'.
@@ -517,6 +538,12 @@ function bump(el, text) {
   el.classList.remove('bump')
   void el.offsetWidth
   el.classList.add('bump')
+}
+
+// A name too long for its place (8 wide letters, three sets) gets smaller letters.
+function fit(el) {
+  el.style.fontSize = ''
+  if (el.scrollWidth > el.clientWidth) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * el.clientWidth * 0.98) / el.scrollWidth + 'px'
 }
 
 // Plays the CSS animation class cls on el again from the start.
@@ -608,12 +635,11 @@ const CSS = `
     border-radius: 99px; background: var(--tile); font: 800 calc(4.2 * var(--f))/1 Barlow; }
   #ppHome .ppBack svg { margin-right: .6vw; stroke: var(--white); }
   .ppBody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
-  .ppPicks { display: flex; justify-content: center; }
-  #ppHome .ppPicks button { width: 21vw; padding: calc(1.6 * var(--u)); border: calc(.7 * var(--u)) solid var(--tile); border-radius: calc(3 * var(--u)); background: var(--card); }
-  #ppHome .ppPicks button + button { margin-left: 2vw; }
+  .ppPicks { display: flex; flex-wrap: wrap; justify-content: center; width: calc(134 * var(--u)); margin: calc(-1 * var(--u)) auto; } /* three in a row */
+  #ppHome .ppPicks button { width: calc(42 * var(--u)); margin: calc(1 * var(--u)); padding: calc(1.2 * var(--u)); border: calc(.7 * var(--u)) solid var(--tile); border-radius: calc(3 * var(--u)); background: var(--card); }
   #ppHome .ppPicks button.on { border-color: var(--lime); }
   .ppPicks img { display: block; width: 100%; border-radius: calc(1.6 * var(--u)); }
-  .ppPicks span { display: flex; align-items: center; justify-content: space-between; min-height: calc(9 * var(--u)); padding: 0 .8vw; font: 800 calc(4.6 * var(--f))/1 Barlow; }
+  .ppPicks span { display: flex; align-items: center; justify-content: space-between; min-height: calc(7.6 * var(--u)); padding: 0 .8vw; font: 800 calc(4.2 * var(--f))/1 Barlow; }
   .ppPicks em { font: 600 calc(3.4 * var(--f))/1 Barlow; color: var(--lime); }
   .ppLine { flex: none; display: flex; align-items: center; min-height: calc(17 * var(--u)); padding: calc(2 * var(--u)) 2.4vw; border-radius: calc(3 * var(--u)); background: var(--card); }
   .ppLine + .ppLine { margin-top: calc(2.4 * var(--u)); }
@@ -644,7 +670,6 @@ function controls() {
   style.textContent = CSS
   document.head.appendChild(style)
   const here = location.pathname.split('/').pop()
-  const next = DESIGNS[(DESIGNS.findIndex((d) => d.file === here) + 1) % DESIGNS.length]
   const icon = (path) => `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`
   const line = (path, title, how) => `<div class="ppLine">${icon(path)}<div><b>${title}</b><span>${how}</span></div></div>`
   const view = (name, title, body) => `<div class="ppView" data-view="${name}">
@@ -663,7 +688,6 @@ function controls() {
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppHomeBtn">${t('home')}</button>
-      <button id="ppDesign">${t('design', { name: designName(next) })}</button>
     </div>
     <div id="ppHome">
       <div class="ppBoard">
@@ -690,8 +714,9 @@ function controls() {
           <button class="main" id="ppViewPair"></button><button id="ppViewForget">${t('forget')}</button></div>
         <div class="ppLine">${icon(ICONS.tablet)}<div><b id="ppViewCode"></b><span>${t('nameHow')}</span></div></div>
         <div class="ppSmall" id="ppViewStatus"></div>`)}
-      ${view('info', t('info'), `${line(ICONS.web, 'padelpunto.github.io', t('webHow'))}${line(ICONS.lock, t('private'), t('privateHow'))}${line(ICONS.pin, t('pin'), t('pinHow'))}
-        <div class="ppSmall">${version ? `Version ${version} · ` : ''}Open Source, GPL-3.0 · ${t('fonts')}: Barlow Condensed, Bebas Neue (OFL), Ubuntu (UFL)</div>`)}
+      ${view('info', t('info'), `${line(ICONS.web, 'padelpunto.github.io', t('webHow'))}${line(ICONS.lock, t('private'), t('privateHow'))}
+        <div class="ppLine">${icon(ICONS.pin)}<div><b>${t('pin')}</b><span id="ppPinHow"></span></div><button id="ppPin"></button></div>
+        <div class="ppSmall">${version ? `Version ${version} · ` : ''}Open Source, GPL-3.0 · ${t('fonts')}: Barlow Condensed (OFL), Ubuntu (UFL)</div>`)}
     </div>
     <div id="ppPair">
       <div class="label2" id="ppPairLabel"></div>
@@ -779,6 +804,10 @@ function controls() {
     bar.classList.remove('on')
     goHome()
   })
+  // Android asks once more before it pins the screen
+  document.getElementById('ppPin').addEventListener('click', () => {
+    if (window.Panel) Panel.pinScreen(!pinned)
+  })
   const useDesign = (file) => {
     if (file === here) return closeView()
     try {
@@ -786,7 +815,6 @@ function controls() {
     } catch (e) {}
     location.replace(file)
   }
-  document.getElementById('ppDesign').addEventListener('click', () => useDesign(next.file))
   document.querySelectorAll('[data-design]').forEach((el) => el.addEventListener('click', () => useDesign(el.dataset.design)))
 }
 

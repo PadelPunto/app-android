@@ -31,8 +31,8 @@
     background: repeating-linear-gradient(var(--white) 0, var(--white) calc(1.2 * var(--u)), transparent calc(1.2 * var(--u)), transparent calc(2.4 * var(--u))); opacity: .5; }
   .net::before { left: 0; } .net::after { right: 0; }
   .net .top { align-self: end; text-align: center; }
-  .net img { width: 8.5vw; display: block; margin: 0 auto calc(1 * var(--u)); }
-  .net .wordmark { font-size: calc(2.6 * var(--u)); color: var(--muted); }
+  .net img { width: calc(13 * var(--u)); display: block; margin: 0 auto calc(1 * var(--u)); }
+  .net .wordmark { display: block; line-height: 1.2; font-size: calc(2.6 * var(--u)); color: var(--muted); }
   .games { align-self: start; margin-top: calc(11 * var(--u)); text-align: center; } /* below the hint, also with three sets listed */
   .games .cap { font: 600 calc(2.4 * var(--u)) Barlow; letter-spacing: .35em; color: var(--muted); }
   .games .now { font: 900 calc(19 * var(--u))/1 Barlow; }
@@ -52,6 +52,7 @@
   .stamp.go { animation: stamp 3.6s cubic-bezier(.2,1.4,.4,1) forwards; }
   @keyframes stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 12%, 80% { opacity: 1; transform: scale(1) rotate(-8deg); }
     100% { opacity: 0; transform: scale(.9) rotate(-8deg); } }
+  @media (max-height: 500px) { .points { font-size: calc(46 * var(--u)); padding-top: 0; } }
 </style>
 </head>
 <body>

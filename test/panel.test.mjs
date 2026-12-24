@@ -287,6 +287,16 @@ test('start screen: only the one next step, a big button only where a tap helps'
   assert.deepEqual([running.title, running.status, running.button], [x.running, 'Bip 6 verbunden', x.toScore])
 })
 
+test('the app may call before the page is built: nothing breaks, the state is kept', () => {
+  const page = loadPanel('de')
+  assert.doesNotThrow(() => {
+    page.setPinned(true)
+    page.setBluetooth(false)
+    page.setPermission(true)
+    page.setPanel({ code: '4711', watch: '', connected: false, pairLeft: 0, check: 0, checking: false })
+  })
+})
+
 test('start screen: every design has its picture', () => {
   const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
   const files = [...page.matchAll(/file: '(\w+)\.html'/g)].map((m) => m[1])
@@ -294,6 +304,7 @@ test('start screen: every design has its picture', () => {
   // and the start page of the app knows them all, else the choice is lost at the next start
   const index = readFileSync(new URL('../index.html', DESIGNS), 'utf8')
   for (const f of files) assert.ok(index.includes(`'${f}.html'`), `index.html: ${f}`)
+  assert.ok(index.includes(`let design = '${files[0]}.html'`), 'the first design is the standard')
   const pictures = readdirSync(new URL('previews/', DESIGNS))
   for (const f of files) assert.ok(pictures.includes(f + '.png'), f)
 })

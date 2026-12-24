@@ -1,8 +1,7 @@
 # Draws the pictures for the GitHub README: the banner (also the repo's social preview) with the
 # tablet and the Padel Punto watch in front of it, and each tablet screen in a tablet frame.
-# The bare screens in docs/images/screenshots are real screenshots of the Galaxy Tab A7
-# (adb exec-out screencap -p), 2000×1200; banner.png is the same page (arena.html?lang=en) taken in
-# Chromium at that size, text 10 % larger as on that tablet. The logo, the court lines, the fonts and the watch
+# The bare screens in docs/images/screenshots come from tools/screens.mjs (run it first), at the size
+# of the Galaxy Tab A7, 2000×1200. The logo, the court lines, the fonts and the watch
 # picture come from the Padel Punto repository next to this one (../Uhr), so
 # both READMEs look alike.
 # Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/tablet/*.png)
@@ -81,7 +80,7 @@ def banner():
     d.text((x, 484), 'Live scoreboard for Padel Punto', font=font(22, 'Regular'), fill=MUTED)
     f = font(19, 'Medium')
     rows = (('Live over Bluetooth', 'No phone, no internet'),
-            ('Two designs', 'Pairs in seconds', 'Free & open source'))
+            ('Five designs', 'Pairs in seconds', 'Free & open source'))
     for row, ts in enumerate(rows):
         px, py = x, 524 + row * 44
         for t in ts:
@@ -103,7 +102,7 @@ def main():
     os.makedirs(os.path.join(IMAGES, 'tablet'), exist_ok=True)
     banner().save(os.path.join(IMAGES, 'banner.png'), optimize=True)
     print(os.path.join(IMAGES, 'banner.png'))
-    for name in ('arena', 'court', 'home', 'check'):
+    for name in ('band', 'board', 'duel', 'arena', 'court', 'home', 'check'):
         out = os.path.join(IMAGES, 'tablet', name + '.png')
         tablet(name, 1000).save(out, optimize=True)
         print(out)

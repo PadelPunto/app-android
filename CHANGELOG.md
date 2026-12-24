@@ -2,6 +2,30 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## 1.1.0 · (date of the release)
+
+> Three new LED designs and a new start screen that tells you the one next step.
+
+### ✨ New
+
+- **Three LED designs:** Band, Board and Duel, black with bright points like a real scoreboard. Band
+  is the new standard; Arena and Court are still there. A design you chose yourself stays.
+- **New start screen:** the next step big on the left, on the right the design as a picture, your
+  watch and info.
+- **Pin the screen:** under “Info”, so nobody closes Panel by accident.
+- **Info:** version, help and what Panel does with your data (nothing leaves the device).
+
+### 🔧 Changed
+
+- **During a match** the bar only leads to the start screen. Design and unpairing are found there.
+- **Text size** follows the screen, not the font size set in Android, so nothing is cut off.
+- **Back** first closes an open page instead of the app.
+
+### 🐛 Fixed
+
+- **Phones with a camera hole:** the hole no longer covers a part of the scoreboard.
+- **Court on phones:** the logo is no longer cut off, more space between the points and the serve.
+
 ## 1.0.2 · (date of Padel Punto 2.0.1)
 
 > Pairing points to the new Panel button on the watch.

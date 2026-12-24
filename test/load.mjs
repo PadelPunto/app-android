@@ -25,7 +25,7 @@ export function loadPanel(lang = 'de', search = '') {
     setTimeout: () => 0,
     clearTimeout: () => {},
     addEventListener: () => {},
-    document: { createElement: () => ({}), head: { appendChild: () => {} } },
+    document: { getElementById: () => null, createElement: () => ({}), head: { appendChild: () => {} } },
   })
   ctx.window = ctx
   vm.runInContext(readFileSync(PANEL_JS, 'utf8'), ctx, { filename: 'panel.js' })

@@ -1,7 +1,6 @@
 // Demo for the designs (open a design with ?demo, panel.js then loads this): plays a short game
 // in a loop and calls render(state, prev) of the page. A tap anywhere opens the next design.
-// bump() and t() come from panel.js.
-const DEMO_DESIGNS = ['arena.html', 'court.html']
+// bump(), t() and DESIGNS come from panel.js.
 const TEAMS = [
   { name: 'SMASHERS', color: '#5ee08a' },
   { name: 'VIBORAS', color: '#6aa8ff' },
@@ -52,7 +51,7 @@ setInterval(() => window.renderTime && renderTime(matchTime()), 1000)
 
 document.addEventListener('click', () => {
   const here = location.pathname.split('/').pop()
-  location.href = DEMO_DESIGNS[(DEMO_DESIGNS.indexOf(here) + 1) % DEMO_DESIGNS.length] + '?demo'
+  location.href = DESIGNS[(DESIGNS.findIndex((d) => d.file === here) + 1) % DESIGNS.length].file + '?demo'
 })
 if (document.readyState === 'complete') tick()
 else window.addEventListener('load', tick)

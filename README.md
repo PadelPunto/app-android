@@ -14,7 +14,7 @@
   <a href="https://padelpunto.github.io"><b>Website</b></a> ·
   <a href="#-install">Install</a> ·
   <a href="#-how-it-works">How it works</a> ·
-  <a href="#-two-designs">Designs</a> ·
+  <a href="#-five-designs">Designs</a> ·
   <a href="#-pairing">Pairing</a> ·
   <a href="#-privacy">Privacy</a> ·
   <a href="#-build">Build</a>
@@ -28,7 +28,7 @@
 <br>
 
 <p align="center">
-  <img src="docs/images/tablet/arena.png" alt="Arena design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
+  <img src="docs/images/tablet/band.png" alt="Band design: SMASHERS against VIBORAS, second set, 40:40, Golden Point" width="720">
 </p>
 
 ## 🎾 How it works
@@ -56,17 +56,37 @@
 The watch stays in charge: if the tablet runs out of battery or loses the connection, Padel Punto
 simply keeps counting and catches the tablet up as soon as it is back.
 
-## ✨ Two designs
+## ✨ Five designs
 
-Pick the one you like on the tablet: tap the screen, then “Design”. The tablet remembers it.
+Pick the one you like on the start screen under “Design”. The tablet remembers it. During a match, tap
+the screen and then “Home” to get there.
 
 <table>
   <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/band.png" alt="Band design: 40:40, Golden Point">
+      <h4>Band (standard)</h4>
+      <p>An LED board: one row per team, the band in the middle carries the time and what matters now.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/board.png" alt="Board design: 40:30, game point">
+      <h4>Board</h4>
+      <p>An LED board with the names in the team colors and the time in a box on the middle line.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/tablet/duel.png" alt="Duel design: 30:40, game point, 4:4 in games">
+      <h4>Duel</h4>
+      <p>An LED board side by side: the biggest points, the games in the middle.</p>
+    </td>
     <td width="50%" valign="top">
       <img src="docs/images/tablet/arena.png" alt="Arena design">
       <h4>Arena</h4>
       <p>A TV-style scoreboard: sets, games and points in rows, live chip, set and time at the top.</p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="docs/images/tablet/court.png" alt="Court design: 40:15, game point, 4:3 in games">
       <h4>Court</h4>
@@ -78,7 +98,7 @@ Pick the one you like on the tablet: tap the screen, then “Design”. The tabl
 Team names and colors come from the options of Padel Punto on the watch (names up to 8
 characters); a team without a name is called by its color, as on the watch (GREEN, BLUE …).
 
-Both show what matters at the moment: <b>game, set and match point</b>, <b>deuce</b>, <b>Golden Point</b>,
+All show what matters at the moment: <b>game, set and match point</b>, <b>deuce</b>, <b>Golden Point</b>,
 <b>Star Point</b>, <b>tiebreak</b>, <b>change of ends</b>, and the winner when it is over. A
 few minutes after the match the start screen comes back by itself.
 
@@ -87,9 +107,9 @@ few minutes after the match the start screen comes back by itself.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/tablet/home.png" alt="Start screen: three steps – pair the watch, start a match, play">
-      <h4>Three steps, once</h4>
-      <p>The start screen tells you what to do next: pair the watch, start a match, play.</p>
+      <img src="docs/images/tablet/home.png" alt="Start screen: pair the watch; tiles for design, watch and info">
+      <h4>One next step</h4>
+      <p>The start screen tells you what to do next: pair the watch once, then just start a match on it.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/tablet/check.png" alt="Pairing: the tablet asks whether the watch shows 27">
@@ -102,7 +122,8 @@ few minutes after the match the start screen comes back by itself.
 - The tablet only takes the score from the watch it is paired with, and the watch only connects to
   its own tablet (`PPP-` and a 4-digit code). Several courts side by side don't get in each other's
   way.
-- Unpair any time in the bar at the bottom of the tablet.
+- Unpair any time on the start screen under “Watch”.
+- “Info” has the version, help and “Pin the screen”: then nobody closes Panel by accident.
 
 ## 🔒 Privacy
 
@@ -153,13 +174,13 @@ simulated watch and compare what this page shows with the watch's scoring
 | [`PROTOCOL.md`](https://github.com/PadelPunto/protocol/blob/main/PROTOCOL.md) | What the watch sends, and how pairing works |
 | `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `panel.js`) |
 | `test/` | Tests of `panel.js` |
-| `tools/readme_art.py` | Draws the pictures of this README from tablet screenshots |
+| `tools/screens.mjs` | Takes the pictures of the designs for the start screen and this README |
+| `tools/readme_art.py` | Puts them into the tablet frame and draws the banner |
 
 ## 📄 License
 
 [GPL-3.0](LICENSE), like Padel Punto. Free to use, change and share – changes stay open source too.
 
 The fonts in `app/src/main/assets/designs/fonts/` keep their own licences, which ship with the app:
-[Barlow Condensed](app/src/main/assets/designs/fonts/OFL-BarlowCondensed.txt) and
-[Bebas Neue](app/src/main/assets/designs/fonts/OFL-BebasNeue.txt) under the SIL Open Font License,
+[Barlow Condensed](app/src/main/assets/designs/fonts/OFL-BarlowCondensed.txt) under the SIL Open Font License,
 [Ubuntu](app/src/main/assets/designs/fonts/UFL.txt) under the Ubuntu Font Licence.

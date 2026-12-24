@@ -1,10 +1,10 @@
-/* Shared by the LED designs (board.html, duel.html): black board, thin lines, LED dots. */
+/* Shared by the LED designs (band.html, board.html, duel.html): black board, thin lines, LED dots. */
 :root { --line: #59616a; }
 body { background: #000; padding: calc(3 * var(--u)) 2.5vw calc(5 * var(--u)); }
 body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; pointer-events: none;
   background: radial-gradient(circle, transparent 58%, rgba(0,0,0,.6) 80%) 0 0 / 5px 5px; }
 .board { position: relative; height: 100%; display: grid; border: calc(.5 * var(--u)) solid var(--line); }
-.row { display: grid; min-height: 0; min-width: 0; }
+.row { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; min-width: 0; }
 .row > div { display: flex; align-items: center; min-width: 0; }
 .games, .points { justify-content: center; }
 .ball { flex: none; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: var(--lime);

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mittelband – Padel Punto Panel</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="led.css">
+<style>
+  /* Design "Mittelband": a band between the teams carries the logo and the time; each row starts with its team color. */
+  .board { grid-template-rows: 1fr calc(15 * var(--u)) 1fr; }
+  .row { grid-template-columns: 1fr 14vw 34vw; }
+  #r0 { box-shadow: inset 1.6vw 0 0 var(--c0); }
+  #r1 { box-shadow: inset 1.6vw 0 0 var(--c1); }
+  .games, .points { border-left: calc(.5 * var(--u)) solid var(--line); }
+  .team { padding: 0 2vw 0 3.4vw; }
+  .ball { margin-right: 1.4vw; }
+  .name { flex: 1; }
+  #r0 .name, #r1 .name { color: var(--white); }
+  .sets { flex: none; font: 800 calc(9 * var(--u))/1 Barlow; color: #99a0a8; }
+  .sets span { margin-left: 1.3vw; }
+  .sets .won { color: var(--white); }
+  .games { font: 800 calc(22 * var(--u))/1 Barlow; }
+  .points { font-size: calc(39 * var(--u)); }
+  .band { display: grid; grid-template-columns: 1fr 48vw; min-height: 0; border: solid var(--line); border-width: calc(.5 * var(--u)) 0; }
+  .brand { min-width: 0; padding-left: 3.4vw; }
+  .brand img { height: calc(10.5 * var(--u)); margin-right: 1vw; }
+  .brand .wordmark { font-size: calc(5.2 * var(--u)); }
+  .mid { min-width: 0; font-size: calc(9 * var(--u)); border-left: calc(.5 * var(--u)) solid var(--line); }
+  .long .mid { font-size: calc(6.6 * var(--u)); }
+</style>
+</head>
+<body>
+  <div class="board">
+    <div class="row" id="r0"><div class="team"><i class="ball"></i><div class="name"></div><div class="sets"></div></div><div class="games"><span></span></div><div class="points"><span></span></div></div>
+    <div class="band">
+      <div class="brand"><img src="logo.svg" alt=""><span class="wordmark">Padel <b>Punto</b> Panel</span></div>
+      <div class="mid"><svg viewBox="0 0 90 24"><g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 12H6M14 4l-8 8 8 8M60 12h24M76 4l8 8-8 8"/></g><circle cx="45" cy="12" r="8"/></svg><span id="mid"></span></div>
+    </div>
+    <div class="row" id="r1"><div class="team"><i class="ball"></i><div class="name"></div><div class="sets"></div></div><div class="games"><span></span></div><div class="points"><span></span></div></div>
+  </div>
+<script src="panel.js"></script>
+<script src="led.js"></script>
+</body>
+</html>

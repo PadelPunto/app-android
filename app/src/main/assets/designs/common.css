@@ -1,5 +1,4 @@
 /* Shared by the design drafts: fonts, brand colors, the number "bump" and the event banner. */
-@font-face { font-family: Bebas; src: url(fonts/BebasNeue-Regular.ttf); }
 @font-face { font-family: Barlow; font-weight: 600; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
 @font-face { font-family: Barlow; font-weight: 800; src: url(fonts/BarlowCondensed-ExtraBold.ttf); }
 @font-face { font-family: Barlow; font-weight: 900; src: url(fonts/BarlowCondensed-Black.ttf); }
@@ -32,6 +31,3 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 
 .wordmark { font-family: Ubuntu; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
 .wordmark b { color: var(--lime); font-weight: 700; }
-
-.label { position: fixed; right: 1.4vw; bottom: calc(1.2 * var(--u)); font: 600 calc(2.2 * var(--u)) Barlow; letter-spacing: .25em;
-  color: var(--muted); opacity: .55; text-transform: uppercase; }

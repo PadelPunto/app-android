@@ -133,6 +133,7 @@
       document.getElementById('bannerName').textContent = s.win >= 0 ? s.teams[s.win].name : ''
       replay(banner, 'go')
     }
+    document.querySelectorAll('.name').forEach(fit) // last: the sets take room from the names
   }
 </script>
 </body>
