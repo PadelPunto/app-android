@@ -65,6 +65,9 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         // the chosen design is kept in localStorage (designs/panel.js)
         web.settings.domStorageEnabled = true
+        // All sizes follow the screen (--u in common.css); the font size of Android on top would cut off
+        // names and push the lines apart.
+        web.settings.textZoom = 100
         // "Uhr koppeln" on the page opens the pairing window (BlePanel.startPairing).
         web.addJavascriptInterface(object {
             @JavascriptInterface
