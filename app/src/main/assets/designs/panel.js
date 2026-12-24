@@ -577,7 +577,7 @@ const CSS = `
   .ppSay { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4vw; text-align: center; }
   /* LED dots only on the large title, so small text stays sharp */
   .ppTitle { position: relative; font: 800 calc(15 * var(--u))/1 Barlow; color: var(--lime); text-shadow: 0 0 calc(4 * var(--u)) rgba(212,245,60,.35); }
-  .ppTitle::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  .ppTitle::after { content: ''; position: absolute; top: -.1em; right: 0; bottom: -.25em; left: 0;
     background: radial-gradient(circle, transparent 58%, rgba(0,0,0,.6) 80%) 0 0 / 5px 5px; }
   #ppHomeHow { margin-top: calc(2 * var(--u)); font: 600 calc(4.3 * var(--f))/1.3 Barlow; color: var(--soft); }
   #ppHome #ppHomePair { flex: none; margin-top: calc(4 * var(--u)); min-height: 48px; height: calc(13 * var(--u)); padding: 0 4vw; border-radius: 99px;
