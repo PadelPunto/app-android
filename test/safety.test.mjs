@@ -65,3 +65,11 @@ test('the app opens the first design of the list until another is chosen', () =>
   const list = readFileSync(new URL('panel.js', ASSETS), 'utf8')
   assert.equal(index.match(/let design = '(\w+\.html)'/)[1], list.match(/const DESIGNS = \[\s*\{ file: '(\w+\.html)'/)[1])
 })
+
+test('only a device that has shown the key of the paired watch counts as connected, others are cut', () => {
+  const kt = readFileSync(SOURCE, 'utf8')
+  assert.match(kt, /check, watchName, proven\.isNotEmpty\(\)\)/)
+  const body = kt.slice(kt.indexOf('private fun received'), kt.indexOf('private val manager'))
+  assert.ok(body.indexOf('return false') < body.indexOf('proven.add'), 'the key is checked first')
+  assert.match(kt, /device\.address in proven\) return@postDelayed[\s\S]{0,200}server\?\.connect\(device, false\)\s+server\?\.cancelConnection\(device\)/)
+})

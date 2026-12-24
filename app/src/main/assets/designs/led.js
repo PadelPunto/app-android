@@ -1,6 +1,7 @@
 // Draws the LED designs (band.html, board.html, duel.html). All have the rows #r0 and #r1 and the box .mid,
 // which shows the match time, or the hint in lime while there is one; #duel and #past only in duel.html.
 const midText = document.getElementById('mid')
+let winTimer = null
 
 function renderTime(time) {
   if (!document.body.classList.contains('hinting')) midText.textContent = time
@@ -38,12 +39,17 @@ function render(s) {
     duel.children[2].textContent = s.games[1]
     document.getElementById('past').textContent = s.sets.map((g) => g.join(':')).join('  ')
   }
-  // what was just won, else the hint of the watch, else the time
-  const word = s.win !== null ? s.winWord : s.hint ? s.hint[0] : ''
-  const team = s.win !== null ? s.win : s.hint ? s.hint[1] : -1
+  clearTimeout(winTimer)
+  renderMid(s, true)
+  if (s.win !== null) winTimer = setTimeout(() => renderMid(s, false), ANNOUNCE_MS)
+}
+
+// The middle box: what was just won (announce), else the hint of the watch, else the time.
+function renderMid(s, announce) {
+  const [word, team] = midWord(s, announce)
   document.body.classList.toggle('hinting', !!word)
   document.body.classList.toggle('switch', !!word && word === t('switch'))
-  midText.textContent = word ? word + (team >= 0 ? ' · ' + s.teams[team].name : '') : s.time
+  midText.textContent = word ? word + (team >= 0 ? ' · ' + s.teams[team].name : '') : announce ? s.time : DEMO ? matchTime() : nowTime()
   document.body.classList.toggle('long', midText.textContent.length > 14)
 }
 // the names are measured, so once more when the fonts are there

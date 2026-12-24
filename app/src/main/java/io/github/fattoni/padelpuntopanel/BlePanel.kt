@@ -61,6 +61,9 @@ class BlePanel(
         private const val ANSWER_MS = 30_000L
         // One message is at most 512 bytes (PROTOCOL.md, the largest GATT value); a longer one is dropped.
         private const val MAX_MESSAGE = 512
+        // A device that has not shown the key of the paired watch (or paired) by then is disconnected.
+        // The watch sends its first message within 10 s of connecting.
+        private const val PROVE_MS = 15_000L
     }
 
     // The status texts, in the language of the device (res/values*/strings.xml).
@@ -86,7 +89,25 @@ class BlePanel(
     private var check = 0
     private var pendingKey = ""
     private var pendingName = ""
-    private val connected = mutableSetOf<String>()
+    // Everyone nearby can connect: connected holds all devices, proven only those that sent a message with
+    // the key of the paired watch. Only they count as "connected" on the page (main thread only).
+    private val connected = mutableMapOf<String, BluetoothDevice>()
+    private val proven = mutableSetOf<String>()
+
+    private fun cutUnlessProven(device: BluetoothDevice) {
+        main.postDelayed({
+            if (connected[device.address] !== device || device.address in proven) return@postDelayed
+            // Android only ends a connection this app has a part in: it was opened by the other side, so join it first.
+            server?.connect(device, false)
+            server?.cancelConnection(device)
+        }, PROVE_MS)
+    }
+
+    // The paired watch changed or was forgotten: whoever is connected has to show the key anew.
+    private fun distrust() {
+        proven.clear()
+        connected.values.forEach(::cutUnlessProven)
+    }
 
     private fun newCode(taken: Set<String>): String {
         while (true) {
@@ -110,7 +131,7 @@ class BlePanel(
         else -> ""
     }
     private fun report() {
-        val state = PanelState(code, pairLeft, checking, check, watchName, connected.isNotEmpty())
+        val state = PanelState(code, pairLeft, checking, check, watchName, proven.isNotEmpty())
         main.post { onPanel(state) }
     }
 
@@ -220,6 +241,7 @@ class BlePanel(
     fun forgetWatch() {
         watchKey = ""
         watchName = ""
+        distrust()
         prefs.edit().remove("watchKey").remove("watchName").apply()
         onStatus(s(R.string.unpaired))
         report()
@@ -236,6 +258,7 @@ class BlePanel(
         }
         watchKey = pendingKey
         watchName = pendingName
+        distrust()
         answer = check
         main.removeCallbacks(answerOver)
         main.postDelayed(answerOver, ANSWER_MS)
@@ -308,7 +331,7 @@ class BlePanel(
     // Returns false only for a score message from another watch (or with no watch paired): the
     // write is then answered with an error, so that watch sees it is not taken (grey, searches
     // with longer pauses) instead of staying green after "Entkoppeln" or a new pairing.
-    private fun received(text: String): Boolean {
+    private fun received(device: BluetoothDevice, text: String): Boolean {
         val msg = try {
             JSONObject(text)
         } catch (e: Exception) {
@@ -318,6 +341,9 @@ class BlePanel(
         if (watchKey.isEmpty() || msg.optString("k") != watchKey) {
             onStatus(s(R.string.foreign_watch))
             return false
+        }
+        main.post {
+            if (device.address in connected && proven.add(device.address)) report()
         }
         if (msg.optString("e") == "sync") onStatus(s(R.string.connected, watchName))
         onScore(msg.toString())
@@ -333,7 +359,7 @@ class BlePanel(
     private val advertiseCallback = object : AdvertiseCallback() {
         override fun onStartSuccess(settingsInEffect: AdvertiseSettings) {
             advertising = true
-            if (pairLeft == 0) onStatus(waiting())
+            if (pairLeft == 0 && proven.isEmpty()) onStatus(waiting())
         }
 
         override fun onStartFailure(errorCode: Int) {
@@ -354,12 +380,14 @@ class BlePanel(
                 if (server == null) return@post // stopped meanwhile
                 when (newState) {
                     BluetoothProfile.STATE_CONNECTED -> {
-                        connected.add(device.address)
-                        onStatus(s(R.string.connecting))
+                        connected[device.address] = device
+                        cutUnlessProven(device)
+                        if (proven.isEmpty()) onStatus(s(R.string.connecting))
                     }
                     BluetoothProfile.STATE_DISCONNECTED -> {
                         connected.remove(device.address)
-                        onStatus(s(R.string.disconnected))
+                        proven.remove(device.address)
+                        if (proven.isEmpty()) onStatus(s(R.string.disconnected))
                     }
                 }
                 report()
@@ -388,14 +416,14 @@ class BlePanel(
                 }
                 return
             }
-            val taken = received(String(value, Charsets.UTF_8))
+            val taken = received(device, String(value, Charsets.UTF_8))
             if (responseNeeded) server?.sendResponse(device, requestId, status(taken), offset, null)
         }
 
         // Most messages are longer than one packet: the answer to the execute is what the watch sees.
         override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) {
             val joined = pending.remove(device.address)
-            val taken = !execute || joined == null || received(String(joined, Charsets.UTF_8))
+            val taken = !execute || joined == null || received(device, String(joined, Charsets.UTF_8))
             server?.sendResponse(device, requestId, status(taken), 0, null)
         }
 
@@ -480,6 +508,7 @@ class BlePanel(
         // A new code counts only once a watch is paired with it; the paired watch looks for the old one.
         code = savedCode
         connected.clear()
+        proven.clear()
         if (advertising) manager?.adapter?.bluetoothLeAdvertiser?.stopAdvertising(advertiseCallback)
         advertising = false
         server?.close()
@@ -496,7 +525,7 @@ class BlePanel(
 
 // What the page shows: code, seconds left in the pairing window (0 = closed), whether the tablet
 // first looks for other tablets with its code, the check number of a watch waiting for "Passt"
-// (0 = none), name of the paired watch ("" = none), whether a watch is connected.
+// (0 = none), name of the paired watch ("" = none), whether that watch is connected (it has shown its key).
 data class PanelState(
     val code: String,
     val pairLeft: Int,

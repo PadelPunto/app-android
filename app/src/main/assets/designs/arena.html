@@ -59,6 +59,9 @@
   /* after a won match the box shows the sets won: lime for the winner, quiet for the other team */
   .row.lost .points { background: var(--tile); color: var(--muted); box-shadow: none; }
 
+  /* the games of the last set are in the list of sets then */
+  body.pp-won .games, body.pp-won #gamesHead { visibility: hidden; }
+
   footer { display: grid; place-items: center; z-index: 1; }
   .hint { font: 800 calc(6 * var(--u)) Barlow; letter-spacing: .35em; color: var(--lime); text-transform: uppercase;
     opacity: 0; transform: translateY(calc(2 * var(--u))); transition: .35s; text-shadow: 0 0 calc(3 * var(--u)) rgba(212,245,60,.5); }
@@ -85,7 +88,7 @@
     <div class="meta"><span class="chip live">LIVE</span><span class="chip" id="set"></span><span class="chip" id="time">52:10</span></div>
   </header>
   <main>
-    <div class="heads"><span></span><span></span><span data-t="team">TEAM</span><span id="setsHead" data-t="sets">SÄTZE</span><span data-t="games">SPIELE</span><span id="pointsHead" data-t="points">PUNKTE</span></div>
+    <div class="heads"><span></span><span></span><span data-t="team">TEAM</span><span id="setsHead" data-t="sets">SÄTZE</span><span id="gamesHead" data-t="games">SPIELE</span><span id="pointsHead" data-t="points">PUNKTE</span></div>
     <div class="row" id="r0"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
     <div class="row" id="r1"><div class="serve"></div><div class="bar"></div><div class="name"></div><div class="set"></div><div class="games"></div><div class="points"></div></div>
   </main>
@@ -98,6 +101,7 @@
   function render(s, prev) {
     const setsWon = (i) => s.sets.filter((g) => g[i] > g[1 - i]).length
     document.body.classList.toggle('pp-over', !!s.over)
+    document.body.classList.toggle('pp-won', !!s.won)
     document.getElementById('pointsHead').style.visibility = s.won ? 'hidden' : 'visible'
     s.teams.forEach((team, i) => {
       const row = document.getElementById('r' + i)

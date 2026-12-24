@@ -168,6 +168,8 @@ const HOME_AFTER_MS = 3 * 60 * 1000
 const LOST_MS = 15000
 // A message this much late does not turn the match clock back.
 const LATE_MS = 5000
+// How long the LED designs announce a won game or set (as long as the banner of Studio runs).
+const ANNOUNCE_MS = 3600
 const DEMO = /[?&]demo/.test(location.search)
 
 let shown = null // last state drawn
@@ -511,6 +513,9 @@ function closeView() {
 function draw(s) {
   const prev = shown
   shown = s
+  // The next point ends an announcement that is still running ("GAME" must not cover the new score);
+  // render() starts it again if this message has won something itself.
+  for (const el of document.querySelectorAll('.go, .win, .flash')) el.classList.remove('go', 'win', 'flash')
   render(s, prev)
 }
 
@@ -518,6 +523,13 @@ setInterval(() => {
   if (DEMO || !window.renderTime) return
   renderTime(nowTime())
 }, 1000)
+
+// What the middle box of the LED designs says, as [word, team (-1 = none)]: what was just won while it is
+// announced (ANNOUNCE_MS), then the hint ("change of ends" often comes with a won game); '' = the time.
+function midWord(s, announce) {
+  if (announce && s.win !== null) return [s.winWord, s.win]
+  return s.hint || ['', -1]
+}
 
 // Sets the text of el and plays the bump animation when it changed.
 function bump(el, text) {

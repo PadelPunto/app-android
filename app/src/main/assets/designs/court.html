@@ -42,7 +42,7 @@
 
   .hint { position: absolute; left: 50%; top: calc(19 * var(--u)); transform: translate(-50%, calc(2 * var(--u))); z-index: 4; opacity: 0;
     background: var(--lime); color: var(--ink); font: 900 calc(4.6 * var(--u)) Barlow; letter-spacing: .3em; padding: calc(1.2 * var(--u)) 2.6vw;
-    border-radius: calc(1.6 * var(--u)); text-transform: uppercase; white-space: nowrap; transition: .35s;
+    border-radius: calc(1.6 * var(--u)); text-transform: uppercase; white-space: nowrap; transition: opacity .35s, transform .35s; /* not the size: it is measured */
     box-shadow: 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0,0,0,.4); }
   .hint.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -102,9 +102,15 @@
     if (s.hint) hint.textContent = s.hint[0] + (s.hint[1] >= 0 && s.over ? ' · ' + s.teams[s.hint[1]].name : '')
     // A long hint ("Changement de côté") gets smaller letters, so it stays between the team names.
     hint.style.fontSize = ''
-    const room = window.innerWidth * 0.34
-    if (s.hint && hint.offsetWidth > room)
-      hint.style.fontSize = (parseFloat(getComputedStyle(hint).fontSize) * room) / hint.offsetWidth + 'px'
+    const middle = window.innerWidth / 2
+    const gap = Math.min(middle - document.querySelector('#s0 .name').getBoundingClientRect().right,
+      document.querySelector('#s1 .name').getBoundingClientRect().left - middle)
+    const room = Math.min(window.innerWidth * 0.34, 2 * gap - window.innerWidth * 0.01)
+    if (s.hint && hint.offsetWidth > room) {
+      const css = getComputedStyle(hint)
+      const pad = 2 * parseFloat(css.paddingLeft)
+      hint.style.fontSize = (parseFloat(css.fontSize) * (room - pad)) / (hint.offsetWidth - pad) + 'px'
+    }
     hint.classList.toggle('on', !!s.hint)
 
     if (s.win !== null) {

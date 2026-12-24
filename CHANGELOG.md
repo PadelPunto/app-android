@@ -2,6 +2,21 @@
 
 All changes to Padel Punto Panel, newest version first.
 
+## 1.1.2 · 2026-12-25
+
+> Announcements no longer cover the score, and only your own watch counts as connected.
+
+### 🐛 Fixed
+
+- **Counting on quickly:** “GAME” no longer covers the next point (Studio, Pista); every announcement
+  ends as soon as the next point arrives.
+- **Change of ends** now also appears in Classic, Stadium and Versus after a won game. Before, “GAME”
+  stayed until the next point; now it makes room for the hint or the match time.
+- **Pista:** on tablets a long hint no longer covers a long team name.
+- **Studio** no longer shows the games of the last set twice after the match.
+- **“Connected”** is shown only for your own watch. Other devices are disconnected after 15 seconds.
+- The bar no longer says “Waiting for …” next to “… connected”.
+
 ## 1.1.1 · 2026-12-24
 
 > Classic is the new standard design.

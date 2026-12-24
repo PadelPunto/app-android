@@ -308,3 +308,32 @@ test('start screen: every design has its picture', () => {
   const pictures = readdirSync(new URL('previews/', DESIGNS))
   for (const f of files) assert.ok(pictures.includes(f + '.png'), f)
 })
+
+test('LED designs: a won game is announced first, then the change of ends, then nothing covers the time', () => {
+  const x = de.TEXTS.de
+  const word = (m, announce) => plain(de.midWord(de.toState({ v: 1, p: ['0', '0'], g: [1, 0], s: [], sv: 1, h: null, ...m }), announce))
+  const game = { e: 'game', w: 0 }
+  assert.deepEqual(word({ ...game, sw: 1 }, true), [x.winGame, 0])
+  assert.deepEqual(word({ ...game, sw: 1 }, false), [x.switch, -1])
+  assert.deepEqual(word(game, false), ['', -1])
+  assert.deepEqual(word({ e: 'match', w: 0, p: ['', ''], s: [{ g: [6, 4] }] }, false), [x.won, 0], 'the winner stays')
+})
+
+test('the next point ends an announcement that is still running, so it never covers the new score', () => {
+  const page = loadPanel('de')
+  const gone = []
+  let running = true
+  page.document.querySelectorAll = (q) => {
+    assert.equal(q, '.go, .win, .flash')
+    return [{ classList: { remove: (...c) => ((running = false), gone.push(...c)) } }]
+  }
+  page.render = () => assert.equal(running, false, 'stopped before the new score is drawn')
+  page.draw({})
+  assert.deepEqual(gone, ['go', 'win', 'flash'])
+})
+
+test('the demo of the website shares no const or let with the page, else it would not start', () => {
+  const names = (f) => [...readFileSync(new URL(f, DESIGNS), 'utf8').matchAll(/^(?:const|let) (\w+)/gm)].map((m) => m[1])
+  const page = [...names('panel.js'), ...names('led.js')]
+  assert.deepEqual(names('demo.js').filter((n) => page.includes(n)), [])
+})
