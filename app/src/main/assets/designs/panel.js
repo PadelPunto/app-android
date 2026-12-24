@@ -567,8 +567,8 @@ const CSS = `
   .ppLeft { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(5 * var(--u)) 3vw;
     border-radius: calc(4 * var(--u)); background: var(--card); }
   .ppBrand { flex: none; display: flex; align-items: center; }
-  .ppBrand img { height: calc(14 * var(--u)); margin-right: 1.4vw; }
-  .ppBrand .wordmark { font-size: calc(5.6 * var(--u)); }
+  .ppBrand img { height: calc(12 * var(--u)); margin-right: 1vw; }
+  .ppBrand .wordmark { font-size: calc(4.9 * var(--u)); }
   .ppSay { flex: none; }
   .ppState { display: flex; align-items: center; font: 600 calc(3.8 * var(--f))/1.1 Barlow; color: var(--soft); }
   #ppHomeDot { flex: none; width: calc(2.4 * var(--f)); height: calc(2.4 * var(--f)); margin-right: 1vw; border-radius: 50%; background: var(--muted); }
