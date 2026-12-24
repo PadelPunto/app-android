@@ -578,13 +578,14 @@ const CSS = `
   #ppHomeHow { margin-top: calc(2 * var(--u)); font: 600 calc(4.3 * var(--f))/1.3 Barlow; color: var(--soft); }
   #ppHome #ppHomePair { margin-top: calc(3.4 * var(--u)); min-height: 48px; height: calc(13 * var(--u)); padding: 0 4vw; border-radius: 99px;
     background: var(--lime); color: var(--ink); font: 800 calc(5.4 * var(--f))/1 Barlow; }
-  .ppMenu { flex: none; width: 33vw; margin-left: 1.8vw; display: flex; flex-direction: column; }
+  .ppMenu { flex: none; width: 44vw; margin-left: 1.8vw; display: flex; flex-direction: column; }
   #ppHome .ppMenu button { min-width: 0; display: flex; align-items: center; padding: 0 1.8vw; border-radius: calc(4 * var(--u)); background: var(--card); text-align: left; }
   #ppHome .ppMenu .ppBig { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; padding: calc(2.4 * var(--u)) 1.8vw; }
-  /* dimmed, so nobody takes the picture for a running match */
-  .ppBig img { flex: 1; min-height: 0; width: 100%; object-fit: contain; opacity: .5; }
+  .ppBig img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
   .ppBig div { flex: none; display: flex; align-items: center; margin-top: calc(2 * var(--u)); }
-  #ppHome .ppMenu .ppRow { flex: none; height: calc(17 * var(--u)); margin-top: calc(3 * var(--u)); }
+  .ppTwo { flex: none; display: flex; height: calc(23 * var(--u)); margin-top: calc(3 * var(--u)); }
+  .ppTwo button { flex: 1 1 0; }
+  #ppHome .ppTwo button + button { margin-left: 1.8vw; }
   .ppMenu svg { margin-right: 1.4vw; }
   .ppMenu span { min-width: 0; }
   .ppMenu b { display: block; font: 800 calc(4.6 * var(--f))/1.1 Barlow; }
@@ -668,9 +669,11 @@ function controls() {
         </div>
         <div class="ppMenu">
           <button class="ppBig" data-open="design"><img src="${preview(here)}" alt="">
-            <div>${icon(ICONS.design)}<span><b>${t('design', { name: DESIGNS.find((d) => d.file === here).name })}</b></span></div></button>
-          <button class="ppRow" data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
-          <button class="ppRow" data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>
+            <div>${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${DESIGNS.find((d) => d.file === here).name}</small></span></div></button>
+          <div class="ppTwo">
+            <button data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
+            <button data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>
+          </div>
         </div>
       </div>
       ${view('design', t('designs'), `<div class="ppPicks">${picks}</div>`)}
