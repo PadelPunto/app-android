@@ -553,9 +553,9 @@ const CSS = `
   #ppPair.ask .again, #ppPair.ask #ppPairLeft, #ppPair.wait #ppPairAgain { display: none; }
   #ppPair .answer button { min-width: 22vw; }
 
-  /* Start screen: a board with the lines of the scoreboard. --f is the unit for text and symbols, larger on phones. */
-  #ppHome { --f: var(--u); --line: #59616a; --soft: #b3bac1; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; display: none;
-    padding: calc(3 * var(--u)) 2.5vw; background: #000; }
+  /* Start screen: tiles, the design as a picture. --f is the unit for text and symbols, larger on phones. */
+  #ppHome { --f: var(--u); --soft: #b3bac1; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 7; display: none;
+    padding: calc(5 * var(--u)) 4vw; background: var(--ink); }
   @media (max-height: 500px) { #ppHome { --f: calc(1.2 * var(--u)); } }
   body.pp-home #ppHome { display: block; }
   body.pp-home #ppCorner, body.pp-home #ppBar { display: none; }
@@ -563,34 +563,36 @@ const CSS = `
   #ppHome button:active { opacity: .7; }
   #ppHome svg { flex: none; width: calc(6 * var(--f)); height: calc(6 * var(--f)); fill: none; stroke: var(--lime); stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round; }
-  .ppBoard { height: 100%; display: flex; flex-direction: column; border: calc(.5 * var(--u)) solid var(--line); }
-  .ppTop { flex: none; display: flex; height: calc(17 * var(--u)); border-bottom: calc(.5 * var(--u)) solid var(--line); }
-  .ppBrand { flex: 1; display: flex; align-items: center; padding-left: 2.4vw; }
-  .ppBrand img { height: calc(11 * var(--u)); margin-right: 1.2vw; }
+  .ppBoard { height: 100%; display: flex; }
+  .ppLeft { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(5 * var(--u)) 3vw;
+    border-radius: calc(4 * var(--u)); background: var(--card); }
+  .ppBrand { flex: none; display: flex; align-items: center; }
+  .ppBrand img { height: calc(14 * var(--u)); margin-right: 1.4vw; }
   .ppBrand .wordmark { font-size: calc(5.6 * var(--u)); }
-  .ppState { display: flex; align-items: center; padding: 0 2.8vw; border-left: calc(.5 * var(--u)) solid var(--line);
-    font: 600 calc(3.8 * var(--f))/1.1 Barlow; color: var(--soft); }
+  .ppSay { flex: none; }
+  .ppState { display: flex; align-items: center; font: 600 calc(3.8 * var(--f))/1.1 Barlow; color: var(--soft); }
   #ppHomeDot { flex: none; width: calc(2.4 * var(--f)); height: calc(2.4 * var(--f)); margin-right: 1vw; border-radius: 50%; background: var(--muted); }
   #ppHomeDot.warn { background: #ffa24c; }
   #ppHomeDot.on { background: var(--t0); }
-  .ppSay { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4vw; text-align: center; }
-  /* LED dots only on the large title, so small text stays sharp */
-  .ppTitle { position: relative; font: 800 calc(15 * var(--u))/1 Barlow; color: var(--lime); text-shadow: 0 0 calc(4 * var(--u)) rgba(212,245,60,.35); }
-  .ppTitle::after { content: ''; position: absolute; top: -.1em; right: 0; bottom: -.25em; left: 0;
-    background: radial-gradient(circle, transparent 58%, rgba(0,0,0,.6) 80%) 0 0 / 5px 5px; }
+  .ppTitle { margin-top: calc(2.4 * var(--u)); font: 800 calc(10.5 * var(--f))/1 Barlow; }
   #ppHomeHow { margin-top: calc(2 * var(--u)); font: 600 calc(4.3 * var(--f))/1.3 Barlow; color: var(--soft); }
-  #ppHome #ppHomePair { flex: none; margin-top: calc(4 * var(--u)); min-height: 48px; height: calc(13 * var(--u)); padding: 0 4vw; border-radius: 99px;
+  #ppHome #ppHomePair { margin-top: calc(3.4 * var(--u)); min-height: 48px; height: calc(13 * var(--u)); padding: 0 4vw; border-radius: 99px;
     background: var(--lime); color: var(--ink); font: 800 calc(5.4 * var(--f))/1 Barlow; }
-  .ppMenu { flex: none; display: flex; height: calc(20 * var(--u)); border-top: calc(.5 * var(--u)) solid var(--line); }
-  .ppMenu button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0 1vw; text-align: left; }
-  #ppHome .ppMenu button + button { border-left: calc(.5 * var(--u)) solid var(--line); }
+  .ppMenu { flex: none; width: 44vw; margin-left: 1.8vw; display: flex; flex-direction: column; }
+  #ppHome .ppMenu button { min-width: 0; display: flex; align-items: center; padding: 0 1.8vw; border-radius: calc(4 * var(--u)); background: var(--card); text-align: left; }
+  #ppHome .ppMenu .ppBig { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; padding: calc(2.4 * var(--u)) 1.8vw; }
+  .ppBig img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .ppBig div { flex: none; display: flex; align-items: center; margin-top: calc(2 * var(--u)); }
+  .ppTwo { flex: none; display: flex; height: calc(23 * var(--u)); margin-top: calc(3 * var(--u)); }
+  .ppTwo button { flex: 1 1 0; }
+  #ppHome .ppTwo button + button { margin-left: 1.8vw; }
   .ppMenu svg { margin-right: 1.4vw; }
   .ppMenu span { min-width: 0; }
   .ppMenu b { display: block; font: 800 calc(4.6 * var(--f))/1.1 Barlow; }
   .ppMenu small { display: block; font: 600 calc(3.4 * var(--f))/1.2 Barlow; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .ppView { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; display: none; flex-direction: column; padding: calc(4 * var(--u)) 5vw;
-    background: #000; }
+    background: var(--ink); }
   .ppView.on { display: flex; }
   .ppHead { flex: none; display: flex; align-items: center; margin-bottom: calc(3 * var(--u)); font: 800 calc(7 * var(--f))/1 Barlow; }
   #ppHome .ppBack { display: flex; align-items: center; min-height: 48px; height: calc(12 * var(--u)); margin-right: 2.4vw; padding: 0 2.6vw 0 1.6vw;
@@ -640,8 +642,9 @@ function controls() {
       <div class="ppHead"><button class="ppBack">${icon('M15 5l-7 7 7 7')}${t('back')}</button>${title}</div>
       <div class="ppBody">${body}</div>
     </div>`
+  const preview = (file) => 'previews/' + file.replace('.html', '.png')
   const picks = DESIGNS.map(
-    (d) => `<button data-design="${d.file}" class="${d.file === here ? 'on' : ''}"><img src="previews/${d.file.replace('.html', '.png')}" alt="">
+    (d) => `<button data-design="${d.file}" class="${d.file === here ? 'on' : ''}"><img src="${preview(d.file)}" alt="">
       <span>${d.name}${d.file === here ? `<em>${t('active')}</em>` : ''}</span></button>`,
   ).join('')
   const version = window.Panel && Panel.version ? Panel.version() : ''
@@ -655,19 +658,22 @@ function controls() {
     </div>
     <div id="ppHome">
       <div class="ppBoard">
-        <div class="ppTop">
+        <div class="ppLeft">
           <div class="ppBrand"><img src="logo.svg" alt=""><div class="wordmark">Padel <b>Punto</b> Panel</div></div>
-          <div class="ppState"><i id="ppHomeDot"></i><span id="ppHomeStatus"></span></div>
-        </div>
-        <div class="ppSay">
-          <div class="ppTitle" id="ppHomeTitle"></div>
-          <div id="ppHomeHow"></div>
-          <button id="ppHomePair"></button>
+          <div class="ppSay">
+            <div class="ppState"><i id="ppHomeDot"></i><span id="ppHomeStatus"></span></div>
+            <div class="ppTitle" id="ppHomeTitle"></div>
+            <div id="ppHomeHow"></div>
+            <button id="ppHomePair"></button>
+          </div>
         </div>
         <div class="ppMenu">
-          <button data-open="design">${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${DESIGNS.find((d) => d.file === here).name}</small></span></button>
-          <button data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
-          <button data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>
+          <button class="ppBig" data-open="design"><img src="${preview(here)}" alt="">
+            <div>${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${DESIGNS.find((d) => d.file === here).name}</small></span></div></button>
+          <div class="ppTwo">
+            <button data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
+            <button data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>
+          </div>
         </div>
       </div>
       ${view('design', t('designs'), `<div class="ppPicks">${picks}</div>`)}
