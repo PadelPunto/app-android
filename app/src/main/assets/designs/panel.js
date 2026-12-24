@@ -1,5 +1,5 @@
 // Protocol: PROTOCOL.md in github.com/PadelPunto/protocol.
-// Shared by the designs (arena.html, court.html): turns what the watch sends (PROTOCOL.md) into
+// Shared by the designs (arena.html, court.html, board.html, duel.html): turns what the watch sends (PROTOCOL.md) into
 // the state the page draws with render(state, prev), keeps the match time running, and adds the
 // start screen (until the first score arrives) and the controls: the tablet code in a corner, and
 // on a tap a bar with "Startseite" and the design choice. MainActivity calls setScore(text), setStatus(text) and setPanel(p).
@@ -13,6 +13,9 @@
 const DESIGNS = [
   { file: 'arena.html', name: 'Arena' },
   { file: 'court.html', name: 'Court' },
+  // these two have a name in each language (TEXTS)
+  { file: 'board.html', text: 'designBoard' },
+  { file: 'duel.html', text: 'designDuel' },
 ]
 // Team colors in the order of Padel Punto (field c): green, blue, orange, pink, purple, red, cyan, white
 const COLORS = ['#5ee08a', '#6aa8ff', '#ffa24c', '#ff6fae', '#b48cff', '#ff5a5f', '#4fd8e0', '#e8ecef']
@@ -49,6 +52,7 @@ const TEXTS = {
     nameHow: 'So heißt dieses Gerät per Bluetooth, solange Panel offen ist', webHow: 'Anleitungen, Hilfe und Feedback',
     private: 'Kein Internet, kein Konto', privateHow: 'Der Spielstand geht nur von der Uhr an dieses Gerät', pin: 'Tipp: Bildschirm anheften',
     pinHow: 'Dann schließt niemand Panel aus Versehen', fonts: 'Schriften',
+    designBoard: 'Tafel', designDuel: 'Duell',
   },
   en: {
     deuce: 'Deuce', deuceN: 'Deuce {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tiebreak', mtb: 'Match tiebreak',
@@ -70,6 +74,7 @@ const TEXTS = {
     nameHow: 'The Bluetooth name of this device while Panel is open', webHow: 'Guides, help and feedback', private: 'No internet, no account',
     privateHow: 'The score only goes from the watch to this device', pin: 'Tip: pin the screen', pinHow: 'Then nobody closes Panel by accident',
     fonts: 'Fonts',
+    designBoard: 'Board', designDuel: 'Duel',
   },
   es: {
     deuce: 'Iguales', deuceN: 'Iguales {n}/3', golden: 'Punto de oro', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -90,6 +95,7 @@ const TEXTS = {
     nameHow: 'Nombre Bluetooth de este dispositivo mientras Panel está abierto', webHow: 'Guías, ayuda y comentarios',
     private: 'Sin internet, sin cuenta', privateHow: 'El marcador solo va del reloj a este dispositivo', pin: 'Consejo: fija la pantalla',
     pinHow: 'Así nadie cierra Panel sin querer', fonts: 'Fuentes',
+    designBoard: 'Marcador', designDuel: 'Duelo',
   },
   it: {
     deuce: 'Parità', deuceN: 'Parità {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -110,6 +116,7 @@ const TEXTS = {
     back: 'Indietro', nameHow: 'Nome Bluetooth di questo dispositivo finché Panel è aperto', webHow: 'Guide, aiuto e feedback',
     private: 'Niente internet, nessun account', privateHow: 'Il punteggio va solo dall’orologio a questo dispositivo',
     pin: 'Consiglio: blocca la schermata', pinHow: 'Così nessuno chiude Panel per sbaglio', fonts: 'Caratteri',
+    designBoard: 'Tabellone', designDuel: 'Duello',
   },
   fr: {
     deuce: 'Égalité', deuceN: 'Égalité {n}/3', golden: 'Golden Point', star: 'Star Point', tb: 'Tie-break', mtb: 'Super tie-break',
@@ -131,6 +138,7 @@ const TEXTS = {
     nameHow: 'Nom Bluetooth de cet appareil tant que Panel est ouvert', webHow: 'Guides, aide et avis', private: 'Sans internet, sans compte',
     privateHow: 'Le score va uniquement de la montre à cet appareil', pin: 'Astuce : épinglez l’écran',
     pinHow: 'Ainsi, personne ne ferme Panel par erreur', fonts: 'Polices',
+    designBoard: 'Tableau', designDuel: 'Duel',
   },
 }
 // The language of the tablet (or ?lang=fr in the address, for pictures and tests); English for
@@ -146,6 +154,7 @@ function t(key, vars) {
   for (const k in vars || {}) text = text.replace('{' + k + '}', vars[k])
   return text
 }
+const designName = (d) => (d.text ? t(d.text) : d.name)
 // Fills every element that names its text in data-t (the fixed words of a design).
 function translate(root) {
   root.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)))
@@ -600,7 +609,7 @@ const CSS = `
   #ppHome .ppBack svg { margin-right: .6vw; stroke: var(--white); }
   .ppBody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
   .ppPicks { display: flex; justify-content: center; }
-  #ppHome .ppPicks button { width: 28vw; padding: calc(1.6 * var(--u)); border: calc(.7 * var(--u)) solid var(--tile); border-radius: calc(3 * var(--u)); background: var(--card); }
+  #ppHome .ppPicks button { width: 21vw; padding: calc(1.6 * var(--u)); border: calc(.7 * var(--u)) solid var(--tile); border-radius: calc(3 * var(--u)); background: var(--card); }
   #ppHome .ppPicks button + button { margin-left: 2vw; }
   #ppHome .ppPicks button.on { border-color: var(--lime); }
   .ppPicks img { display: block; width: 100%; border-radius: calc(1.6 * var(--u)); }
@@ -645,7 +654,7 @@ function controls() {
   const preview = (file) => 'previews/' + file.replace('.html', '.png')
   const picks = DESIGNS.map(
     (d) => `<button data-design="${d.file}" class="${d.file === here ? 'on' : ''}"><img src="${preview(d.file)}" alt="">
-      <span>${d.name}${d.file === here ? `<em>${t('active')}</em>` : ''}</span></button>`,
+      <span>${designName(d)}${d.file === here ? `<em>${t('active')}</em>` : ''}</span></button>`,
   ).join('')
   const version = window.Panel && Panel.version ? Panel.version() : ''
   const wrap = document.createElement('div')
@@ -654,7 +663,7 @@ function controls() {
     <div id="ppBar">
       <div class="info"><b id="ppWatch"></b><span id="ppStatus"></span></div>
       <button id="ppHomeBtn">${t('home')}</button>
-      <button id="ppDesign">${t('design', { name: next.name })}</button>
+      <button id="ppDesign">${t('design', { name: designName(next) })}</button>
     </div>
     <div id="ppHome">
       <div class="ppBoard">
@@ -669,7 +678,7 @@ function controls() {
         </div>
         <div class="ppMenu">
           <button class="ppBig" data-open="design"><img src="${preview(here)}" alt="">
-            <div>${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${DESIGNS.find((d) => d.file === here).name}</small></span></div></button>
+            <div>${icon(ICONS.design)}<span><b>${t('designs')}</b><small>${designName(DESIGNS.find((d) => d.file === here))}</small></span></div></button>
           <div class="ppTwo">
             <button data-open="watch">${icon(ICONS.watch)}<span><b>${t('watch')}</b><small id="ppMenuWatch"></small></span></button>
             <button data-open="info">${icon(ICONS.info)}<span><b>${t('info')}</b><small>${t('infoSub')}</small></span></button>

@@ -1,0 +1,26 @@
+/* Shared by the LED designs (board.html, duel.html): black board, thin lines, LED dots. */
+:root { --line: #59616a; }
+body { background: #000; padding: calc(3 * var(--u)) 2.5vw calc(5 * var(--u)); }
+body::after { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; pointer-events: none;
+  background: radial-gradient(circle, transparent 58%, rgba(0,0,0,.6) 80%) 0 0 / 5px 5px; }
+.board { position: relative; height: 100%; display: grid; border: calc(.5 * var(--u)) solid var(--line); }
+.row { display: grid; min-height: 0; min-width: 0; }
+.row > div { display: flex; align-items: center; min-width: 0; }
+.games, .points { justify-content: center; }
+.ball { flex: none; width: calc(5 * var(--u)); height: calc(5 * var(--u)); border-radius: 50%; background: var(--lime);
+  box-shadow: 0 0 calc(2.5 * var(--u)) rgba(212,245,60,.7); opacity: 0; }
+.serving .ball { opacity: 1; }
+.name { font: 800 calc(13.5 * var(--u))/1 Barlow; letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
+#r0 .name { color: var(--c0); }
+#r1 .name { color: var(--c1); }
+.points { font: 900 calc(42 * var(--u))/1 Barlow; color: var(--lime); text-shadow: 0 0 calc(5 * var(--u)) rgba(212,245,60,.4); }
+/* after a won match the number is the sets won: quiet for the other team */
+.lost .points { color: var(--muted); text-shadow: none; }
+.row.win { animation: win .6s steps(2) 4; }
+@keyframes win { 0% { background: rgba(212,245,60,.35); } 100% { background: transparent; } }
+.brand { display: flex; align-items: center; z-index: 6; }
+.mid { display: flex; align-items: center; justify-content: center; font: 800 calc(7.6 * var(--u))/1 Barlow; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mid svg { display: none; flex: none; height: calc(5.4 * var(--u)); margin-right: 1.4vw; animation: ends 1s ease-in-out infinite; }
+.switch .mid svg { display: block; }
+@keyframes ends { 50% { transform: scaleX(1.15); } }
+body.hinting .mid { background: var(--lime); color: #000; }

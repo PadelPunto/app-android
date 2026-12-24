@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafel – Padel Punto Panel</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="led.css">
+<style>
+  /* Design "Tafel": two rows like a club scoreboard, the logo on the frame, the time box on the middle line. */
+  body { padding-top: calc(5.4 * var(--u)); }
+  .board { grid-template-rows: 1fr 1fr; }
+  .row { grid-template-columns: 1fr 14vw 34vw; }
+  #r1 { border-top: calc(.5 * var(--u)) solid var(--line); }
+  .games, .points { border-left: calc(.5 * var(--u)) solid var(--line); }
+  .team { padding: 0 2vw 0 2.4vw; }
+  #r0 .team { padding-top: calc(3 * var(--u)); padding-bottom: calc(4 * var(--u)); }
+  #r1 .team { padding-top: calc(5 * var(--u)); }
+  .ball { margin-right: 1.4vw; }
+  .name { flex: 1; }
+  .sets { flex: none; font: 800 calc(9 * var(--u))/1 Barlow; color: #99a0a8; }
+  .sets span { margin-left: 1.3vw; }
+  .sets .won { color: var(--white); }
+  .games { font: 800 calc(22 * var(--u))/1 Barlow; }
+  .brand { position: absolute; left: 2vw; top: 0; margin-top: calc(-4.6 * var(--u)); padding: 0 1.2vw; background: #000; }
+  .brand img { height: calc(8 * var(--u)); margin-right: 1vw; }
+  .brand .wordmark { font-size: calc(4.4 * var(--u)); }
+  .mid { position: absolute; left: 40%; top: 50%; transform: translate(-50%, -50%); z-index: 2; min-width: 26vw; background: #000;
+    border: calc(.6 * var(--u)) solid var(--lime); padding: calc(1.6 * var(--u)) 2vw; }
+  .long .mid { font-size: calc(6.4 * var(--u)); }
+</style>
+</head>
+<body>
+  <div class="board">
+    <div class="row" id="r0"><div class="team"><i class="ball"></i><div class="name"></div><div class="sets"></div></div><div class="games"><span></span></div><div class="points"><span></span></div></div>
+    <div class="row" id="r1"><div class="team"><i class="ball"></i><div class="name"></div><div class="sets"></div></div><div class="games"><span></span></div><div class="points"><span></span></div></div>
+    <div class="brand"><img src="logo.svg" alt=""><span class="wordmark">Padel <b>Punto</b> Panel</span></div>
+    <div class="mid"><svg viewBox="0 0 90 24"><g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 12H6M14 4l-8 8 8 8M60 12h24M76 4l8 8-8 8"/></g><circle cx="45" cy="12" r="8"/></svg><span id="mid"></span></div>
+  </div>
+<script src="panel.js"></script>
+<script src="led.js"></script>
+</body>
+</html>

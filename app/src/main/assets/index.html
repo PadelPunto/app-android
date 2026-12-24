@@ -10,7 +10,7 @@
   let design = 'arena.html'
   try {
     const saved = localStorage.getItem('design')
-    if (saved === 'arena.html' || saved === 'court.html') design = saved
+    if (['arena.html', 'court.html', 'board.html', 'duel.html'].includes(saved)) design = saved
   } catch (e) {}
   location.replace('designs/' + design)
 </script>

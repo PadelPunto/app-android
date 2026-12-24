@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duell – Padel Punto Panel</title>
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="led.css">
+<style>
+  /* Design "Duell": the teams face each other, the middle has the logo, games, sets and time. */
+  .board { grid-template-columns: 1fr 25vw 1fr; }
+  .row { grid-template-columns: 100%; grid-template-rows: calc(22 * var(--u)) 1fr; }
+  #r0 { box-shadow: inset 0 calc(1.6 * var(--u)) 0 var(--c0); }
+  #r1 { box-shadow: inset 0 calc(1.6 * var(--u)) 0 var(--c1); }
+  .team { justify-content: center; padding: calc(3 * var(--u)) 1vw 0; }
+  .name { flex: 0 1 auto; font-size: calc(11.5 * var(--u)); }
+  .ball { margin-right: 1vw; }
+  .row:not(.serving) .ball { display: none; }
+  .points { font-size: calc(48 * var(--u)); padding-bottom: calc(6 * var(--u)); }
+  .band { display: flex; flex-direction: column; min-width: 0; border: solid var(--line); border-width: 0 calc(.5 * var(--u)); }
+  .brand { flex: none; flex-direction: column; padding-top: calc(3 * var(--u)); }
+  .brand img { height: calc(14 * var(--u)); margin: 0 0 calc(1.4 * var(--u)); }
+  .brand .wordmark { font-size: calc(3.7 * var(--u)); }
+  .score { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #duel { font: 900 calc(23 * var(--u))/1 Barlow; }
+  #duel i { font-style: normal; color: var(--lime); margin: 0 .5vw; }
+  #past { font: 800 calc(4.8 * var(--u))/1.2 Barlow; letter-spacing: .08em; color: #99a0a8; min-height: calc(5.8 * var(--u)); white-space: pre; }
+  .mid { flex: none; flex-direction: column; padding: 0 .8vw; height: calc(17 * var(--u)); border-top: calc(.5 * var(--u)) solid var(--line); font-size: calc(9 * var(--u)); text-align: center; }
+  .hinting .mid { font-size: calc(6 * var(--u)); white-space: normal; }
+  .hinting.long .mid { font-size: calc(4.8 * var(--u)); }
+  .mid svg { margin: 0 0 calc(1 * var(--u)); }
+  .long .mid svg { height: calc(4 * var(--u)); }
+</style>
+</head>
+<body>
+  <div class="board">
+    <div class="row" id="r0"><div class="team"><i class="ball"></i><div class="name"></div></div><div class="points"><span></span></div></div>
+    <div class="band">
+      <div class="brand"><img src="logo.svg" alt=""><span class="wordmark">Padel <b>Punto</b> Panel</span></div>
+      <div class="score"><b id="duel"><span></span><i>:</i><span></span></b><span id="past"></span></div>
+      <div class="mid"><svg viewBox="0 0 90 24"><g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 12H6M14 4l-8 8 8 8M60 12h24M76 4l8 8-8 8"/></g><circle cx="45" cy="12" r="8"/></svg><span id="mid"></span></div>
+    </div>
+    <div class="row" id="r1"><div class="team"><i class="ball"></i><div class="name"></div></div><div class="points"><span></span></div></div>
+  </div>
+<script src="panel.js"></script>
+<script src="led.js"></script>
+</body>
+</html>

@@ -46,7 +46,7 @@ test('texts: every key used by the page and the designs exists', () => {
   const used = new Set()
   for (const file of readdirSync(DESIGNS).filter((f) => /\.(js|html)$/.test(f))) {
     const src = readFileSync(new URL(file, DESIGNS), 'utf8')
-    for (const m of src.matchAll(/\bt\('(\w+)'|data-t="(\w+)"|\? '(\w+)' : '(\w+)'(?=[,)])/g))
+    for (const m of src.matchAll(/\bt\('(\w+)'|data-t="(\w+)"|\btext: '(\w+)'|\? '(\w+)' : '(\w+)'(?=[,)])/g))
       m.slice(1).forEach((k) => k && used.add(k))
   }
   assert.ok(used.size > 40, 'the keys were found')
@@ -291,6 +291,9 @@ test('start screen: every design has its picture', () => {
   const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
   const files = [...page.matchAll(/file: '(\w+)\.html'/g)].map((m) => m[1])
   assert.ok(files.length >= 2)
+  // and the start page of the app knows them all, else the choice is lost at the next start
+  const index = readFileSync(new URL('../index.html', DESIGNS), 'utf8')
+  for (const f of files) assert.ok(index.includes(`'${f}.html'`), `index.html: ${f}`)
   const pictures = readdirSync(new URL('previews/', DESIGNS))
   for (const f of files) assert.ok(pictures.includes(f + '.png'), f)
 })
