@@ -157,6 +157,9 @@ function translate(root) {
 }
 // The hints the watch sends as keys (field h), and the word for what was just won (field e).
 const HINTS = ['deuce', 'deuceN', 'golden', 'star', 'tb', 'mtb']
+const EVENTS = ['point', 'game', 'set', 'match', 'switch', 'undo', 'sync', 'end', 'leave']
+// The watch allows 8 characters; a longer name is cut.
+const NAME_MAX = 24
 const WIN_WORD = { game: 'winGame', set: 'winSet', match: 'winMatch' }
 // The version of the score message (field v) this page knows; the watch may be newer.
 const PROTOCOL = 1
@@ -304,18 +307,41 @@ function toState(m) {
   }
 }
 
-// A whole score message (PROTOCOL.md): games and sets are plain counts, winner and server a team, as
-// they come from Bluetooth and must never be anything else.
+// A whole score message (PROTOCOL.md): points are labels, games and sets plain counts, winner and server
+// a team, as they come from Bluetooth and must never be anything else.
 function validMessage(m) {
   const pair = (a) => Array.isArray(a) && a.length === 2
-  const counts = (a) => pair(a) && a.every((n) => Number.isInteger(n) && n >= 0)
+  const counts = (a) => pair(a) && a.every((n) => Number.isInteger(n) && n >= 0 && n <= 999)
+  // 0, 15, 30, 40, AD or a tiebreak count; both are empty once the match is won
+  const label = (x) => (typeof x === 'string' || typeof x === 'number') && /^(\d{1,3}|AD)$/.test(String(x))
+  const labels = (a) => pair(a) && (a.every(label) || a.every((x) => x === ''))
   const validSet = (x) => !!x && (x.m ? counts(x.t) : counts(x.g) && (x.t === undefined || counts(x.t)))
   // winner and server pick a team: anything else would break the designs (teams[w] is undefined)
   const team = (x, ...extra) => x === undefined || [0, 1, ...extra].includes(x)
   return (
-    !!m && Number.isInteger(m.v) && m.v > 0 && pair(m.p) && counts(m.g) && Array.isArray(m.s) && m.s.every(validSet) &&
+    !!m && Number.isInteger(m.v) && m.v > 0 && labels(m.p) && counts(m.g) && Array.isArray(m.s) && m.s.length <= 5 && m.s.every(validSet) &&
     team(m.w, -1, null) && team(m.sv)
   )
+}
+
+// The other fields of a valid message only add to the score, so a broken one falls back to its default
+// (color name, no hint, time 0 …) instead of dropping the score.
+function tidyMessage(m) {
+  const object = (x) => (x && typeof x === 'object' ? x : {})
+  const count = (x, max) => Number.isInteger(x) && x >= 0 && x <= max
+  const name = (x) => (typeof x === 'string' ? Array.from(x.trim()).slice(0, NAME_MAX).join('') : '')
+  const h = object(m.h)
+  const r = object(m.r)
+  let hint = typeof h.k === 'string' ? { k: h.k, n: h.n } : null
+  if (hint && hint.k === 'deuceN' && !count(hint.n, 99)) hint = { k: 'deuce' }
+  return Object.assign({}, m, {
+    id: Number.isInteger(m.id) ? m.id : 0,
+    e: EVENTS.includes(m.e) ? m.e : '',
+    n: [0, 1].map((i) => name(object(m.n)[i])),
+    h: hint,
+    r: Object.assign({}, r, { gs: count(r.gs, 99) ? r.gs : 0 }),
+    t: count(m.t, 359999) ? m.t : 0,
+  })
 }
 
 // ---- called by MainActivity ----
@@ -329,6 +355,7 @@ function setScore(text) {
   }
   // Only a whole message is shown; one with a broken field is dropped (the next one comes soon).
   if (!validMessage(m)) return
+  m = tidyMessage(m)
   // A finished match that was put away (goHome) stays away, also when the app sends its last
   // message again after a design change. Undo on the watch (not over any more) brings it back.
   // stopped: the clock stands (won, ended on the watch, or left there for later)

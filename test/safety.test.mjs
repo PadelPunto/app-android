@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { loadPanel } from './load.mjs'
+import { loadPanel, plain } from './load.mjs'
 
 const ASSETS = new URL('../app/src/main/assets/designs/', import.meta.url)
 const SOURCE = new URL('../app/src/main/java/io/github/fattoni/padelpuntopanel/BlePanel.kt', import.meta.url)
@@ -44,6 +44,48 @@ test('winner and server must be a team, else the designs would break', () => {
   for (const w of [0, 1, -1, null]) assert.equal(page.validMessage(msg({ w, sv: 1 })), true, 'w ' + w)
   for (const w of [2, 5, '0', 0.5]) assert.equal(page.validMessage(msg({ e: 'game', w })), false, 'w ' + w)
   for (const sv of [-1, 2, '1', null]) assert.equal(page.validMessage(msg({ sv })), false, 'sv ' + sv)
+})
+
+test('points must be labels of the watch', () => {
+  for (const p of [['40', 'AD'], ['0', '15'], ['12', '11'], [7, 6], ['', '']]) assert.equal(page.validMessage(msg({ p })), true, JSON.stringify(p))
+  for (const p of [[{}, {}], [null, '0'], ['<b>', '0'], ['', '0'], ['1000', '0'], [-1, 0], [1.5, 0], [[], []], [true, '0']])
+    assert.equal(page.validMessage(msg({ p })), false, JSON.stringify(p))
+  assert.equal(page.validMessage(msg({ g: [1e308, 0] })), false, 'huge count')
+  assert.equal(page.validMessage(msg({ s: Array(6).fill({ g: [6, 4] }) })), false, 'too many sets')
+})
+
+test('a broken extra field falls back to its default, the score is still shown', () => {
+  const show = (over) => plain(page.toState(page.tidyMessage(msg(over))))
+  const normal = show({})
+  assert.deepEqual(show({ n: [{}, ['x']], c: {}, h: 5, r: 'x', t: 'abc', e: {}, id: [] }), normal)
+  assert.equal(show({ n: ['A'.repeat(150), 'SMASHERS'] }).teams[0].name, 'A'.repeat(24))
+  assert.equal(show({ n: ['A', 'SMASHERS'] }).teams[1].name, 'SMASHERS')
+  for (const e of ['constructor', '__proto__']) assert.equal(show({ e, w: 0 }).win, null, e)
+  assert.deepEqual(show({ h: { k: 'deuceN', n: {} } }).hint, show({ h: { k: 'deuce' } }).hint)
+  assert.equal(page.tidyMessage(msg({ t: -5 })).t, 0)
+})
+
+test('no value in any field makes the page fail or shows anything but text', () => {
+  const odd = [null, true, 0, -1, 1.5, 1e308, '', 'x', '__proto__', [], {}, [{}, {}], [null, null], { toString: 1, valueOf: 1 },
+    { k: {} }, { k: 'tb' }, { k: 'deuceN', n: { toString: 1 } }, { gs: { valueOf: 1 }, b: {}, d: [] }]
+  let shown = 0
+  for (const field of ['v', 'id', 'e', 'w', 'n', 'c', 'p', 'g', 's', 'sv', 'h', 't', 'r', 'sw', 'k'])
+    for (const x of odd)
+      for (const base of [{}, { p: ['40', '0'] }, { p: ['6', '5'], h: { k: 'tb' } }, { p: ['', ''], e: 'match', w: 0, s: [{ g: [6, 4] }] }]) {
+        const m = JSON.parse(JSON.stringify(msg({ ...base, [field]: x })))
+        const why = `${field}: ${JSON.stringify(x)}`
+        if (!page.validMessage(m)) continue
+        const s = page.toState(page.tidyMessage(m))
+        shown++
+        for (const text of [s.teams[0].name, s.teams[1].name, s.winWord, s.hint ? s.hint[0] : '']) assert.equal(typeof text, 'string', why)
+        assert.ok(s.teams.every((team) => team.name && team.color), why)
+      }
+  assert.ok(shown > 500, String(shown))
+})
+
+test('no other app can place itself into the task of Panel', () => {
+  const manifest = readFileSync(new URL('../app/src/main/AndroidManifest.xml', import.meta.url), 'utf8')
+  assert.match(manifest, /<activity[^>]*android:taskAffinity=""/)
 })
 
 test('the designs put nothing from a message in as HTML', () => {

@@ -8,6 +8,12 @@ All changes to Padel Punto Panel, newest version first.
 
 - **Design pictures** on the start screen now show the LED dots of Classic, Stadium and Versus.
 
+### 🔒 Security
+
+- **Broken messages:** every field from the watch is checked more strictly. A broken team name or hint no
+  longer keeps the score from being shown.
+- **Older Android versions:** another app can no longer place itself into the window of Panel.
+
 ## 1.1.2 · 2026-12-25
 
 > Announcements no longer cover the score, and only your own watch counts as connected.
