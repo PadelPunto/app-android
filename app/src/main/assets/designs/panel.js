@@ -546,10 +546,14 @@ function draw(s) {
   render(s, prev)
 }
 
-setInterval(() => {
-  if (DEMO || !window.renderTime) return
-  renderTime(nowTime())
-}, 1000)
+// The match time, once a second right when the second changes, so none is skipped or shown twice. The
+// start screen covers the board, so it stands still there.
+function tickTime() {
+  if (window.renderTime && !document.body.classList.contains('pp-home')) renderTime(nowTime())
+  const played = startedAt === null ? 0 : Math.max(0, Date.now() - startedAt)
+  setTimeout(tickTime, 1000 - (played % 1000) + 5)
+}
+if (!DEMO) setTimeout(tickTime, 1000)
 
 // What the middle box of the LED designs says, as [word, team (-1 = none)]: what was just won while it is
 // announced (ANNOUNCE_MS), then the hint ("change of ends" often comes with a won game); '' = the time.
@@ -558,27 +562,68 @@ function midWord(s, announce) {
   return s.hint || ['', -1]
 }
 
+// Sets the text of el only when it changed: the same text again would cost a layout and a repaint.
+function setText(el, text) {
+  text = String(text)
+  if (el.textContent === text) return false
+  el.textContent = text
+  return true
+}
+
+// The finished sets of team i as cells, white where it won the set.
+function setCells(el, sets, i) {
+  const key = sets.map((g) => g.join(':')).join(' ')
+  if (el.dataset.sets === key) return
+  el.dataset.sets = key
+  el.textContent = ''
+  sets.forEach((g) => {
+    const cell = document.createElement('span')
+    cell.textContent = g[i]
+    if (g[i] > g[1 - i]) cell.className = 'won'
+    el.appendChild(cell)
+  })
+}
+
+// Restarting an animation and measuring a name both make the browser lay out the page at once. So
+// render() only notes them, and settle() does them together before the next frame, with one layout.
+const replays = new Map()
+const fits = new Set()
+let settling = false
+function settleSoon() {
+  if (settling) return
+  settling = true
+  Promise.resolve().then(settle)
+}
+function settle() {
+  settling = false
+  const names = [...fits]
+  names.forEach((el) => (el.style.fontSize = ''))
+  void document.body.offsetWidth
+  const sizes = names.map((el) =>
+    el.scrollWidth > el.clientWidth ? (parseFloat(getComputedStyle(el).fontSize) * el.clientWidth * 0.98) / el.scrollWidth + 'px' : '',
+  )
+  names.forEach((el, i) => sizes[i] && (el.style.fontSize = sizes[i]))
+  replays.forEach((cls, el) => el.classList.add(cls))
+  fits.clear()
+  replays.clear()
+}
+
 // Sets the text of el and plays the bump animation when it changed.
 function bump(el, text) {
-  text = String(text)
-  if (el.textContent === text) return
-  el.textContent = text
-  el.classList.remove('bump')
-  void el.offsetWidth
-  el.classList.add('bump')
+  if (setText(el, text)) replay(el, 'bump')
 }
 
 // A name too long for its place (8 wide letters, three sets) gets smaller letters.
 function fit(el) {
-  el.style.fontSize = ''
-  if (el.scrollWidth > el.clientWidth) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * el.clientWidth * 0.98) / el.scrollWidth + 'px'
+  fits.add(el)
+  settleSoon()
 }
 
 // Plays the CSS animation class cls on el again from the start.
 function replay(el, cls) {
   el.classList.remove(cls)
-  void el.offsetWidth
-  el.classList.add(cls)
+  replays.set(el, cls)
+  settleSoon()
 }
 
 // ---- controls ----
@@ -797,6 +842,7 @@ function controls() {
   document.getElementById('ppHomePair').addEventListener('click', (e) => {
     if (!permission || !bluetooth || !panel.watch || !matchRunning()) return pair(e)
     e.stopPropagation()
+    if (window.renderTime) renderTime(nowTime()) // it stood still behind the start screen
     document.body.classList.remove('pp-home')
   })
   document.getElementById('ppViewPair').addEventListener('click', pair)

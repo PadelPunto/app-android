@@ -30,7 +30,7 @@
   .chip.live { color: var(--ink); background: var(--lime); display: none; }
   body.pp-live:not(.pp-over) .chip.live { display: inline-block; }
   .chip.live::before { content: ''; display: inline-block; width: calc(1.4 * var(--u)); height: calc(1.4 * var(--u)); border-radius: 50%;
-    background: #e5383b; margin-right: .8vw; vertical-align: middle; animation: blink 1.4s infinite; }
+    background: #e5383b; margin-right: .8vw; vertical-align: middle; animation: blink 1.4s steps(2) infinite; } /* in steps: few frames */
   @keyframes blink { 50% { opacity: .2; } }
 
   main { display: grid; align-content: center; grid-gap: calc(2.2 * var(--u)); z-index: 1; }
@@ -40,9 +40,13 @@
   .row { height: calc(27 * var(--u)); background: linear-gradient(90deg, rgba(35,39,44,.95), rgba(21,24,27,.9));
     border-radius: calc(2.6 * var(--u)); padding-right: 1.2vw; box-shadow: 0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(0,0,0,.45); }
   .serve { justify-self: center; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: var(--lime);
-    box-shadow: 0 0 calc(3 * var(--u)) var(--lime); opacity: 0; transform: scale(.4); transition: .4s; }
-  .row.serving .serve { opacity: 1; transform: scale(1); animation: pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { box-shadow: 0 0 calc(.5 * var(--u)) var(--lime); } }
+    box-shadow: 0 0 calc(.5 * var(--u)) var(--lime); opacity: 0; transform: scale(.4); transition: .4s; }
+  .row.serving .serve { opacity: 1; transform: scale(1); }
+  /* The glow is a layer of its own that only fades: animating the shadow itself would redraw it for every
+     frame. It fades once, then rests: while anything moves, the tablet draws the whole screen 60 times a second. */
+  .serve::after { content: ''; display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 calc(3 * var(--u)) var(--lime); }
+  .row.serving .serve::after { animation: pulse 4.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 35%, 100% { opacity: 1; } 17% { opacity: 0; } }
   .bar { height: calc(17 * var(--u)); border-radius: calc(1 * var(--u)); }
   .name { font: 800 calc(9.4 * var(--u))/1 Barlow; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
   .set { font: 800 calc(12 * var(--u)) Barlow; text-align: center; color: var(--muted); display: flex; justify-content: center; }
@@ -96,7 +100,7 @@
   <div class="banner" id="banner"><span id="bannerWord">SPIEL</span><small id="bannerName"></small></div>
 <script src="panel.js"></script>
 <script>
-  function renderTime(t) { document.getElementById('time').textContent = t }
+  function renderTime(t) { setText(document.getElementById('time'), t) }
 
   function render(s, prev) {
     const setsWon = (i) => s.sets.filter((g) => g[i] > g[1 - i]).length
@@ -107,23 +111,16 @@
       const row = document.getElementById('r' + i)
       row.classList.toggle('serving', s.serve === i && !s.over)
       row.querySelector('.bar').style.background = team.color
-      row.querySelector('.name').textContent = team.name
+      setText(row.querySelector('.name'), team.name)
       // finished sets: this team's games, white where it won the set
-      const cells = row.querySelector('.set')
-      cells.textContent = ''
-      s.sets.forEach((g) => {
-        const cell = document.createElement('span')
-        if (g[i] > g[1 - i]) cell.className = 'won'
-        cell.textContent = g[i]
-        cells.appendChild(cell)
-      })
+      setCells(row.querySelector('.set'), s.sets, i)
       bump(row.querySelector('.games'), s.games[i])
       row.classList.toggle('lost', !!s.won && setsWon(i) < setsWon(1 - i))
       bump(row.querySelector('.points'), s.won ? setsWon(i) : s.points[i])
     })
     document.querySelector('main').classList.toggle('s3', s.sets.length >= 3)
     document.getElementById('setsHead').style.visibility = s.sets.length ? 'visible' : 'hidden'
-    document.getElementById('set').textContent = s.over ? t('end') : t('set', { n: s.set })
+    setText(document.getElementById('set'), s.over ? t('end') : t('set', { n: s.set }))
     renderTime(s.time)
 
     const hint = document.getElementById('hint')
@@ -137,7 +134,7 @@
       document.getElementById('bannerName').textContent = s.win >= 0 ? s.teams[s.win].name : ''
       replay(banner, 'go')
     }
-    document.querySelectorAll('.name').forEach(fit) // last: the sets take room from the names
+    document.querySelectorAll('.name').forEach(fit) // measured in settle(), when the sets have taken their room
   }
 </script>
 </body>

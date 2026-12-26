@@ -65,6 +65,8 @@ class MainActivity : Activity() {
             run("setPanel", state.toString())
         }
         web = WebView(this)
+        // the page's own background from the first frame on, no white flash while it loads
+        web.setBackgroundColor(Color.rgb(11, 13, 15))
         web.settings.javaScriptEnabled = true
         // the chosen design is kept in localStorage (designs/panel.js)
         web.settings.domStorageEnabled = true

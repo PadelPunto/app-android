@@ -7,6 +7,9 @@ All changes to Padel Punto Panel, newest version first.
 ### 🔧 Changed
 
 - **Design pictures** on the start screen now show the LED dots of Classic, Stadium and Versus.
+- **Runs lighter:** Studio and Pista kept the tablet busy all the time, even behind the start screen. The
+  ball of the serving team now glows or hops once, then rests a moment. That saves battery and heat.
+- **Smoother points:** all designs draw a new score with less work, and the match time no longer skips a second.
 
 ### 🔒 Security
 

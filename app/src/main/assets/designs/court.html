@@ -20,8 +20,9 @@
     letter-spacing: .3em; visibility: hidden; }
   .side.serving .serve { visibility: visible; }
   .serve i { margin-right: 1vw; width: calc(4.4 * var(--u)); height: calc(4.4 * var(--u)); border-radius: 50%; background: var(--lime);
-    box-shadow: 0 0 0 calc(.5 * var(--u)) var(--ink); animation: hop 1s cubic-bezier(.3,0,.7,1) infinite; }
-  @keyframes hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(calc(-2 * var(--u))); } }
+    box-shadow: 0 0 0 calc(.5 * var(--u)) var(--ink); animation: hop 4s cubic-bezier(.3,0,.7,1) infinite; }
+  /* One hop, then a rest: while anything moves, the tablet draws the whole screen 60 times a second. */
+  @keyframes hop { 0%, 25%, 100% { transform: translateY(0); } 11% { transform: translateY(calc(-2 * var(--u))); } }
   .side.flash { animation: flash 1.2s ease-out 2; }
   @keyframes flash { 0% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
 
@@ -77,19 +78,19 @@
   </div>
 <script src="panel.js"></script>
 <script>
-  function renderTime(t) { document.getElementById('time').textContent = t }
+  function renderTime(t) { setText(document.getElementById('time'), t) }
 
   function render(s, prev) {
     s.teams.forEach((team, i) => {
       const side = document.getElementById('s' + i)
       side.style.background = team.color
       side.classList.toggle('serving', s.serve === i && !s.over)
-      side.querySelector('.name').textContent = team.name
+      setText(side.querySelector('.name'), team.name)
       bump(side.querySelector('.points'), s.points[i])
       // after the match the middle shows the sets won (the last set's games are in the list below)
       bump(document.getElementById('g' + i), s.won ? s.sets.filter((g) => g[i] > g[1 - i]).length : s.games[i])
     })
-    document.getElementById('cap').textContent = s.won ? t('setsEnd') : s.over ? t('end') : t('set', { n: s.set })
+    setText(document.getElementById('cap'), s.won ? t('setsEnd') : s.over ? t('end') : t('set', { n: s.set }))
     const past = document.getElementById('past')
     past.textContent = ''
     s.sets.forEach((g, n) => {

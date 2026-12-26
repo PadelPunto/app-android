@@ -29,5 +29,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); 
 .bump { animation: bump .45s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes bump { 0% { transform: scale(.82); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 
+.pp-home .board *, .pp-home .court *, .pp-home main *, .pp-home header *::before, .pp-home main *::after { animation-play-state: paused !important; } /* covered by the start screen */
+
 .wordmark { font-family: Ubuntu; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
 .wordmark b { color: var(--lime); font-weight: 700; }

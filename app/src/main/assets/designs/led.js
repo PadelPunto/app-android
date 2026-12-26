@@ -4,7 +4,7 @@ const midText = document.getElementById('mid')
 let winTimer = null
 
 function renderTime(time) {
-  if (!document.body.classList.contains('hinting')) midText.textContent = time
+  if (!document.body.classList.contains('hinting')) setText(midText, time)
 }
 
 function render(s) {
@@ -15,17 +15,9 @@ function render(s) {
     row.classList.toggle('serving', s.serve === i && !s.over)
     row.classList.toggle('lost', !!s.won && setsWon(i) < setsWon(1 - i))
     const sets = row.querySelector('.sets')
-    if (sets) {
-      sets.textContent = ''
-      s.sets.forEach((g) => {
-        const cell = document.createElement('span')
-        cell.textContent = g[i]
-        if (g[i] > g[1 - i]) cell.className = 'won'
-        sets.appendChild(cell)
-      })
-    }
+    if (sets) setCells(sets, s.sets, i)
     const name = row.querySelector('.name')
-    name.textContent = team.name
+    setText(name, team.name)
     fit(name)
     const games = row.querySelector('.games span')
     if (games) bump(games, s.won ? '' : s.games[i])
@@ -35,9 +27,9 @@ function render(s) {
   const duel = document.getElementById('duel')
   if (duel) {
     duel.style.display = s.won ? 'none' : ''
-    duel.children[0].textContent = s.games[0]
-    duel.children[2].textContent = s.games[1]
-    document.getElementById('past').textContent = s.sets.map((g) => g.join(':')).join('  ')
+    setText(duel.children[0], s.games[0])
+    setText(duel.children[2], s.games[1])
+    setText(document.getElementById('past'), s.sets.map((g) => g.join(':')).join('  '))
   }
   clearTimeout(winTimer)
   renderMid(s, true)
@@ -49,7 +41,7 @@ function renderMid(s, announce) {
   const [word, team] = midWord(s, announce)
   document.body.classList.toggle('hinting', !!word)
   document.body.classList.toggle('switch', !!word && word === t('switch'))
-  midText.textContent = word ? word + (team >= 0 ? ' · ' + s.teams[team].name : '') : announce ? s.time : DEMO ? matchTime() : nowTime()
+  setText(midText, word ? word + (team >= 0 ? ' · ' + s.teams[team].name : '') : announce ? s.time : DEMO ? matchTime() : nowTime())
   document.body.classList.toggle('long', midText.textContent.length > 14)
 }
 // the names are measured, so once more when the fonts are there

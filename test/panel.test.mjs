@@ -337,3 +337,21 @@ test('the demo of the website shares no const or let with the page, else it woul
   const page = [...names('panel.js'), ...names('led.js')]
   assert.deepEqual(names('demo.js').filter((n) => page.includes(n)), [])
 })
+
+// While anything on the page moves, the tablet draws the whole screen 60 times a second (measured on the
+// Galaxy Tab A7: about 115 % CPU instead of 7 %). So what runs through the whole match only fades or
+// moves (no shadows or sizes) and rests most of the time, or goes in a few steps.
+test('animations that never end rest in between or go in steps, and stand still behind the start screen', () => {
+  let found = 0
+  for (const file of ['arena.html', 'court.html', 'band.html', 'board.html', 'duel.html', 'common.css']) {
+    const src = readFileSync(new URL(file, DESIGNS), 'utf8')
+    for (const [, name, rest] of src.matchAll(/animation: (\w+) ([^;]*infinite)/g)) {
+      found++
+      const frames = src.slice(src.indexOf('@keyframes ' + name)).split('\n')[0]
+      assert.ok(!/box-shadow|width|height|filter/.test(frames), `${file}: ${name}`)
+      assert.ok(/steps\(/.test(rest) || /(\d+)%, 100%/.exec(frames)?.[1] <= 40, `${file}: ${name} never rests`)
+    }
+  }
+  assert.equal(found, 3)
+  assert.match(readFileSync(new URL('common.css', DESIGNS), 'utf8'), /\.pp-home .*animation-play-state: paused !important/)
+})
