@@ -160,10 +160,14 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 ./gradlew installDebug   # build and install on the connected tablet
 bash tools/release_apk.sh   # signed release APK in dist/ (key path: release.keystore= in local.properties)
 node --test test/           # tests of the scoreboard page, needs only Node and Chromium
+./gradlew testDebugUnitTest # tests of the Bluetooth part, on a simulated Android
 ```
 
 The tests play whole matches in every design in a headless browser and check that the score is right, that nothing is cut off
 or covered, and that a design rests while nothing happens. Another browser: `CHROMIUM=google-chrome`; without one they are skipped.
+
+The Bluetooth tests play the watch against the real `BlePanel.kt`: pairing, whose messages are taken, long messages in
+pieces, lost connections and the Bluetooth name.
 
 With Padel Punto next to this repository (`../Uhr`), its tests also play whole matches on the
 simulated watch and compare what this page shows with the watch's scoring
@@ -177,6 +181,7 @@ simulated watch and compare what this page shows with the watch's scoring
 | [`PROTOCOL.md`](https://github.com/PadelPunto/protocol/blob/main/PROTOCOL.md) | What the watch sends, and how pairing works |
 | `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `texts.js`) |
 | `test/` | Tests of the scripts in `designs/`, and of the designs in a browser (`designs.test.mjs`) |
+| `app/src/test/` | Tests of the Bluetooth part (`BlePanelTest.kt`) |
 | `tools/screens.mjs` | Takes the pictures of the designs for the start screen and this README |
 | `tools/browser.mjs` | Drives the headless browser for the pictures and the tests |
 | `tools/readme_art.py` | Puts them into the tablet frame and draws the banner |
