@@ -2,7 +2,9 @@
 
 All changes to Padel Punto Panel, newest version first.
 
-## Unreleased
+## 1.1.3 · 2026-12-26
+
+> A new app icon, and Panel is easier on the battery.
 
 ### 🔧 Changed
 
