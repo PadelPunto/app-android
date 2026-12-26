@@ -1,4 +1,4 @@
 <resources>
-    <!-- the dark of the Padel Punto icon, so the round icon blends into the tile -->
-    <color name="ic_launcher_background">#15181B</color>
+    <!-- the dark behind racket and tablet, the same as INK in tools/icon.mjs -->
+    <color name="ic_launcher_background">#0E1012</color>
 </resources>

@@ -182,6 +182,7 @@ simulated watch and compare what this page shows with the watch's scoring
 | `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `texts.js`) |
 | `test/` | Tests of the scripts in `designs/`, and of the designs in a browser (`designs.test.mjs`) |
 | `app/src/test/` | Tests of the Bluetooth part (`BlePanelTest.kt`) |
+| `tools/icon.mjs` | Draws the app icon from the logo |
 | `tools/screens.mjs` | Takes the pictures of the designs for the start screen and this README |
 | `tools/browser.mjs` | Drives the headless browser for the pictures and the tests |
 | `tools/readme_art.py` | Puts them into the tablet frame and draws the banner |

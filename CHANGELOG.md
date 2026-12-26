@@ -6,6 +6,8 @@ All changes to Padel Punto Panel, newest version first.
 
 ### 🔧 Changed
 
+- **New app icon:** racket and ball in front of a tablet, so Panel is easy to tell from the watch app. Nothing
+  is cut off any more on devices with round icons.
 - **Design pictures** on the start screen now show the LED dots of Classic, Stadium and Versus.
 - **Runs lighter:** Studio and Pista kept the tablet busy all the time, even behind the start screen. The
   ball of the serving team now glows or hops once, then rests a moment. That saves battery and heat.
