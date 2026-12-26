@@ -159,8 +159,11 @@ Needs JDK 17 and the Android SDK (`sdk.dir` in `local.properties`).
 ```bash
 ./gradlew installDebug   # build and install on the connected tablet
 bash tools/release_apk.sh   # signed release APK in dist/ (key path: release.keystore= in local.properties)
-node --test test/           # tests of the scoreboard page (languages, hints), needs only Node
+node --test test/           # tests of the scoreboard page, needs only Node and Chromium
 ```
+
+The tests play whole matches in every design in a headless browser and check that the score is right, that nothing is cut off
+or covered, and that a design rests while nothing happens. Another browser: `CHROMIUM=google-chrome`; without one they are skipped.
 
 With Padel Punto next to this repository (`../Uhr`), its tests also play whole matches on the
 simulated watch and compare what this page shows with the watch's scoring
@@ -173,8 +176,9 @@ simulated watch and compare what this page shows with the watch's scoring
 | `app/src/main/assets/designs/` | The designs in HTML/CSS (shared: `texts.js` words, `score.js` message → score, `home.js` start screen and pairing, `panel.js` clock and drawing; `led.js` for the three LED designs); open with `?demo` in a browser to see them play |
 | [`PROTOCOL.md`](https://github.com/PadelPunto/protocol/blob/main/PROTOCOL.md) | What the watch sends, and how pairing works |
 | `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `texts.js`) |
-| `test/` | Tests of the scripts in `designs/` |
+| `test/` | Tests of the scripts in `designs/`, and of the designs in a browser (`designs.test.mjs`) |
 | `tools/screens.mjs` | Takes the pictures of the designs for the start screen and this README |
+| `tools/browser.mjs` | Drives the headless browser for the pictures and the tests |
 | `tools/readme_art.py` | Puts them into the tablet frame and draws the banner |
 
 ## 📄 License
