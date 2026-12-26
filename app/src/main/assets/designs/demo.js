@@ -1,6 +1,6 @@
 // Demo for the designs (open a design with ?demo, panel.js then loads this): plays a short game
-// in a loop and calls render(state, prev) of the page. A tap anywhere opens the next design.
-// bump(), t() and DESIGNS come from panel.js.
+// in a loop and calls render(state) of the page. A tap anywhere opens the next design.
+// bump(), t() and DESIGNS come from panel.js, texts.js and home.js.
 const TEAMS = [
   { name: 'SMASHERS', color: '#5ee08a' },
   { name: 'VIBORAS', color: '#6aa8ff' },
@@ -39,11 +39,9 @@ function state(i) {
 }
 
 let step = 0
-let prev = null
 function tick() {
   const now = state(step)
-  render(now, prev)
-  prev = now
+  render(now)
   setTimeout(tick, now.win === null ? STEP_MS : WIN_MS)
   step = (step + 1) % STEPS.length
 }

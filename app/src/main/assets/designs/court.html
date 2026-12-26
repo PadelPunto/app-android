@@ -55,6 +55,7 @@
     100% { opacity: 0; transform: scale(.9) rotate(-8deg); } }
   @media (max-height: 500px) { .points { font-size: calc(46 * var(--u)); padding-top: 0; } }
 </style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
   <div class="court">
@@ -76,11 +77,14 @@
     <div class="hint" id="hint"></div>
     <div class="stamp" id="stamp">SPIEL!</div>
   </div>
+<script src="texts.js"></script>
+<script src="score.js"></script>
+<script src="home.js"></script>
 <script src="panel.js"></script>
 <script>
   function renderTime(t) { setText(document.getElementById('time'), t) }
 
-  function render(s, prev) {
+  function render(s) {
     s.teams.forEach((team, i) => {
       const side = document.getElementById('s' + i)
       side.style.background = team.color

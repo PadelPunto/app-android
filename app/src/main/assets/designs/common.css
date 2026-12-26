@@ -2,7 +2,6 @@
 @font-face { font-family: Barlow; font-weight: 600; src: url(fonts/BarlowCondensed-SemiBold.ttf); }
 @font-face { font-family: Barlow; font-weight: 800; src: url(fonts/BarlowCondensed-ExtraBold.ttf); }
 @font-face { font-family: Barlow; font-weight: 900; src: url(fonts/BarlowCondensed-Black.ttf); }
-@font-face { font-family: Ubuntu; font-weight: 500; src: url(fonts/Ubuntu-Medium.ttf); }
 @font-face { font-family: Ubuntu; font-weight: 700; src: url(fonts/Ubuntu-Bold.ttf); }
 
 :root {

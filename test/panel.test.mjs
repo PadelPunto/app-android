@@ -1,11 +1,11 @@
-// The scoreboard's own logic (designs/panel.js), without a tablet: languages and what a message
+// The scoreboard's own logic (designs/*.js), without a tablet: languages and what a message
 // of the watch turns into. Run with: node --test test/
 // The rules themselves are checked against the watch's scoring in watch-zepp (test/app/tablet.test.mjs).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import vm from 'node:vm'
-import { loadPanel, plain } from './load.mjs'
+import { SCRIPTS, pageSource, loadPanel, plain } from './load.mjs'
 
 const DESIGNS = new URL('../app/src/main/assets/designs/', import.meta.url)
 const de = loadPanel('de')
@@ -143,7 +143,7 @@ test('names: the default name is the color in the language of the tablet, also b
 })
 
 test('the page calls only what the app offers it (@JavascriptInterface in MainActivity)', () => {
-  const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  const page = pageSource()
   const app = readFileSync(new URL('../app/src/main/java/io/github/fattoni/padelpuntopanel/MainActivity.kt', import.meta.url), 'utf8')
   const offered = new Set([...app.matchAll(/@JavascriptInterface\s+fun (\w+)/g)].map((m) => m[1]))
   const called = new Set([...page.matchAll(/\bPanel\.(\w+)\(/g)].map((m) => m[1]))
@@ -234,7 +234,7 @@ test('designs: nothing the WebView of Android 8 and 9 does not know (#0017)', ()
 })
 
 test('a newer message format asks for an update of Panel, the known one does not (#0017)', () => {
-  const src = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  const src = pageSource()
   assert.match(src, /getElementById\('ppUpdate'\)\.textContent = m\.v > PROTOCOL \? t\('update'\) : ''/)
   assert.match(src, /const PROTOCOL = 1\n/)
 })
@@ -298,7 +298,7 @@ test('the app may call before the page is built: nothing breaks, the state is ke
 })
 
 test('start screen: every design has its picture', () => {
-  const page = readFileSync(new URL('panel.js', DESIGNS), 'utf8')
+  const page = pageSource()
   const files = [...page.matchAll(/file: '(\w+)\.html'/g)].map((m) => m[1])
   assert.ok(files.length >= 2)
   // and the start page of the app knows them all, else the choice is lost at the next start
@@ -332,9 +332,18 @@ test('the next point ends an announcement that is still running, so it never cov
   assert.deepEqual(gone, ['go', 'win', 'flash'])
 })
 
+test('every design loads the shared scripts in the same order, and the styles of the start screen last', () => {
+  for (const file of readdirSync(DESIGNS).filter((f) => f.endsWith('.html'))) {
+    const src = readFileSync(new URL(file, DESIGNS), 'utf8')
+    const scripts = [...src.matchAll(/<script src="([\w.]+)">/g)].map((m) => m[1])
+    assert.deepEqual(scripts.slice(0, SCRIPTS.length), SCRIPTS, file)
+    assert.ok(src.indexOf('href="home.css"') > src.indexOf('</style>'), file)
+  }
+})
+
 test('the demo of the website shares no const or let with the page, else it would not start', () => {
   const names = (f) => [...readFileSync(new URL(f, DESIGNS), 'utf8').matchAll(/^(?:const|let) (\w+)/gm)].map((m) => m[1])
-  const page = [...names('panel.js'), ...names('led.js')]
+  const page = [...SCRIPTS, 'led.js'].flatMap(names)
   assert.deepEqual(names('demo.js').filter((n) => page.includes(n)), [])
 })
 

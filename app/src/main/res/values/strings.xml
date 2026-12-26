@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Padel Punto Panel</string>
     <!-- The status line in the bar (BlePanel, MainActivity). The words on the scoreboard are in
-         assets/designs/panel.js (TEXTS); both follow the language of the device. -->
+         assets/designs/texts.js (TEXTS); both follow the language of the device. -->
     <string name="code_taken">Code was already taken, new code: %1$s</string>
     <string name="no_watch">No watch paired yet</string>
     <string name="waiting_for">Waiting for %1$s</string>

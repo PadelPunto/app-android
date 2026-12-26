@@ -16,7 +16,7 @@ const SHOTS = fileURLToPath(new URL('../docs/images/screenshots/', import.meta.u
 const profile = mkdtempSync(join(tmpdir(), 'panel-screens-'))
 const browser = spawn(
   process.env.CHROMIUM || 'chromium',
-  ['--headless=new', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars',
+  ['--headless=new', '--mute-audio', '--password-store=basic', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--hide-scrollbars',
     '--allow-file-access-from-files', 'about:blank'],
   { stdio: ['ignore', 'ignore', 'pipe'] },
 )

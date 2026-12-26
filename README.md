@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/PadelPunto/app-android/releases/latest"><img src="https://img.shields.io/badge/download-releases-d4f53c?labelColor=23272c&style=for-the-badge" alt="Download the latest version"></a>
-  <img src="https://img.shields.io/badge/Android-8%2B%20tablet-d4f53c?labelColor=23272c&style=for-the-badge" alt="Android 8+ tablet">
+  <img src="https://img.shields.io/badge/Android-8%2B%20tablet%20or%20phone-d4f53c?labelColor=23272c&style=for-the-badge" alt="Android 8+ tablet or phone">
   <img src="https://img.shields.io/badge/for-Padel%20Punto-d4f53c?labelColor=23272c&style=for-the-badge" alt="For Padel Punto">
   <img src="https://img.shields.io/badge/Bluetooth-LE-d4f53c?labelColor=23272c&style=for-the-badge" alt="Bluetooth LE">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-d4f53c?labelColor=23272c&style=for-the-badge" alt="GPL-3.0 License"></a>
@@ -133,9 +133,9 @@ chosen design. What the watch sends is written down in [`PROTOCOL.md`](https://g
 
 ## 📋 What you need
 
-- An **Android tablet** (Android 8 or newer, with an up-to-date Android System WebView) that can
+- An **Android tablet or phone** (Android 8 or newer, with an up-to-date Android System WebView) that can
   act as a Bluetooth LE device. Tested on a
-  Samsung Galaxy Tab A7 (SM-T500).
+  Samsung Galaxy Tab A7 (SM-T500) and a Galaxy A55 phone.
 - An **Amazfit watch with [Padel Punto](https://github.com/PadelPunto/watch-zepp) 2.0 or newer** from the Zepp App Store.
 
 The tablet's texts follow its language: English, German, Spanish, Italian or French, like Padel Punto
@@ -170,10 +170,10 @@ simulated watch and compare what this page shows with the watch's scoring
 | --- | --- |
 | `app/src/main/java/…/BlePanel.kt` | Bluetooth LE: advertising, pairing, receiving the score |
 | `app/src/main/java/…/MainActivity.kt` | Full-screen WebView, passes messages to the page |
-| `app/src/main/assets/designs/` | The designs in HTML/CSS (`panel.js` shared); open with `?demo` in a browser to see them play |
+| `app/src/main/assets/designs/` | The designs in HTML/CSS (shared: `texts.js` words, `score.js` message → score, `home.js` start screen and pairing, `panel.js` clock and drawing; `led.js` for the three LED designs); open with `?demo` in a browser to see them play |
 | [`PROTOCOL.md`](https://github.com/PadelPunto/protocol/blob/main/PROTOCOL.md) | What the watch sends, and how pairing works |
-| `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `panel.js`) |
-| `test/` | Tests of `panel.js` |
+| `app/src/main/res/values*/strings.xml` | The status texts of the app in five languages (the words of the scoreboard are in `texts.js`) |
+| `test/` | Tests of the scripts in `designs/` |
 | `tools/screens.mjs` | Takes the pictures of the designs for the start screen and this README |
 | `tools/readme_art.py` | Puts them into the tablet frame and draws the banner |
 

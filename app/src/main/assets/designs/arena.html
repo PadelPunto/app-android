@@ -79,6 +79,7 @@
   @keyframes sweep { 0% { transform: translateX(-110%) skewX(-12deg); } 18%, 82% { transform: translateX(0) skewX(-12deg); }
     100% { transform: translateX(110%) skewX(-12deg); } }
 </style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
   <svg class="lines" viewBox="0 0 1600 960" preserveAspectRatio="none">
@@ -98,11 +99,14 @@
   </main>
   <footer><div class="hint" id="hint"></div></footer>
   <div class="banner" id="banner"><span id="bannerWord">SPIEL</span><small id="bannerName"></small></div>
+<script src="texts.js"></script>
+<script src="score.js"></script>
+<script src="home.js"></script>
 <script src="panel.js"></script>
 <script>
   function renderTime(t) { setText(document.getElementById('time'), t) }
 
-  function render(s, prev) {
+  function render(s) {
     const setsWon = (i) => s.sets.filter((g) => g[i] > g[1 - i]).length
     document.body.classList.toggle('pp-over', !!s.over)
     document.body.classList.toggle('pp-won', !!s.won)

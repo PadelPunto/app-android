@@ -68,7 +68,7 @@ class MainActivity : Activity() {
         // the page's own background from the first frame on, no white flash while it loads
         web.setBackgroundColor(Color.rgb(11, 13, 15))
         web.settings.javaScriptEnabled = true
-        // the chosen design is kept in localStorage (designs/panel.js)
+        // the chosen design is kept in localStorage (designs/home.js)
         web.settings.domStorageEnabled = true
         // All sizes follow the screen (--u in common.css); the font size of Android on top would cut off
         // names and push the lines apart.
